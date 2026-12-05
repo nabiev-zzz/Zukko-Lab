@@ -599,7 +599,8 @@ export default function AiTutorScreen({
       await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
       for (let index = 0; index < sentences.length; index += 1) {
         if (speechRequestId.current !== requestId || controller.signal.aborted) return;
-        const audio = await getTutorSpeech(sentences[index], language, controller.signal);
+        const speechText = prepareTutorSpeechText(sentences[index], language);
+        const audio = await getTutorSpeech(speechText, language, controller.signal);
         try {
           if (speechRequestId.current !== requestId || controller.signal.aborted) return;
           setSubtitleText(sentences[index]);
