@@ -1221,13 +1221,16 @@ function numberToUzbekCardinal(value: number): string {
 function prepareTutorSpeechText(value: string, language: 'uz' | 'ru' | 'en'): string {
   if (language !== 'uz') return value;
 
+  const toOrdinal = (digits: string) => {
+    const cardinal = numberToUzbekCardinal(Number(digits));
+    const last = cardinal.slice(-1).toLowerCase();
+    return cardinal + (/[aeiouio‘]/.test(last) ? 'nchi' : 'inchi');
+  };
+
   return value
-    // Numeric Uzbek ordinal suffix: 1-chi → birinchi, 3-chi → uchinchi.
-    .replace(/\b(\d+)\s*-\s*chi\b/gi, (_match, digits: string) => {
-      const cardinal = numberToUzbekCardinal(Number(digits));
-      const last = cardinal.slice(-1).toLowerCase();
-      return cardinal + (/[aeiouio‘]/.test(last) ? 'nchi' : 'inchi');
-    })
+    // Numeric Uzbek ordinal forms: 3-chi and 3-bosqich → uchinchi / uchinchi bosqich.
+    .replace(/\b(\d+)\s*[-–—]\s*(bosqich)\b/gi, (_match, digits: string, noun: string) => `${toOrdinal(digits)} ${noun}`)
+    .replace(/\b(\d+)\s*-\s*chi\b/gi, (_match, digits: string) => toOrdinal(digits))
     // Uzbek letters that may be emitted in a legacy transliteration.
     .replace(/ç/gi, (match) => match === match.toUpperCase() ? 'Ch' : 'ch')
     .replace(/ş/gi, (match) => match === match.toUpperCase() ? 'Sh' : 'sh')
