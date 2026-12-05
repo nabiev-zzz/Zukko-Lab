@@ -280,6 +280,17 @@ export async function getTutorSpeech(
     : 'audio/mpeg';
   const bytes = new Uint8Array(await response.arrayBuffer());
   if (!bytes.length) throw new Error('Ovoz serveri bo‘sh audio qaytardi.');
+  // Expo File.write is not available in the web implementation. Use a Blob URL
+  // in browsers, while keeping a cached file for native platforms.
+  if (Platform.OS === 'web') {
+    const objectUrl = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+    return {
+      uri: objectUrl,
+      mimeType,
+      cleanup: () => URL.revokeObjectURL(objectUrl),
+    };
+  }
+
   tutorSpeechFileSequence += 1;
   const extension = mimeType === 'audio/wav' ? 'wav' : 'mp3';
   const file = new ExpoFile(Paths.cache, `zukkolab-tutor-${Date.now()}-${tutorSpeechFileSequence}.${extension}`);
