@@ -1192,10 +1192,42 @@ function tutorIsWaitingForLearner(content: string): boolean {
  * Prepare a pronunciation-only version of lesson text for TTS.
  * The original lesson content remains untouched for the board and subtitles.
  */
+function numberToUzbekCardinal(value: number): string {
+  const units = ['nol', 'bir', 'ikki', 'uch', 'to‘rt', 'besh', 'olti', 'yetti', 'sakkiz', 'to‘qqiz'];
+  const tens = ['', 'o‘n', 'yigirma', 'o‘ttiz', 'qirq', 'ellik', 'oltmish', 'yetmish', 'sakson', 'to‘qson'];
+  const underThousand = (number: number): string => {
+    const parts: string[] = [];
+    const hundreds = Math.floor(number / 100);
+    const remainder = number % 100;
+    if (hundreds) parts.push(hundreds === 1 ? 'yuz' : `${units[hundreds]} yuz`);
+    if (remainder >= 10) {
+      parts.push(tens[Math.floor(remainder / 10)]);
+      if (remainder % 10) parts.push(units[remainder % 10]);
+    } else if (remainder > 0) parts.push(units[remainder]);
+    return parts.join(' ');
+  };
+  if (!Number.isSafeInteger(value) || value < 0 || value > 999999999) return String(value);
+  if (value < 1000) return underThousand(value);
+  if (value < 1000000) {
+    const thousands = Math.floor(value / 1000);
+    const remainder = value % 1000;
+    return [thousands === 1 ? 'ming' : `${numberToUzbekCardinal(thousands)} ming`, remainder ? underThousand(remainder) : ''].filter(Boolean).join(' ');
+  }
+  const millions = Math.floor(value / 1000000);
+  const remainder = value % 1000000;
+  return [millions === 1 ? 'bir million' : `${numberToUzbekCardinal(millions)} million`, remainder ? numberToUzbekCardinal(remainder) : ''].filter(Boolean).join(' ');
+}
+
 function prepareTutorSpeechText(value: string, language: 'uz' | 'ru' | 'en'): string {
   if (language !== 'uz') return value;
 
   return value
+    // Numeric Uzbek ordinal suffix: 1-chi → birinchi, 3-chi → uchinchi.
+    .replace(/\b(\d+)\s*-\s*chi\b/gi, (_match, digits: string) => {
+      const cardinal = numberToUzbekCardinal(Number(digits));
+      const last = cardinal.slice(-1).toLowerCase();
+      return cardinal + (/[aeiouio‘]/.test(last) ? 'nchi' : 'inchi');
+    })
     // Uzbek letters that may be emitted in a legacy transliteration.
     .replace(/ç/gi, (match) => match === match.toUpperCase() ? 'Ch' : 'ch')
     .replace(/ş/gi, (match) => match === match.toUpperCase() ? 'Sh' : 'sh')
