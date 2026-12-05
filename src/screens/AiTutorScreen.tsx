@@ -1187,6 +1187,59 @@ function tutorIsWaitingForLearner(content: string): boolean {
   return /\?|(?:javob(?:ingni|ingizni)?|fikringni|yech(?:ib)?\s+ber|hisobla(?:b)?\s+ko'r|tanla(?:b)?\s+ber|yoz(?:ib)?\s+ber|ayt(?:ib)?\s+ber|mustaqil\s+mashq|mashqni\s+bajar)/i.test(tail);
 }
 
+/**
+ * Prepare a pronunciation-only version of lesson text for TTS.
+ * The original lesson content remains untouched for the board and subtitles.
+ */
+function prepareTutorSpeechText(value: string, language: 'uz' | 'ru' | 'en'): string {
+  if (language !== 'uz') return value;
+
+  return value
+    // Uzbek letters that may be emitted in a legacy transliteration.
+    .replace(/ç/gi, (match) => match === match.toUpperCase() ? 'Ch' : 'ch')
+    .replace(/ş/gi, (match) => match === match.toUpperCase() ? 'Sh' : 'sh')
+    .replace(/ğ/gi, (match) => match === match.toUpperCase() ? 'G‘' : 'g‘')
+    .replace(/ö/gi, (match) => match === match.toUpperCase() ? 'O‘' : 'o‘')
+    // Mathematical relations and operators.
+    .replace(/\\leq?\b/g, ' kichik yoki teng ')
+    .replace(/\\geq?\b/g, ' katta yoki teng ')
+    .replace(/\\neq\b/g, ' teng emas ')
+    .replace(/≤/g, ' kichik yoki teng ')
+    .replace(/≥/g, ' katta yoki teng ')
+    .replace(/≠/g, ' teng emas ')
+    .replace(/≈/g, ' taxminan teng ')
+    .replace(/≡/g, ' aynan teng ')
+    .replace(/=/g, ' teng ')
+    .replace(/\+/g, ' plus ')
+    .replace(/−|(?<![eE])-\s*(?=\d)/g, ' minus ')
+    .replace(/×|\\cdot\b|\\times\b/g, ' ko‘paytirilgan ')
+    .replace(/÷|\\div\b/g, ' bo‘lingan ')
+    .replace(/±/g, ' plus yoki minus ')
+    .replace(/√/g, ' kvadrat ildiz ')
+    .replace(/∞/g, ' cheksizlik ')
+    // Common powers and SI units.
+    .replace(/²/g, ' kvadrat')
+    .replace(/³/g, ' kub')
+    .replace(/\bkm\/soat\b/gi, ' kilometr soatiga')
+    .replace(/\bkm\/h\b/gi, ' kilometr soatiga')
+    .replace(/\bm\/s\b/gi, ' metr sekundiga')
+    .replace(/\bm\/s2\b|\bm\/s\^2\b/gi, ' metr sekund kvadratiga')
+    .replace(/\bcm\b/gi, ' santimetr')
+    .replace(/\bmm\b/gi, ' millimetr')
+    .replace(/\bkg\b/gi, ' kilogramm')
+    .replace(/\bmg\b/gi, ' milligramm')
+    .replace(/\bHz\b/g, ' gers')
+    .replace(/\bN\b/g, ' nyuton')
+    .replace(/\bPa\b/g, ' paskal')
+    .replace(/\bJ\b/g, ' joul')
+    .replace(/\bW\b/g, ' vatt')
+    .replace(/\bV\b/g, ' volt')
+    .replace(/\bA\b/g, ' amper')
+    .replace(/\b°C\b/g, ' daraja selsiy')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function tutorLessonSpeechSegments(content: string): string[] {
   const ignored = /^(?:#{1,3}\s*)?(?:dars rejasi|bosqichlar rejasi|yo‘l xaritasi|reja:|keyingi bosqichga o‘tamizmi\??|keyingi bosqichga o'tamizmi\??|hozirgi bosqich|mavzu rejasi)\b/i;
   const lines = tutorDisplayLines(content)
