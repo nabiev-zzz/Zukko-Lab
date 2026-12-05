@@ -92,9 +92,8 @@ function createSecMsGecToken(): string {
 }
 
 function escapeXml(value: string): string {
-  return value.replace(/[<>&"']/g, (character) => ({
-    '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;',
-  })[character] || character);
+  const entities: Record<string, string> = { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&apos;' };
+  return value.replace(/[<>&"']/g, (character) => entities[character] || character);
 }
 
 const VOICES: Record<'uz' | 'ru' | 'en', { voice: string; lang: string }> = {
@@ -108,7 +107,6 @@ export async function synthesizeWithEdgeTts(
   language: 'uz' | 'ru' | 'en',
 ): Promise<Buffer> {
   const { voice, lang } = VOICES[language];
-  const connectionId = randomBytes(16).toString('hex');
   const requestId = randomBytes(16).toString('hex');
   const url =
     'wss://api.msedgeservices.com/tts/cognitiveservices/websocket/v1' +
