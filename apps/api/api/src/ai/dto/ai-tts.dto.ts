@@ -8,8 +8,8 @@ export class AiTtsDto {
 
   @IsOptional()
   @IsString()
-  @IsIn(['grok', 'gemini'])
-  provider?: 'grok' | 'gemini';
+  @IsIn(['edge', 'grok', 'gemini'])
+  provider?: 'edge' | 'grok' | 'gemini';
 
   @IsOptional()
   @IsString()

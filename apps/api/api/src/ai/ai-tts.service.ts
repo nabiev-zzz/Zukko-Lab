@@ -6,8 +6,9 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { synthesizeWithEdgeTts } from './edge-tts.util';
 
-type TtsProvider = 'grok' | 'gemini';
+type TtsProvider = 'edge' | 'grok' | 'gemini';
 type TtsLanguage = 'uz' | 'ru' | 'en';
 
 @Injectable()
@@ -26,18 +27,21 @@ export class AiTtsService {
     if (!text) throw new BadRequestException('Ovozga aylantirish uchun matn bo‘sh.');
     if (text.length > 60_000) throw new BadRequestException('Ovoz matni 60 000 belgidan oshmasligi kerak.');
 
-    const configured = (this.config.get<string>('TTS_PROVIDER') || 'gemini').toLowerCase();
-    const primary = input.provider ?? (configured === 'grok' ? 'grok' : 'gemini');
-    const order: TtsProvider[] = primary === 'grok' ? ['grok', 'gemini'] : ['gemini', 'grok'];
+    const primary: TtsProvider = input.provider ?? 'edge';
+    const order: TtsProvider[] = primary === 'edge'
+      ? ['edge', 'gemini', 'grok']
+      : primary === 'grok' ? ['grok', 'gemini', 'edge'] : ['gemini', 'grok', 'edge'];
     const language = input.language ?? 'uz';
     let lastError: unknown;
 
     for (const provider of order) {
       const startedAt = Date.now();
       try {
-        const result = provider === 'grok'
-          ? await this.synthesizeWithGrok(text, input.voice, language)
-          : await this.synthesizeWithGemini(text, input.voice, language);
+        const result = provider === 'edge'
+          ? { audio: await synthesizeWithEdgeTts(text, language), mimeType: 'audio/mpeg' }
+          : provider === 'grok'
+            ? await this.synthesizeWithGrok(text, input.voice, language)
+            : await this.synthesizeWithGemini(text, input.voice, language);
         this.logger.log(`TTS provider=${provider} status=200 bytes=${result.audio.length} durationMs=${Date.now() - startedAt}`);
         return { ...result, provider };
       } catch (error) {
@@ -56,7 +60,7 @@ export class AiTtsService {
       : 0;
     const configurationError = /sozlanmagan|service account|private_key|client_email|GOOGLE_CLOUD_PROJECT/i.test(detail);
     const userMessage = configurationError
-      ? 'Ovoz xizmati sozlanmagan. Railway’dagi Grok kaliti va Google Cloud autentifikatsiyasini tekshiring.'
+      ? 'Ovoz xizmati sozlanmagan. Edge TTS ulanishi va zaxira provayderlar sozlamalarini tekshiring.'
       : status === 401 || status === 403
         ? `Ovoz provayderiga kirish rad etildi (HTTP ${status}). Kalit va ruxsatlarni tekshiring.`
         : status === 429

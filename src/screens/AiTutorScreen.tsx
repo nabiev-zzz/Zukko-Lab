@@ -29,8 +29,7 @@ import {
   Alert,
   BackHandler,
 } from 'react-native';
-import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
-import * as Speech from 'expo-speech';
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioPlayer, useAudioRecorder, useAudioRecorderState } from 'expo-audio';
 
 import {
   AiTutorMessage,
@@ -39,6 +38,7 @@ import {
   transcribeTutorAudio,
   generateTutorLessonNotes,
   completeTutorTopicLesson,
+  getTutorSpeech,
 } from '../services/aiTutorService';
 import { saveLearningNote } from '../services/learningService';
 import { useTheme } from '../theme/ThemeContext';
@@ -200,6 +200,7 @@ export default function AiTutorScreen({
   const [failedMessageIds, setFailedMessageIds] = useState<string[]>([]);
   const [quotaInfo, setQuotaInfo] = useState<{ limit: number | null; remaining: number | null; used: number | null } | null>(null);
   const lessonIntroStarted = useRef(false);
+  const speechPlayer = useAudioPlayer(null);
   const audioRecorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true, directory: 'document' });
   const recorderState = useAudioRecorderState(audioRecorder, 100);
   const [voiceBusy, setVoiceBusy] = useState(false);
@@ -237,7 +238,7 @@ export default function AiTutorScreen({
     speechRequestId.current += 1;
     speechAbortController.current?.abort();
     speechAbortController.current = null;
-    void Speech.stop();
+    speechPlayer.pause();
     setSpeechLoadingId(null);
     setSpeakingMessageId(null);
     setSubtitleText('');
@@ -553,8 +554,8 @@ export default function AiTutorScreen({
     if (recordingTimerRef.current) clearInterval(recordingTimerRef.current);
     speechRequestId.current += 1;
     speechAbortController.current?.abort();
-    void Speech.stop();
-  }, []);
+    speechPlayer.pause();
+  }, [speechPlayer]);
 
   const stopWaitingForTutor = () => {
     activeRequestRef.current?.abort();
@@ -595,59 +596,43 @@ export default function AiTutorScreen({
     }
 
     try {
-      const voices = await Speech.getAvailableVoicesAsync();
-      if (speechRequestId.current !== requestId || controller.signal.aborted) return;
-      const languagePrefix = language === 'ru' ? 'ru' : language === 'en' ? 'en' : 'uz';
-      const preferredVoice = voices.find((voice) => voice.language.toLowerCase().startsWith(languagePrefix));
-      const voiceLanguage = preferredVoice?.language || (language === 'ru' ? 'ru-RU' : language === 'en' ? 'en-US' : 'uz-UZ');
-      const totalCharacters = Math.max(1, sentences.reduce((sum, sentence) => sum + sentence.length, 0));
-      let completedCharacters = 0;
-
+      await setAudioModeAsync({ playsInSilentMode: true, allowsRecording: false });
       for (let index = 0; index < sentences.length; index += 1) {
         if (speechRequestId.current !== requestId || controller.signal.aborted) return;
-        const sentence = sentences[index];
-        if (lessonContext) setSubtitleText(sentence);
-        setSpeechLoadingId(null);
-        setSpeakingMessageId(messageId);
+        const audio = await getTutorSpeech(sentences[index], language, controller.signal);
+        try {
+          if (speechRequestId.current !== requestId || controller.signal.aborted) return;
+          setSubtitleText(sentences[index]);
+          setSpeechLoadingId(null);
+          setSpeakingMessageId(messageId);
 
-        await new Promise<void>((resolve, reject) => {
-          let settled = false;
-          const finish = (failure?: Error) => {
-            if (settled) return;
-            settled = true;
-            if (failure) reject(failure);
-            else resolve();
-          };
-
-          Speech.speak(sentence, {
-            language: voiceLanguage,
-            ...(preferredVoice?.identifier ? { voice: preferredVoice.identifier } : {}),
-            rate: 0.92,
-            pitch: 1.0,
-            onStart: () => {
-              if (speechRequestId.current === requestId && !controller.signal.aborted) {
-                setSpeechLoadingId(null);
-                setSpeakingMessageId(messageId);
-              }
-            },
-            onBoundary: (event: { charIndex?: number }) => {
-              if (speechRequestId.current !== requestId || controller.signal.aborted) return;
-              if (lessonContext && lines.length > 0 && typeof event.charIndex === 'number') {
-                const spoken = Math.max(0, Math.min(sentence.length, event.charIndex));
-                const progress = (completedCharacters + spoken) / totalCharacters;
-                setBoardVisibleLines(Math.max(1, Math.min(lines.length, Math.ceil(progress * lines.length))));
-              }
-            },
-            onDone: () => finish(),
-            onStopped: () => finish(),
-            onError: (failure) => finish(failure instanceof Error ? failure : new Error('Telefon ovozni ijro eta olmadi.')),
+          await new Promise<void>((resolve, reject) => {
+            let settled = false;
+            let subscription: { remove: () => void } | null = null;
+            const finish = (failure?: Error) => {
+              if (settled) return;
+              settled = true;
+              subscription?.remove();
+              controller.signal.removeEventListener('abort', onAbort);
+              if (failure) reject(failure);
+              else resolve();
+            };
+            const onAbort = () => finish(new Error('Ovoz to‘xtatildi.'));
+            subscription = speechPlayer.addListener('playbackStatusUpdate', (status) => {
+              if (status.didJustFinish) finish();
+              else if (status.error) finish(new Error(status.error));
+            });
+            controller.signal.addEventListener('abort', onAbort, { once: true });
+            speechPlayer.replace(audio.uri);
+            speechPlayer.play();
           });
-        });
+        } finally {
+          audio.cleanup();
+        }
 
         if (speechRequestId.current !== requestId || controller.signal.aborted) return;
-        completedCharacters += sentence.length;
         if (lessonContext && lines.length > 0) {
-          setBoardVisibleLines(Math.max(1, Math.min(lines.length, Math.ceil((completedCharacters / totalCharacters) * lines.length))));
+          setBoardVisibleLines(Math.max(1, Math.min(lines.length, Math.ceil(((index + 1) / sentences.length) * lines.length))));
         }
       }
 
@@ -663,15 +648,15 @@ export default function AiTutorScreen({
       if (speechRequestId.current === requestId && !controller.signal.aborted) {
         controller.abort();
         speechAbortController.current = null;
-        void Speech.stop();
+        speechPlayer.pause();
         setSpeechLoadingId(null);
         setSpeakingMessageId(null);
         setSubtitleText('');
         setSpeechErrorId(messageId);
-        setSpeechErrorText(failure instanceof Error ? failure.message : 'Telefon ovozni ijro eta olmadi. Qayta urinib ko‘ring.');
+        setSpeechErrorText(failure instanceof Error ? failure.message : 'Edge TTS ovozni ijro eta olmadi. Qayta urinib ko‘ring.');
         setSpeechCompletedMessageId(messageId);
         setBoardVisibleLines(lines.length);
-        console.error('[AI Tutor local TTS] playback failed:', failure);
+        console.error('[AI Tutor Edge TTS] playback failed:', failure);
       }
     }
   };
