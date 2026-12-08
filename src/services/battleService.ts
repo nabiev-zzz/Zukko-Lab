@@ -13,6 +13,7 @@ export interface BattlePlayer {
   level?: number;
   rankPoints?: number;
   rankTier?: string;
+  profileBadge?: string | null;
 }
 
 export interface BattleQuestion {
@@ -151,6 +152,7 @@ export interface BattleLeaderboardEntry {
   avatarUrl?: string | null;
   profileFrame?: string | null;
   avatarDecoration?: string | null;
+  profileBadge?: string | null;
   rank?: number;
   rankPoints: number;
   rankTier: string;
