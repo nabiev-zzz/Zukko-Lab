@@ -400,6 +400,7 @@ function AppContent() {
 
 
   const backgroundColor = tokens.colors.background;
+  const homeCardSurface = isLiquidGlass ? tokens.colors.surfaceGlass : tokens.colors.surface;
   const profileTopBackgroundColor = isDark ? '#080D1A' : '#F0F6FF';
   const isOwnProfileTab = tab === 'profile' && selectedPublicUsername === null;
   const textColor = tokens.colors.text;
