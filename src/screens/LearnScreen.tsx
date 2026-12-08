@@ -693,7 +693,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
             <>
               <View style={styles.header}>
                 <LocalizedText style={styles.eyebrow}>ZukkoLab  /  TA'LIM</LocalizedText>
-                <LocalizedText style={[styles.title, { color: '#FFFFFF' }]}>Ta’lim statistikasi</LocalizedText>
+                <LocalizedText style={[styles.title, { color: colors.text }]}>Ta’lim statistikasi</LocalizedText>
                 <LocalizedText style={styles.subtitle}>Faqat darslar va testlardagi natijalaringiz. Battle natijalari bu yerga qo‘shilmaydi.</LocalizedText>
               </View>
               {statsLoading ? <View style={styles.statsEmpty}><LocalizedText style={styles.historySubtitle}>Statistika yuklanmoqda...</LocalizedText></View> : learningStats ? (
@@ -1048,11 +1048,11 @@ function makeStyles(colors: ReturnType<typeof useTheme>['tokens']['colors']) {
     learningHubCard: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11, borderRadius: 17, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.primary },
     learningHubIcon: { width: 41, height: 41, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.17)', alignItems: 'center', justifyContent: 'center' },
     learningHubCopy: { flex: 1, minWidth: 0 },
-    learningHubTitle: { color: colors.text, fontSize: 14, fontWeight: '900', marginBottom: 4 },
-    learningHubSubtitle: { color: '#E8DFFF', fontSize: 12, lineHeight: 15 },
-    historyPanel: { marginBottom: 16, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(205,228,250,0.16)', backgroundColor: 'rgba(22,48,76,0.76)', gap: 12 },
+    learningHubTitle: { color: colors.textInverse, fontSize: 14, fontWeight: '900', marginBottom: 4 },
+    learningHubSubtitle: { color: colors.textInverse, fontSize: 12, lineHeight: 15 },
+    historyPanel: { marginBottom: 16, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: colors.glassBorder, backgroundColor: colors.surfaceGlass, gap: 12 },
     statsExportButton: { minHeight: 43, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.primary },
-    statsExportButtonText: { color: colors.text, fontSize: 12, fontWeight: '800' },
+    statsExportButtonText: { color: colors.textInverse, fontSize: 12, fontWeight: '800' },
     historyHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
     historySubtitle: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, marginTop: 3 },
     topicTutorSummary: { flexDirection: 'row', gap: 8 },
