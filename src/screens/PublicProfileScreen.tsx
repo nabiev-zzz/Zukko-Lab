@@ -171,7 +171,7 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
       >
         <Reveal order={0} motion={palette.motion}><Animated.View style={[styles.hero, heroStyle]}>
           <ProfileEffect value={profile.profileFrame} variant="hero" style={styles.avatarEffect}>
-            <SnowOrbitAvatar active={profile.profileBadge === 'snow_orbit'} size={palette.size.avatar + 4}>
+            <SnowOrbitAvatar active={profile.profileFrame === 'snow_orbit' || profile.profileBadge === 'snow_orbit'} size={palette.size.avatar + 4}>
             <LinearGradient colors={palette.colors.avatarRingGradient} style={styles.avatarRing}>
               <View style={styles.avatarInner}>
                 {profile.avatarUrl ? <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImage} resizeMode="cover" /> :
