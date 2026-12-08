@@ -11,6 +11,7 @@ import BookWingsAvatar from '../components/BookWingsAvatar';
 import LaurelWreathAvatar from '../components/LaurelWreathAvatar';
 import ProfileEffect from '../components/ProfileEffect';
 import ProfileAtmosphere from '../components/ProfileAtmosphere';
+import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
 
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
