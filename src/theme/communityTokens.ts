@@ -11,11 +11,11 @@ const shared = {
   type:{xs:12,sm:14,md:16,lg:20,xl:24,avatar:36},
   motion:{fast:160,base:260,stagger:40,pressScale:0.97,entranceOffset:8,avatarScaleFrom:0.9,collapseStart:72,collapseEnd:132,headerOffset:7,parallaxEnd:220,parallaxOffset:13},
   colors:{
-   screenGradient:['#071426','#0A1B31','#081426'] as const,
-   screenBase:'#071426',sheetSurface:'#0B192B',onAccent:'#FFFFFF',decoration:'#F3C96A',
+   screenGradient:['#0C1016','#171E28','#0C1016'] as const,
+   screenBase:'#0C1016',sheetSurface:'#141A22',onAccent:'#FFFFFF',decoration:'#D4AF37',
    avatarRingGradient:['#8BCBFF','#477FB7','#27516F'] as const,
-   surface:'#102139',
-   surfaceRaised:'#142943',
+   surface:'#191F28',
+   surfaceRaised:'#222B36',
    border:'rgba(255,255,255,0.08)',
    divider:'rgba(255,255,255,0.10)',
    primary:'#8BCBFF',
@@ -51,14 +51,14 @@ const shared = {
   size:{headerAction:42,icon:48},
   motion:{press:135,entrance:280,stagger:36,pressScale:0.98},
   colors:{
-   screenGradient:['#07111F','#0B1930','#091426'] as const,
+   screenGradient:['#0C1016','#171E28','#0C1016'] as const,
    cardGradient:['rgba(255,255,255,0.055)','rgba(255,255,255,0.025)'] as const,
-   cardSurface:'rgba(16,31,51,0.94)',
+   cardSurface:'rgba(25,31,40,0.96)',
    cardBorder:'rgba(255,255,255,0.085)',
-   cardPressed:'rgba(30,55,82,0.96)',
+   cardPressed:'rgba(39,49,61,0.98)',
    ripple:'rgba(180,215,245,0.12)',
-   headerSurface:'rgba(7,17,31,0.96)',
-   headerButton:'rgba(255,255,255,0.07)',
+   headerSurface:'rgba(12,16,22,0.96)',
+   headerButton:'rgba(255,255,255,0.055)',
    headerBorder:'rgba(255,255,255,0.085)',
    headerAccent:'#8BCBFF',
    headerAccentSurface:'rgba(139,203,255,0.11)',
@@ -77,7 +77,7 @@ const shared = {
  },
 } as const;
 const light={background:'#FFFFFF',backgroundSecondary:'#F5F6F8',surface:'#FFFFFF',surfaceElevated:'#FFFFFF',surfaceTint:'#F2F7FB',border:'rgba(21,32,48,0.08)',divider:'rgba(21,32,48,0.06)',text:'#151A22',textSecondary:'#4C5665',textMuted:'#7C8795',textDisabled:'#9AA9B8',primary:'#247DB8',primaryPressed:'#155B8E',onPrimary:'#FFFFFF',primarySoft:'rgba(36,125,184,0.10)',success:'#258A69',successSurface:'#E4F4EE',warning:'#9A741F',warningSurface:'#FBF3DE',error:'#B4233B',errorSurface:'#FDECEF',info:'#347EA9',infoSurface:'#E7F2FA',gold:'#9A741F',goldSurface:'#FBF3DE',overlay:'rgba(8,19,33,0.42)',glassFill:'#FFFFFF',glassBorder:'rgba(21,32,48,0.08)',input:'#FBFDFF',disabled:'#E3EAF1'} as const;
-const dark={background:'#000000',backgroundSecondary:'#0B0C0F',surface:'#111318',surfaceElevated:'#191C22',surfaceTint:'#20242C',border:'rgba(255,255,255,0.07)',divider:'rgba(255,255,255,0.06)',text:'#F5F7FA',textSecondary:'#B8C0CC',textMuted:'#818A98',textDisabled:'#65707D',primary:'#8BCBFF',primaryPressed:'#4A9BD8',onPrimary:'#071521',primarySoft:'rgba(139,203,255,0.12)',success:'#78D6B0',successSurface:'#173B36',warning:'#D4AF37',warningSurface:'#3A321D',error:'#FF8799',errorSurface:'#3C202B',info:'#B6D4E8',infoSurface:'#18344D',gold:'#D4AF37',goldSurface:'#3A321D',overlay:'rgba(5,11,23,0.82)',glassFill:'#111318',glassBorder:'rgba(255,255,255,0.07)',input:'#101D32',disabled:'#34465B'} as const;
+const dark={background:'#0C1016',backgroundSecondary:'#141A22',surface:'#191F28',surfaceElevated:'#222B36',surfaceTint:'#27313D',border:'rgba(255,255,255,0.075)',divider:'rgba(255,255,255,0.06)',text:'#F5F7FA',textSecondary:'#B8C0CC',textMuted:'#818A98',textDisabled:'#65707D',primary:'#82A9C5',primaryPressed:'#527A98',onPrimary:'#0C1016',primarySoft:'rgba(130,169,197,0.12)',success:'#78D6B0',successSurface:'rgba(101,201,154,0.14)',warning:'#D4AF37',warningSurface:'rgba(212,175,55,0.15)',error:'#FF8799',errorSurface:'rgba(255,100,124,0.14)',info:'#B6D4E8',infoSurface:'rgba(182,212,232,0.14)',gold:'#D4AF37',goldSurface:'rgba(212,175,55,0.15)',overlay:'rgba(5,11,23,0.82)',glassFill:'#191F28',glassBorder:'rgba(255,255,255,0.075)',input:'#151C25',disabled:'#3B414B'} as const;
 export const communityTokens={
  light:{...shared,colors:light,shadows:{card:{color:'#26384B',opacity:0.07,radius:18,offset:{width:0,height:7},elevation:3},raised:{color:'#26384B',opacity:0.11,radius:24,offset:{width:0,height:10},elevation:5}},gradients:{hero:['#F5F6F8','#DCEFFA'] as const}},
  dark:{...shared,colors:dark,shadows:{card:{color:'#000000',opacity:0.18,radius:16,offset:{width:0,height:6},elevation:2},raised:{color:'#000000',opacity:0.26,radius:20,offset:{width:0,height:9},elevation:4}},gradients:{hero:['#111318','#1C344A'] as const}},
