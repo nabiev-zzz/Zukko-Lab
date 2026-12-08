@@ -43,7 +43,7 @@ export class UpdateProfileDto {
 
   @IsOptional()
   @IsString()
-  @IsIn(['aurora', 'royal', 'ocean', 'neon3d', 'inferno3d', 'frost3d', 'galaxy3d'])
+  @IsIn(['snow_orbit', 'aurora', 'royal', 'ocean', 'neon3d', 'inferno3d', 'frost3d', 'galaxy3d'])
   profileFrame?: string | null;
 
   @IsOptional()
