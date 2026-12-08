@@ -534,7 +534,7 @@ function AppContent() {
     return (
       <>
         <View style={styles.homeHeader}>
-          <Pressable style={({ pressed }) => [styles.homeMenuButton, { backgroundColor: homeCardSurfaceElevated, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => setShowNavigationDrawer(true)} accessibilityRole="button" accessibilityLabel="Yon menyuni ochish" hitSlop={8}>
+          <Pressable style={({ pressed }) => [styles.homeMenuButton, { backgroundColor: tokens.colors.surfaceElevated, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => setShowNavigationDrawer(true)} accessibilityRole="button" accessibilityLabel="Yon menyuni ochish" hitSlop={8}>
             <Ionicons name="menu" size={22} color={textColor} />
           </Pressable>
           <View style={styles.homeBrand}>
@@ -543,7 +543,7 @@ function AppContent() {
               <LocalizedText style={[styles.homeHeaderCaption, { color: mutedColor }]}>Bilim sari har kuni</LocalizedText>
             </View>
           </View>
-          <Pressable style={({ pressed }) => [styles.homeProfileButton, { backgroundColor: homeCardSurfaceElevated, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => requireAuth(() => setShowNotificationCenter(true))} accessibilityRole="button" accessibilityLabel="Bildirishnomalarni ochish" testID="home-notifications-button">
+          <Pressable style={({ pressed }) => [styles.homeProfileButton, { backgroundColor: tokens.colors.surfaceElevated, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => requireAuth(() => setShowNotificationCenter(true))} accessibilityRole="button" accessibilityLabel="Bildirishnomalarni ochish" testID="home-notifications-button">
             <Ionicons name="notifications-outline" size={21} color={textColor} />
             {notificationUnread > 0 ? <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10, backgroundColor: '#E54868', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: tokens.colors.background }}><LocalizedText style={{ color: '#FFFFFF', fontSize: 9, fontWeight: '900' }}>{notificationUnread > 99 ? '99+' : notificationUnread}</LocalizedText></View> : null}
           </Pressable>
@@ -916,7 +916,7 @@ function AppContent() {
           {isDark ? <CarbonFiberBackground /> : null}
           <Pressable
             onPress={() => { pendingProtectedAction.current = null; setShowAuthGate(false); }}
-            style={{ alignSelf: 'flex-end', marginHorizontal: 18, marginTop: 8, width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: homeCardSurfaceElevated }}
+            style={{ alignSelf: 'flex-end', marginHorizontal: 18, marginTop: 8, width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.surfaceElevated }}
             accessibilityRole="button"
             accessibilityLabel="Yopish"
           >
@@ -1406,7 +1406,7 @@ const styles = StyleSheet.create({
   dailyHomeIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#247DB8', alignItems: 'center', justifyContent: 'center' },
   dailyHomeTitle: { fontSize: 15, fontWeight: '900' },
   dailyHomeSubtitle: { fontSize: 12, lineHeight: 18, marginTop: 5 },
-  dailyTodayPill: { borderRadius: 7, backgroundColor: tokens.colors.primarySoft, paddingHorizontal: 8, paddingVertical: 5 },
+  dailyTodayPill: { borderRadius: 7, backgroundColor: 'rgba(88,101,242,0.14)', paddingHorizontal: 8, paddingVertical: 5 },
   dailyTodayText: { color: '#A995FF', fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
   dailyLoading: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 12 },
   dailyTaskList: { gap: 13 },
