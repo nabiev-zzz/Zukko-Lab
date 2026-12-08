@@ -9,47 +9,47 @@ interface Props {
   style?: ViewStyle;
 }
 
-/** A delicate animated snowfall orbit that decorates the avatar frame without covering the photo. */
+/** A continuous frosted avatar frame with rotating ice crystals and soft snow-glow. */
 export default function SnowOrbitAvatar({ active = false, size = 112, children, style }: Props) {
   const rotation = useSharedValue(0);
-  const glow = useSharedValue(0);
+  const shimmer = useSharedValue(0);
 
   useEffect(() => {
     if (!active) {
       rotation.value = 0;
-      glow.value = 0;
+      shimmer.value = 0;
       return;
     }
-    rotation.value = withRepeat(withTiming(360, { duration: 7600, easing: Easing.linear }), -1, false);
-    glow.value = withRepeat(withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.ease) }), -1, true);
-    return () => {
-      rotation.value = 0;
-      glow.value = 0;
-    };
-  }, [active, rotation, glow]);
+    rotation.value = withRepeat(withTiming(360, { duration: 9800, easing: Easing.linear }), -1, false);
+    shimmer.value = withRepeat(withTiming(1, { duration: 2100, easing: Easing.inOut(Easing.ease) }), -1, true);
+    return () => { rotation.value = 0; shimmer.value = 0; };
+  }, [active, rotation, shimmer]);
 
   const orbitStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: rotation.value + 'deg' }],
-    opacity: 0.78 + glow.value * 0.22,
+    opacity: 0.82 + shimmer.value * 0.18,
   }));
-  const sparkleStyle = useAnimatedStyle(() => ({
-    opacity: 0.55 + glow.value * 0.45,
-    transform: [{ scale: 0.88 + glow.value * 0.18 }],
+  const glowStyle = useAnimatedStyle(() => ({
+    opacity: 0.35 + shimmer.value * 0.4,
+    transform: [{ scale: 0.98 + shimmer.value * 0.035 }],
   }));
 
   if (!active) return <View style={style}>{children}</View>;
 
-  const orbitSize = size + 16;
+  const frameSize = size + 24;
   return (
-    <View style={[styles.root, { width: orbitSize, height: orbitSize }, style]}>
-      <Animated.View pointerEvents="none" style={[styles.orbit, { width: orbitSize, height: orbitSize }, orbitStyle]}>
-        <Text style={[styles.flake, styles.topFlake]}>❄</Text>
-        <Text style={[styles.flake, styles.rightFlake]}>❄</Text>
-        <Text style={[styles.flake, styles.bottomFlake]}>✧</Text>
-        <Text style={[styles.flake, styles.leftFlake]}>❄</Text>
-      </Animated.View>
-      <Animated.View pointerEvents="none" style={[styles.glint, sparkleStyle]}>
-        <Text style={styles.glintText}>✦</Text>
+    <View style={[styles.root, { width: frameSize, height: frameSize }, style]}>
+      <Animated.View pointerEvents="none" style={[styles.glow, { width: frameSize - 2, height: frameSize - 2, borderRadius: frameSize / 2 }, glowStyle]} />
+      <View pointerEvents="none" style={[styles.solidFrame, { width: frameSize - 5, height: frameSize - 5, borderRadius: frameSize / 2 }]} />
+      <Animated.View pointerEvents="none" style={[styles.crystalOrbit, { width: frameSize, height: frameSize }, orbitStyle]}>
+        <Text style={[styles.crystal, styles.north]}>❄</Text>
+        <Text style={[styles.crystal, styles.east]}>❄</Text>
+        <Text style={[styles.crystal, styles.south]}>❄</Text>
+        <Text style={[styles.crystal, styles.west]}>❄</Text>
+        <Text style={[styles.smallCrystal, styles.northEast]}>✧</Text>
+        <Text style={[styles.smallCrystal, styles.southEast]}>✧</Text>
+        <Text style={[styles.smallCrystal, styles.southWest]}>✧</Text>
+        <Text style={[styles.smallCrystal, styles.northWest]}>✧</Text>
       </Animated.View>
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         {children}
@@ -60,20 +60,42 @@ export default function SnowOrbitAvatar({ active = false, size = 112, children, 
 
 const styles = StyleSheet.create({
   root: { alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
-  orbit: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
-  flake: {
+  glow: { position: 'absolute', borderWidth: 7, borderColor: 'rgba(119,210,255,0.16)' },
+  solidFrame: {
     position: 'absolute',
-    color: '#BDEBFF',
-    fontSize: 15,
+    borderWidth: 2,
+    borderColor: '#BDEBFF',
+    backgroundColor: 'rgba(107,196,239,0.035)',
+    shadowColor: '#69CFFF',
+    shadowOpacity: 0.9,
+    shadowRadius: 10,
+    elevation: 7,
+  },
+  crystalOrbit: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  crystal: {
+    position: 'absolute',
+    color: '#D9F5FF',
+    fontSize: 17,
     fontWeight: '900',
     textShadowColor: '#55BDEB',
+    textShadowRadius: 9,
+    includeFontPadding: false,
+  },
+  smallCrystal: {
+    position: 'absolute',
+    color: '#FFF0B8',
+    fontSize: 15,
+    fontWeight: '900',
+    textShadowColor: '#E8C76D',
     textShadowRadius: 8,
     includeFontPadding: false,
   },
-  topFlake: { top: -5, left: '50%', marginLeft: -7 },
-  rightFlake: { right: -5, top: '50%', marginTop: -8, fontSize: 13 },
-  bottomFlake: { bottom: -4, left: '50%', marginLeft: -6, fontSize: 18, color: '#FFF1B8', textShadowColor: '#E8C76D' },
-  leftFlake: { left: -5, top: '50%', marginTop: -8, fontSize: 12 },
-  glint: { position: 'absolute', top: 5, right: 7 },
-  glintText: { color: '#FFF1B8', fontSize: 11, textShadowColor: '#F4D477', textShadowRadius: 8 },
+  north: { top: -1, left: '50%', marginLeft: -8 },
+  east: { right: -1, top: '50%', marginTop: -9 },
+  south: { bottom: -1, left: '50%', marginLeft: -8 },
+  west: { left: -1, top: '50%', marginTop: -9 },
+  northEast: { top: 13, right: 13 },
+  southEast: { bottom: 13, right: 13 },
+  southWest: { bottom: 13, left: 13 },
+  northWest: { top: 13, left: 13 },
 });
