@@ -169,8 +169,8 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
   return (
     <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 35).duration(240)} style={{ marginHorizontal: 16, marginBottom: 10 }}>
       {group.grouped ? (
-        <GlassCard radius={22} padding={13}>
-          <Pressable onPress={() => onToggle(group.id)} accessibilityRole="button" accessibilityLabel={group.title + (expanded ? ', yoyilgan' : ', yig‘ilgan')} accessibilityState={{ expanded }} style={({ pressed }) => [pressed && detailStyles.pressed]}>
+        <View>
+          <Pressable onPress={() => onToggle(group.id)} accessibilityRole="button" accessibilityLabel={group.title + (expanded ? ', yoyilgan' : ', yig‘ilgan')} accessibilityState={{ expanded }} style={({ pressed }) => [detailStyles.groupPressable, { backgroundColor: colors.surfaceGlass, borderColor: colors.glassBorder }, pressed && detailStyles.pressed]}>
             <View style={detailStyles.groupHeader}>
               <View style={[detailStyles.groupNumber, { backgroundColor: accent + '26' }]}><AppText style={[detailStyles.groupNumberText, { color: accent }]}>{String(index + 1).padStart(2, '0')}</AppText></View>
               <View style={detailStyles.groupCopy}>
@@ -185,9 +185,9 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
               {rows}
             </Animated.View>
           ) : null}
-        </GlassCard>
+        </View>
       ) : (
-        <GlassCard radius={18} padding={11}>
+        <View style={detailStyles.lessonList}>
           {group.topics.map((topic) => (
             <Pressable key={String(topic.id)} onPress={() => onTopicSelect?.(subject, topic)} accessibilityRole="button" accessibilityLabel={topic.name} style={({ pressed }) => [detailStyles.lessonPressable, { backgroundColor: colors.surfaceGlass, borderColor: colors.glassBorder }, pressed && detailStyles.pressed]}>
               <View style={detailStyles.lessonRow}>
@@ -197,7 +197,7 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
               </View>
             </Pressable>
           ))}
-        </GlassCard>
+        </View>
       )}
     </Animated.View>
   );
@@ -209,7 +209,7 @@ const detailStyles = StyleSheet.create({
   stickyIcon: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   stickyTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
   stickyCopy: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  stickySearch: { position: 'absolute', top: 58, left: 0, right: 0, zIndex: 5, overflow: 'hidden', backgroundColor: 'rgba(10,28,48,0.82)', borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(205,228,250,0.12)' },
+  stickySearch: { position: 'absolute', top: 58, left: 0, right: 0, zIndex: 5, overflow: 'hidden', borderBottomWidth: StyleSheet.hairlineWidth },
   stickySearchInner: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8 },
   heroWrap: { paddingHorizontal: 16, paddingTop: 8 },
   hero: { flexDirection: 'column', gap: 10, padding: 14, borderRadius: 24, marginBottom: 0 },
@@ -223,17 +223,18 @@ const detailStyles = StyleSheet.create({
   heroDescription: { fontSize: 13, lineHeight: 18, marginTop: 3 },
   stats: { paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2, marginBottom: 12 },
   searchWrap: { paddingHorizontal: 16, marginBottom: 4, marginTop: 16 },
-  search: { minHeight: 50, borderRadius: 18, borderWidth: 1, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.075)' },
+  search: { minHeight: 50, borderRadius: 18, borderWidth: 1, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 10 },
   searchInput: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 11 },
   section: { paddingHorizontal: 16, marginTop: 24, marginBottom: 12 },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  groupPressable: { minHeight: 68, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 11, borderRadius: 19, borderWidth: 1 },
   groupHeader: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10 },
   groupNumber: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   groupNumberText: { fontSize: 12, fontWeight: '900' },
   groupCopy: { flex: 1, minWidth: 0 },
   groupTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700' },
   groupSubtitle: { fontSize: 12, lineHeight: 15, marginTop: 2 },
-  lessonList: { marginTop: 10, paddingLeft: 0, gap: 6 },
+  lessonList: { marginTop: 8, paddingLeft: 0, gap: 8 },
   lessonPressable: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 15, borderWidth: 1 },
   lessonRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 7, paddingRight: 3 },
   lessonCopy: { flex: 1, minWidth: 0 },
@@ -247,7 +248,7 @@ const detailStyles = StyleSheet.create({
 
 
 export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResume, onAuthRequired, dockStretch }: LearnScreenProps) {
-  const { tokens } = useTheme();
+  const { tokens, isDark, isLiquidGlass } = useTheme();
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const colors = tokens.colors;
@@ -450,13 +451,13 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
     const allExpanded = visibleTopicGroups.length > 0 && visibleTopicGroups.every((group) => expandedGroups.has(group.id));
     const toggleAllGroups = () => setExpandedGroups(allExpanded ? new Set() : new Set(topicGroups.map((group) => group.id)));
     const renderDetailSearch = () => (
-      <View style={[detailStyles.search, focusedSearch && { borderColor: accent, shadowColor: accent, shadowOpacity: 0.22, shadowRadius: 9, elevation: 2 }, { borderColor: focusedSearch ? accent : 'rgba(205,228,250,0.16)' }]}>
-        <Ionicons name="search-outline" size={19} color="rgba(255,255,255,0.62)" />
+      <View style={[detailStyles.search, { backgroundColor: colors.surface, borderColor: focusedSearch ? accent : colors.glassBorder }, focusedSearch && { shadowColor: accent, shadowOpacity: 0.18, shadowRadius: 9, elevation: 2 }]}>
+        <Ionicons name="search-outline" size={19} color={colors.textMuted} />
         <LocalizedTextInput
           value={detailQuery}
           onChangeText={setDetailQuery}
           placeholder="Mavzularni qidiring..."
-          placeholderTextColor="rgba(255,255,255,0.48)"
+          placeholderTextColor={colors.textMuted}
           style={[detailStyles.searchInput, { color: colors.text }]}
           returnKeyType="search"
           autoCorrect={false}
@@ -466,7 +467,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
         />
         {detailQuery.length > 0 ? (
           <Pressable onPress={() => setDetailQuery('')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Qidiruvni tozalash" style={{ minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="close-circle" size={19} color="rgba(255,255,255,0.68)" />
+            <Ionicons name="close-circle" size={19} color={colors.textMuted} />
           </Pressable>
         ) : null}
       </View>
@@ -511,7 +512,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
     return (
       <View style={detailStyles.root}>
         <AppBackground style={StyleSheet.absoluteFill}><></></AppBackground>
-        <View style={detailStyles.topBar}>
+        <View style={[detailStyles.topBar, { backgroundColor: colors.background }]}>
           <GlassIconButton icon="chevron-back" onPress={() => { setSelectedSubject(null); setSearchQuery(''); setDetailQuery(''); }} accessibilityLabel="Barcha fanlar" />
           <AppText variant="secondary" style={{ fontSize: 13, fontWeight: '600' }}>Barcha fanlar</AppText>
           <Animated.View style={[detailStyles.stickyCopy, stickyIdentityStyle]} pointerEvents="none">
@@ -519,8 +520,8 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
             <AppText style={detailStyles.stickyTitle} numberOfLines={1}>{selectedSubject.name}</AppText>
           </Animated.View>
         </View>
-        <Animated.View style={[detailStyles.stickySearch, stickySearchStyle]} pointerEvents="box-none">
-          <BlurView intensity={48} tint="dark" style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <Animated.View style={[detailStyles.stickySearch, { backgroundColor: isLiquidGlass ? colors.surfaceGlass : colors.background, borderBottomColor: colors.glassBorder }, stickySearchStyle]} pointerEvents="box-none">
+          {isLiquidGlass ? <BlurView intensity={48} tint={isDark ? "dark" : "light"} style={StyleSheet.absoluteFill} pointerEvents="none" /> : null}
           <View style={detailStyles.stickySearchInner}>{renderDetailSearch()}</View>
         </Animated.View>
         <Animated.FlatList
