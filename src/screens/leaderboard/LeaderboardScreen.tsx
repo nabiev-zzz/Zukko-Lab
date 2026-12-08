@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../theme/ThemeContext';
 import type { BattleLeaderboardEntry } from '../../services/battleService';
 import ProfileEffect from '../../components/ProfileEffect';
+import SnowOrbitAvatar from '../../components/SnowOrbitAvatar';
 import { RankBadge3D } from '../../components/RankBadge3D';
 
 interface Props { leaderboard: BattleLeaderboardEntry[]; currentUserId?: string; loading?: boolean; error?: string; onRefresh?: () => void; }
@@ -31,10 +32,12 @@ export default function LeaderboardScreen({ leaderboard, currentUserId, loading 
         {i < 3 ? <Ionicons name={medals[i]} size={17} color={medalColors[i]} /> : <LocalizedText style={s.placeText}>{i + 1}</LocalizedText>}
       </View>
       <ProfileEffect value={p.profileFrame} variant="compact" style={s.rowEffect}>
+        <SnowOrbitAvatar active={p.profileBadge === 'snow_orbit'} size={49}>
         <View style={[s.avatar, avatarFrameStyle(p.profileFrame), mine && s.myAvatar]}>
           {p.avatarUrl ? <Image source={{ uri: p.avatarUrl }} style={s.rowAvatarImage} /> : <LocalizedText style={s.avatarText}>{name.trim().charAt(0).toLocaleUpperCase()}</LocalizedText>}
           {p.avatarDecoration ? <View style={s.avatarDecorationBadge}><Ionicons name={p.avatarDecoration === 'crown' ? 'ribbon' : p.avatarDecoration === 'laurel' ? 'leaf' : 'sparkles'} size={10} color="#F3C96A" /></View> : null}
         </View>
+        </SnowOrbitAvatar>
       </ProfileEffect>
       <View style={s.identity}>
         <View style={s.nameLine}><LocalizedText numberOfLines={1} style={[s.name, mine && s.myName]}>{mine ? 'Siz' : name}</LocalizedText>{mine && <View style={s.you}><LocalizedText style={s.youText}>SIZ</LocalizedText></View>}</View>
@@ -85,10 +88,12 @@ export default function LeaderboardScreen({ leaderboard, currentUserId, loading 
           return <Animated.View entering={ZoomIn.delay(i * 90).springify()} key={p.userId} style={[s.topCard, place === 1 && s.topFirst, place === 2 && s.topSecond, place === 3 && s.topThird]}>
             <Ionicons name={medals[place - 1]} size={22} color={medalColors[place - 1]} />
             <ProfileEffect value={p.profileFrame} variant="compact" style={s.topEffect}>
+              <SnowOrbitAvatar active={p.profileBadge === 'snow_orbit'} size={70}>
               <View style={[s.topAvatar, avatarFrameStyle(p.profileFrame), { borderColor: medalColors[place - 1] }]}>
                 {p.avatarUrl ? <Image source={{ uri: p.avatarUrl }} style={s.topAvatarImage} /> : <LocalizedText style={s.topAvatarText}>{name.trim().charAt(0).toLocaleUpperCase()}</LocalizedText>}
                 {p.avatarDecoration ? <View style={s.topDecorationBadge}><Ionicons name={p.avatarDecoration === 'crown' ? 'ribbon' : p.avatarDecoration === 'laurel' ? 'leaf' : 'sparkles'} size={10} color="#F3C96A" /></View> : null}
               </View>
+              </SnowOrbitAvatar>
             </ProfileEffect>
             <LocalizedText numberOfLines={1} style={s.topName}>{name}</LocalizedText>
             <LocalizedText style={s.topPoints}>{(p.rankPoints ?? 0).toLocaleString('uz-UZ')} RP</LocalizedText>
