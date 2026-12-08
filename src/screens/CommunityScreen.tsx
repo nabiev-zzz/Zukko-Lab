@@ -105,8 +105,8 @@ export default function CommunityScreen({ onBack, onDiscoverUsers, onMessages, o
     try {
       const [feed, activeStories] = await Promise.all([getCommunityFeed(), getCommunityStories()]);
       // Video posts belong only in Lavhalar; the Lenta and Hikoyalar surfaces are image/text-first.
-      setPosts(feed.filter((post) => !/^video(?:\\/|$)/i.test(post.mediaType ?? '')));
-      setStories(activeStories.filter((story) => !/^video(?:\\/|$)/i.test(story.mediaType ?? '')));
+      setPosts(feed.filter((post) => !/^video(?:\/|$)/i.test(post.mediaType ?? '')));
+      setStories(activeStories.filter((story) => !/^video(?:\/|$)/i.test(story.mediaType ?? '')));
     } catch {
       setFeedError(true);
     } finally { setLoading(false); setRefreshing(false); }
