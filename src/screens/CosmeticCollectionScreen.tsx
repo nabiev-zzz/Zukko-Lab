@@ -6,20 +6,18 @@ import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
 import BookWingsAvatar from '../components/BookWingsAvatar';
 import LaurelWreathAvatar from '../components/LaurelWreathAvatar';
-import AnimatedBadge from '../components/AnimatedBadge';
+import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
 import ProfileEffect from '../components/ProfileEffect';
 import { getZcStoreCatalog, type ZcStoreProduct } from '../services/zcStoreService';
 
-type Kind = 'frame' | 'effect' | 'badge' | 'decoration';
-type Selection = { frame: string | null; badge: string | null; decoration: string | null };
+type Kind = 'frame' | 'effect' | 'decoration';
+type Selection = { frame: string | null; decoration: string | null };
 const TABS: { id: Kind; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
   { id: 'frame', label: 'Ramkalar', icon: 'ellipse-outline' },
   { id: 'effect', label: 'Profil effektlari', icon: 'sparkles-outline' },
-  { id: 'badge', label: 'Nishonlar', icon: 'medal-outline' },
   { id: 'decoration', label: 'Bezaklar', icon: 'sparkles-outline' },
 ];
 const FRAME_NAMES: Record<string, string> = { aurora: 'Aurora', royal: 'Royal', ocean: 'Ocean', neon3d: 'Neon 3D', inferno3d: 'Inferno 3D', frost3d: 'Frost 3D', galaxy3d: 'Galaxy 3D' };
-const BADGE_NAMES: Record<string, string> = { legend: 'LEGEND', champion: 'CHAMPION', scholar: 'SCHOLAR', streak: 'STREAK', mythic: 'MYTHIC', phoenix: 'PHOENIX', cyber: 'CYBER CORE', celestial: 'CELESTIAL' };
 
 export default function CosmeticCollectionScreen({ onBack }: { onBack: () => void }) {
   const { user, updateProfile, refreshUser } = useAuth();
@@ -28,7 +26,7 @@ export default function CosmeticCollectionScreen({ onBack }: { onBack: () => voi
   const styles = makeStyles(c, isDark);
   const [items, setItems] = useState<ZcStoreProduct[]>([]);
   const [kind, setKind] = useState<Kind>('frame');
-  const [selection, setSelection] = useState<Selection>({ frame: null, badge: null, decoration: null });
+  const [selection, setSelection] = useState<Selection>({ frame: null, decoration: null });
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -48,11 +46,11 @@ export default function CosmeticCollectionScreen({ onBack }: { onBack: () => voi
   }, [reloadKey]);
 
   useEffect(() => {
-    if (user) setSelection({ frame: user.profileFrame, badge: user.profileBadge ?? null, decoration: user.avatarDecoration });
+    if (user) setSelection({ frame: user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null), decoration: user.avatarDecoration });
   }, [user?.profileFrame, user?.profileBadge, user?.avatarDecoration]);
 
   const visibleItems = useMemo(() => items.filter((item) => kind === 'effect' ? item.kind === 'frame' && item.value.endsWith('3d') : kind === 'frame' ? item.kind === 'frame' && !item.value.endsWith('3d') : item.kind === kind), [items, kind]);
-  const currentValue = kind === 'effect' ? (selection.frame?.endsWith('3d') ? selection.frame : null) : selection[kind];
+  const currentValue = kind === 'effect' ? (selection.frame?.endsWith('3d') ? selection.frame : null) : kind === 'frame' ? (selection.frame?.endsWith('3d') ? null : selection.frame) : selection.decoration;
   const frameStyle = (value: string | null) => {
     if (value === 'aurora') return styles.frameAurora;
     if (value === 'royal') return styles.frameRoyal;
@@ -63,13 +61,12 @@ export default function CosmeticCollectionScreen({ onBack }: { onBack: () => voi
     if (value === 'galaxy3d') return styles.frameGalaxy3d;
     return null;
   };
-  const choose = (value: string | null) => setSelection((old) => ({ ...old, [kind === 'effect' ? 'frame' : kind]: value }));
+  const choose = (value: string | null) => setSelection((old) => ({ ...old, [kind === 'decoration' ? 'decoration' : 'frame']: value }));
   const apply = async () => {
     if (!user || saving) return;
     setSaving(true);
     try {
       if (kind === 'frame' || kind === 'effect') await updateProfile({ profileFrame: selection.frame });
-      else if (kind === 'badge') await updateProfile({ profileBadge: selection.badge });
       else await updateProfile({ avatarDecoration: selection.decoration });
       await refreshUser();
       showLocalizedAlert('Saqlandi', 'Tanlangan ko‘rinish profilingizga qo‘llandi.');
@@ -80,9 +77,7 @@ export default function CosmeticCollectionScreen({ onBack }: { onBack: () => voi
   const initials = (user?.displayName ?? 'U').trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase()).join('');
   const selectedLabel = kind === 'frame' || kind === 'effect'
     ? (selection.frame ? (FRAME_NAMES[selection.frame] ?? selection.frame) : kind === 'effect' ? 'Effektsiz' : 'Standart ramka')
-    : kind === 'badge'
-      ? (selection.badge ? (BADGE_NAMES[selection.badge] ?? selection.badge.toUpperCase()) : 'Nishonsiz')
-      : (selection.decoration ? ({ crown: 'Toj', laurel: 'Laurel', star: 'Yulduz', sparkle: 'Yulduzcha', book_wings: 'Kitob qanotlari', laurel_wreath: 'Dafna toji' }[selection.decoration] ?? selection.decoration) : 'Bezaksiz');
+    : (selection.decoration ? ({ crown: 'Toj', laurel: 'Laurel', star: 'Yulduz', sparkle: 'Yulduzcha', book_wings: 'Kitob qanotlari', laurel_wreath: 'Dafna toji' }[selection.decoration] ?? selection.decoration) : 'Bezaksiz');
   const showActions = visibleItems.length > 0 || Boolean(currentValue);
 
   return <View style={styles.screen}>
@@ -96,6 +91,7 @@ export default function CosmeticCollectionScreen({ onBack }: { onBack: () => voi
         <View style={styles.previewGlow} />
         <View style={styles.previewTop}><Ionicons name="eye-outline" size={16} color={c.primary} /><LocalizedText style={styles.previewTitle}>PROFILDA QANDAY KO‘RINADI</LocalizedText><View style={{ flex: 1 }} /><LocalizedText style={styles.live}>JONLI KO‘RINISH</LocalizedText></View>
         <ProfileEffect value={selection.frame} style={styles.profilePreview}>
+          <SnowOrbitAvatar active={selection.frame === 'snow_orbit'} size={148}>
           {selection.decoration === 'laurel_wreath' ? (
             <LaurelWreathAvatar size={148} imageUri={user?.avatarUrl} initials={initials || 'U'} frameColor={selection.frame === 'aurora' ? '#A78BFA' : selection.frame === 'royal' ? '#F2CE73' : selection.frame === 'ocean' ? '#60A5FA' : selection.frame === 'neon3d' ? '#E9D5FF' : selection.frame === 'inferno3d' ? '#FED7AA' : selection.frame === 'frost3d' ? '#BAE6FD' : selection.frame === 'galaxy3d' ? '#DDD6FE' : '#FBBF24'} />
           ) : selection.decoration === 'book_wings' ? (
@@ -106,9 +102,9 @@ export default function CosmeticCollectionScreen({ onBack }: { onBack: () => voi
             </View>
             {selection.decoration ? <View style={styles.decoration}><Ionicons name={selection.decoration === 'crown' ? 'ribbon' : selection.decoration === 'laurel' ? 'leaf' : 'star'} size={15} color="#F5D27A" /></View> : null}
           </>}
+          </SnowOrbitAvatar>
           <LocalizedText style={styles.displayName}>{user?.displayName ?? 'Foydalanuvchi'}</LocalizedText>
           <LocalizedText style={styles.username}>@{user?.username ?? 'username'}</LocalizedText>
-          {selection.badge ? <View style={styles.badge}><AnimatedBadge value={selection.badge} size={46} /><LocalizedText style={styles.badgeText}>{BADGE_NAMES[selection.badge] ?? selection.badge.toUpperCase()}</LocalizedText></View> : null}
         </ProfileEffect>
         <View style={styles.previewFooter}><LocalizedText style={styles.previewFooterLabel}>Tanlanayotgan: </LocalizedText><LocalizedText style={styles.previewFooterValue}>{selectedLabel}</LocalizedText></View>
       </View>
@@ -130,9 +126,10 @@ export default function CosmeticCollectionScreen({ onBack }: { onBack: () => voi
             <View style={styles.itemStage}>
               {kind === 'effect' ? <ProfileEffect value={item.value} style={styles.effectCollectionPreview}><View style={styles.effectCollectionInner}><View style={[styles.effectCollectionAvatar, frameStyle(item.value)]}>{user?.avatarUrl ? <Image source={{ uri: user.avatarUrl }} style={styles.miniAvatar} /> : <Ionicons name="person" size={18} color="#FFFFFF" />}</View><LocalizedText style={styles.effectCollectionName}>{user?.displayName ?? 'Foydalanuvchi'}</LocalizedText><LocalizedText style={styles.effectCollectionHandle}>@{user?.username ?? 'username'}</LocalizedText></View></ProfileEffect>
                 : item.kind === 'frame' ? <View style={[styles.miniAvatarFrame, frameStyle(item.value)]}>{user?.avatarUrl ? <Image source={{ uri: user.avatarUrl }} style={styles.miniAvatar} /> : <Ionicons name="person" size={26} color="#FFFFFF" />}</View>
+                : item.value === 'snow_orbit' ? <SnowOrbitAvatar active size={70}><View style={styles.miniAvatarFrame}>{user?.avatarUrl ? <Image source={{ uri: user.avatarUrl }} style={styles.miniAvatar} /> : <Ionicons name="person" size={26} color="#FFFFFF" />}</View></SnowOrbitAvatar>
                 : item.value === 'laurel_wreath' ? <LaurelWreathAvatar size={96} imageUri={user?.avatarUrl} initials={initials || 'U'} />
                 : item.value === 'book_wings' ? <BookWingsAvatar size={86} imageUri={user?.avatarUrl} initials={initials || 'U'} />
-                : item.kind === 'badge' ? <AnimatedBadge value={item.value} size={70} /> : <View style={styles.badgeSample}><Ionicons name={item.value === 'crown' ? 'ribbon' : item.value === 'laurel' ? 'leaf' : 'star'} size={30} color="#C5B4FF" /></View>}
+                : <View style={styles.badgeSample}><Ionicons name={item.value === 'crown' ? 'ribbon' : item.value === 'laurel' ? 'leaf' : 'star'} size={30} color="#C5B4FF" /></View>}
             </View>
             <LocalizedText style={styles.itemName} numberOfLines={1}>{item.name}</LocalizedText>
             <LocalizedText style={styles.itemDescription} numberOfLines={2}>{item.description}</LocalizedText>
@@ -142,7 +139,7 @@ export default function CosmeticCollectionScreen({ onBack }: { onBack: () => voi
       </View> : <View style={styles.empty}><Ionicons name="albums-outline" size={38} color={c.textMuted} /><LocalizedText style={styles.emptyTitle}>Bu turdagi buyumlar hali yo‘q</LocalizedText><LocalizedText style={styles.emptyText}>ZC Shop’dan sotib olgan buyumlaringiz shu yerda paydo bo‘ladi.</LocalizedText></View>}
       {showActions ? <View style={styles.actionRow}>
         <Pressable style={({ pressed }) => [styles.resetButton, (!currentValue || saving) && styles.buttonDisabled, pressed && styles.controlPressed]} onPress={() => choose(null)} disabled={saving || !currentValue}><Ionicons name="close-circle-outline" size={17} color={c.textMuted} /><LocalizedText style={styles.resetText}>Olib tashlash</LocalizedText></Pressable>
-        <Pressable style={({ pressed }) => [styles.applyButton, (saving || currentValue === (kind === 'frame' ? user?.profileFrame : kind === 'badge' ? user?.profileBadge : user?.avatarDecoration)) && styles.buttonDisabled, pressed && styles.controlPressed]} onPress={() => void apply()} disabled={saving || currentValue === (kind === 'frame' ? (user?.profileFrame && !user.profileFrame.endsWith('3d') ? user.profileFrame : null) : kind === 'effect' ? (user?.profileFrame?.endsWith('3d') ? user.profileFrame : null) : kind === 'badge' ? user?.profileBadge : user?.avatarDecoration)}>{saving ? <ActivityIndicator color="#FFFFFF" /> : <><Ionicons name="checkmark-done" size={18} color="#FFFFFF" /><LocalizedText style={styles.applyText}>Profilga qo‘llash</LocalizedText></>}</Pressable>
+        <Pressable style={({ pressed }) => [styles.applyButton, (saving || currentValue === (kind === 'frame' ? user?.profileFrame : kind === 'decoration' ? user?.avatarDecoration : (user?.profileFrame ?? (user?.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)))) && styles.buttonDisabled, pressed && styles.controlPressed]} onPress={() => void apply()} disabled={saving || currentValue === (kind === 'frame' ? (user?.profileFrame && !user.profileFrame.endsWith('3d') ? user.profileFrame : null) : kind === 'effect' ? (user?.profileFrame?.endsWith('3d') ? user.profileFrame : null) : kind === 'decoration' ? user?.avatarDecoration : (user?.profileFrame ?? (user?.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)))}>{saving ? <ActivityIndicator color="#FFFFFF" /> : <><Ionicons name="checkmark-done" size={18} color="#FFFFFF" /><LocalizedText style={styles.applyText}>Profilga qo‘llash</LocalizedText></>}</Pressable>
       </View> : null}
       <View style={styles.infoNote}><Ionicons name="shield-checkmark-outline" size={15} color={c.primary} /><LocalizedText style={styles.note}>Tanlovni avval jonli ko‘rinishda tekshiring. “Profilga qo‘llash” bosilgandagina o‘zgarish saqlanadi. Xaridlaringiz kolleksiyada qoladi.</LocalizedText></View>
     </ScrollView>
