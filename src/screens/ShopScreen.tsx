@@ -38,7 +38,7 @@ export default function ShopScreen({ onBack }: Props) {
           <LocalizedText style={styles.emptyHint}>Yangi buyumlar paydo bo‘lganda shu yerda ko‘rinadi.</LocalizedText>
           <View style={styles.emptyDivider} />
           <View style={styles.emptyBalance}>
-            <Ionicons name="wallet-outline" size={16} color={c.gold} />
+            <Ionicons name="wallet-outline" size={16} color={c.warning} />
             <LocalizedText style={styles.emptyBalanceText}>ZukkoLab virtual do‘koni</LocalizedText>
           </View>
         </GlassSurface>
