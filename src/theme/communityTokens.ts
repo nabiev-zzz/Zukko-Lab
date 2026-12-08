@@ -92,36 +92,79 @@ export function getCommunityTokens(mode: ThemeMode, isLiquidGlass: boolean): Com
  const glassColors = mode === 'dark'
   ? {
     ...base.colors,
-    surface: 'rgba(17,19,24,0.78)',
-    surfaceElevated: 'rgba(25,28,34,0.88)',
-    surfaceTint: 'rgba(32,36,44,0.72)',
-    border: 'rgba(255,255,255,0.12)',
-    divider: 'rgba(190,216,239,0.14)',
-    glassFill: 'rgba(17,19,24,0.76)',
-    glassBorder: 'rgba(255,255,255,0.14)',
-    input: 'rgba(16,29,47,0.48)',
-    overlay: 'rgba(5,11,23,0.64)',
+    surface: 'rgba(18,35,59,0.58)',
+    surfaceElevated: 'rgba(31,54,84,0.72)',
+    surfaceTint: 'rgba(48,67,99,0.48)',
+    border: 'rgba(191,220,255,0.16)',
+    divider: 'rgba(190,216,239,0.18)',
+    glassFill: 'rgba(19,39,67,0.52)',
+    glassBorder: 'rgba(214,235,255,0.24)',
+    input: 'rgba(10,25,45,0.46)',
+    overlay: 'rgba(3,10,22,0.58)',
   }
   : {
     ...base.colors,
-    surface: 'rgba(255,255,255,0.48)',
-    surfaceElevated: 'rgba(255,255,255,0.64)',
-    surfaceTint: 'rgba(255,255,255,0.34)',
-    border: 'rgba(255,255,255,0.50)',
-    divider: 'rgba(255,255,255,0.34)',
-    glassFill: 'rgba(255,255,255,0.36)',
-    glassBorder: 'rgba(255,255,255,0.82)',
-    input: 'rgba(255,255,255,0.42)',
-    overlay: 'rgba(8,19,33,0.34)',
+    surface: 'rgba(255,255,255,0.46)',
+    surfaceElevated: 'rgba(255,255,255,0.68)',
+    surfaceTint: 'rgba(255,255,255,0.36)',
+    border: 'rgba(255,255,255,0.58)',
+    divider: 'rgba(255,255,255,0.42)',
+    glassFill: 'rgba(255,255,255,0.38)',
+    glassBorder: 'rgba(255,255,255,0.78)',
+    input: 'rgba(255,255,255,0.38)',
+    overlay: 'rgba(35,55,85,0.28)',
   };
+ const glassNotifications = mode === 'dark'
+  ? {
+    ...base.notifications,
+    colors: {
+     ...base.notifications.colors,
+     screenGradient: ['#071426','#132B49','#211B3A'] as const,
+     cardSurface: 'rgba(18,35,59,0.58)',
+     cardBorder: 'rgba(214,235,255,0.22)',
+     cardPressed: 'rgba(43,69,103,0.78)',
+     ripple: 'rgba(190,225,255,0.18)',
+     headerSurface: 'rgba(8,22,40,0.62)',
+     headerButton: 'rgba(210,232,255,0.10)',
+     headerBorder: 'rgba(214,235,255,0.18)',
+     headerAccent: '#A9D9FF',
+     headerAccentSurface: 'rgba(169,217,255,0.16)',
+     headerAccentBorder: 'rgba(169,217,255,0.30)',
+     overlay: 'rgba(3,10,22,0.58)',
+    },
+   }
+  : {
+    ...base.notifications,
+    colors: {
+     ...base.notifications.colors,
+     screenGradient: ['#D9EEFF','#E8E2FF','#FFF0F8'] as const,
+     cardSurface: 'rgba(255,255,255,0.46)',
+     cardBorder: 'rgba(255,255,255,0.78)',
+     cardPressed: 'rgba(255,255,255,0.70)',
+     ripple: 'rgba(83,139,190,0.14)',
+     headerSurface: 'rgba(255,255,255,0.42)',
+     headerButton: 'rgba(255,255,255,0.54)',
+     headerBorder: 'rgba(255,255,255,0.76)',
+     headerAccent: '#397DB8',
+     headerAccentSurface: 'rgba(57,125,184,0.12)',
+     headerAccentBorder: 'rgba(57,125,184,0.22)',
+     overlay: 'rgba(35,55,85,0.28)',
+    },
+   };
  return {
   ...base,
   colors: glassColors,
+  radius: { ...base.radius, control: 16, input: 18, card: 26, cardLarge: 32, sheet: 34 },
+  shadows: {
+   card: { color: mode === 'dark' ? '#020817' : '#6B91B8', opacity: mode === 'dark' ? 0.36 : 0.20, radius: 28, offset: { width: 0, height: 13 }, elevation: 9 },
+   raised: { color: mode === 'dark' ? '#020817' : '#6B91B8', opacity: mode === 'dark' ? 0.44 : 0.24, radius: 34, offset: { width: 0, height: 16 }, elevation: 12 },
+  },
+  notifications: glassNotifications,
   gradients: {
    ...base.gradients,
    hero: mode === 'dark'
-    ? ['rgba(17,19,24,0.94)', 'rgba(28,52,74,0.82)'] as const
-    : ['rgba(245,246,248,0.96)', 'rgba(220,239,250,0.88)'] as const,
+    ? ['rgba(25,53,88,0.76)', 'rgba(48,37,78,0.68)'] as const
+    : ['rgba(255,255,255,0.62)', 'rgba(219,233,255,0.44)'] as const,
   },
  } as unknown as CommunityTheme;
 }
