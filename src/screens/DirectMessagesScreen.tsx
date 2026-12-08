@@ -671,7 +671,7 @@ function makeStyles(c: CommunityColors, isDark: boolean) {
     firstIcon: { width: 64, height: 64, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: isDark ? 'rgba(154,216,255,0.14)' : 'rgba(52,126,169,0.09)' },
     firstTitle: { color: c.text, fontSize: 17, fontWeight: '900', marginTop: 15 },
     firstHint: { color: c.textMuted, fontSize: 14, lineHeight: 20, textAlign: 'center', marginTop: 6 },
-    composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 7, paddingHorizontal: 9, paddingTop: 7, paddingBottom: Platform.OS === 'ios' ? 9 : 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border, backgroundColor: c.surfaceGlass, flexShrink: 0 },
+    composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 7, paddingHorizontal: 9, paddingTop: 7, paddingBottom: Platform.OS === 'ios' ? 9 : 7, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border, backgroundColor: c.surface, flexShrink: 0 },
     inputShell: { flex: 1, minWidth: 0, minHeight: 44, maxHeight: 116, flexDirection: 'row', alignItems: 'center', borderRadius: 23, paddingHorizontal: 6, backgroundColor: c.input, borderWidth: 1, borderColor: c.border },
     innerAction: { width: 34, height: 38, alignItems: 'center', justifyContent: 'center' },
     input: { flex: 1, minWidth: 0, minHeight: 38, maxHeight: 104, paddingHorizontal: 5, paddingVertical: 8, color: c.text, fontSize: 16, lineHeight: 21 },
