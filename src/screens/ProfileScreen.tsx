@@ -16,7 +16,6 @@ import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
 import { followUser, getPublicUserProfile, getUserSuggestions, type PublicUser, type UserSuggestion } from '../services/userService';
-import { getProfileAchievements } from '../utils/profileAchievements';
 import { getLearningHistory, getLearningHistoryItem, type LearningHistoryItem, type LearningHistorySummary } from '../services/learningService';
 import { getDailyTasks, claimDailyTask, type DailyTask } from '../services/dailyTasksService';
 import { getCommunityUserPosts, type CommunityPost } from '../services/communityService';
@@ -254,7 +253,6 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
   const nextRank = rankTiers[rankIndex + 1];
   const rankProgress = nextRank ? Math.min(100, ((rankPoints - rankInfo.min) / (nextRank.min - rankInfo.min)) * 100) : 100;
   const initials = user.displayName.split(' ').filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
-  const profileBadges = getProfileAchievements(user.xp ?? 0, user.level ?? 1, rankPoints).filter((achievement) => achievement.unlocked);
 
   const applyAvatar = async (uri: string | null) => {
     if (avatarSaving) return;
@@ -431,14 +429,6 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                 <Ionicons name="copy-outline" size={14} color={C.muted} />
               </Pressable>
             </View>
-            <View style={styles.badges}>
-              {profileBadges.slice(0, 4).map((badge) => (
-                <View key={badge.id} style={[styles.badgeSlot, { borderColor: C.border, backgroundColor: C.surfaceRaised }]} accessibilityLabel={badge.title}>
-                  <Ionicons name={badge.icon} size={15} color={C.purple} />
-                </View>
-              ))}
-              {profileBadges.length > 4 ? <View style={styles.badgeOverflow}><NativeText style={styles.badgeOverflowText}>+{profileBadges.length - 4}</NativeText></View> : null}
-            </View>
           </View>
         </View>
         <View style={styles.socialStatsRow}>
@@ -493,7 +483,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                 <View style={styles.iconTile}><Ionicons name="bag-handle-outline" size={21} color="#D9B65B" /></View>
                 <View style={styles.rowBody}>
                   <LocalizedText style={styles.cardTitle}>Shop</LocalizedText>
-                  <LocalizedText style={styles.cardSubtitle}>Profil nishonlari, ramkalar va 3D effektlar</LocalizedText>
+                  <LocalizedText style={styles.cardSubtitle}>Avatar ramkalari va 3D effektlar</LocalizedText>
                 </View>
                 <Ionicons name="chevron-forward" size={19} color={C.muted} />
               </Pressable>,
