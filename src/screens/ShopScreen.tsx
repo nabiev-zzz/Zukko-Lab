@@ -31,7 +31,7 @@ export default function ShopScreen({ onBack }: Props) {
   const buy = async () => {
     if (!product || product.owned || buying) return;
     if (Number(user?.zcBalance ?? 0) < product.price) {
-      showLocalizedAlert('ZC yetarli emas', 'Bu nishonni sotib olish uchun ZC balansingizni to‘ldiring.');
+      showLocalizedAlert('ZC yetarli emas', 'Bu bezakni olish uchun ZC balansingizni to‘ldiring.');
       return;
     }
     setBuying(true);
@@ -39,7 +39,7 @@ export default function ShopScreen({ onBack }: Props) {
       const result = await purchaseZcStoreItem(product.id);
       await refreshUser();
       setProduct((current) => current ? { ...current, owned: true } : current);
-      showLocalizedAlert(result.purchased ? 'Nishon olindi!' : 'Nishon sizda mavjud', 'Qorli Afsona avataringiz atrofiga o‘rnatildi. U profil, reyting va Battle’da ko‘rinadi.');
+      showLocalizedAlert(result.purchased ? 'Bezak olindi!' : 'Bezak sizda mavjud', 'Qorli Afsona avatar ramkangizga o‘rnatildi. U profil, reyting va Battle’da ko‘rinadi.');
     } catch (error) {
       showLocalizedAlert('Xarid amalga oshmadi', error instanceof Error ? error.message : 'Qayta urinib ko‘ring.');
     } finally {
@@ -65,8 +65,8 @@ export default function ShopScreen({ onBack }: Props) {
       {loading ? <View style={styles.loading}><ActivityIndicator size="large" color={c.primary} /></View> : product ? (
         <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
           <View style={styles.sectionHeading}>
-            <LocalizedText style={styles.sectionEyebrow}>BIRINCHI MAXSUS NISHON</LocalizedText>
-            <LocalizedText style={styles.sectionTitle}>Avatar uchun jonli bezak</LocalizedText>
+            <LocalizedText style={styles.sectionEyebrow}>MAXSUS QISHKI BEZAK</LocalizedText>
+            <LocalizedText style={styles.sectionTitle}>Qorli Afsona — jonli ramka</LocalizedText>
           </View>
           <LinearGradient colors={isDark ? ['#17283B', '#172039', '#241C39'] : ['#EFF8FF', '#F5F0FF', '#FFF8E8']} style={styles.productCard}>
             <View style={styles.previewStage}>
