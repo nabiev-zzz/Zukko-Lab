@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Image, Modal, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LocalizedText } from '../i18n/LocalizedText';
@@ -144,8 +143,7 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
   return (
     <View style={styles.screen}>
       <LinearGradient colors={palette.colors.screenGradient} locations={[0, 0.56, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-      <Animated.View style={[styles.compactBar, { paddingTop: insets.top, paddingHorizontal: palette.spacing.screen }, compactStyle]}>
-        <BlurView intensity={22} tint="dark" style={StyleSheet.absoluteFill} />
+      <Animated.View pointerEvents="none" style={[styles.compactBar, { paddingTop: insets.top, paddingHorizontal: palette.spacing.screen }, compactStyle]}>
         <View style={styles.compactIdentity}>
           {profile.avatarUrl ? <Image source={{ uri: profile.avatarUrl }} style={styles.compactAvatar} /> :
             <LinearGradient colors={avatarGradient} style={styles.compactAvatar}><LocalizedText style={styles.compactInitials}>{initials || '?'}</LocalizedText></LinearGradient>}
@@ -411,11 +409,11 @@ function makeStyles(palette: ReturnType<typeof getCommunityTokens>['publicProfil
     bioText: { color: colors.textSecondary, fontSize: size.body, lineHeight: 21 },
     moreButton: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
     moreText: { color: colors.primary, fontSize: type.xs, lineHeight: 18, fontWeight: '700' },
-    actions: { flexDirection: 'row', gap: spacing.sm, marginTop: -spacing.sm },
-    messageButton: { flex: 1, minHeight: size.button, borderRadius: radius.pill, backgroundColor: colors.secondarySurface, borderWidth: 1, borderColor: colors.secondaryBorder, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm },
-    messageButtonText: { color: colors.textPrimary, fontSize: type.sm, lineHeight: 20, fontWeight: '600' },
-    followButton: { flex: 1, minHeight: size.button, borderRadius: radius.pill, backgroundColor: colors.primaryDeep, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm },
-    followButtonText: { color: '#FFFFFF', fontSize: type.sm, lineHeight: 20, fontWeight: '600' },
+    actions: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.sm },
+    messageButton: { flex: 1, minWidth: 0, minHeight: size.button, borderRadius: radius.pill, backgroundColor: colors.secondarySurface, borderWidth: 1, borderColor: colors.secondaryBorder, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.xs },
+    messageButtonText: { color: colors.textPrimary, fontSize: type.sm, lineHeight: 20, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
+    followButton: { flex: 1, minWidth: 0, minHeight: size.button, borderRadius: radius.pill, backgroundColor: colors.primaryDeep, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.xs },
+    followButtonText: { color: '#FFFFFF', fontSize: type.sm, lineHeight: 20, fontWeight: '600', flexShrink: 1, textAlign: 'center' },
     followingButton: { backgroundColor: colors.secondarySurface, borderWidth: 1, borderColor: colors.secondaryBorder },
     followingButtonText: { color: colors.textPrimary },
     section: { gap: spacing.md },
