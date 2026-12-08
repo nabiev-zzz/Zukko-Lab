@@ -1129,7 +1129,9 @@ function AppContent() {
 
       <View pointerEvents="none" style={styles.ambientBackground}>
         <LinearGradient
-          colors={isDark ? ['#07111F', '#0B1930', '#091426'] : ['#E5EAFE', '#F3F6FF', '#F8FAFF']}
+          colors={isLiquidGlass
+            ? (isDark ? ['#071426', '#132B49', '#211B3A'] : ['#D9EEFF', '#E8E2FF', '#FFF0F8'])
+            : (isDark ? ['#0C1016', '#171E28', '#0C1016'] : ['#FFFFFF', '#F5F6F8', '#EEF1F5'])}
           locations={[0, 0.48, 1]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0, y: 1 }}
