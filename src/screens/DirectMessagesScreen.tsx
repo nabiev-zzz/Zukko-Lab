@@ -103,7 +103,7 @@ function AttachmentBubble({ message, conversationId, isMine, colors, styles }: {
 export default function DirectMessagesScreen({ onBack, initialUserId }: Props) {
   const { mode, isDark, isLiquidGlass } = useTheme();
   const c = getCommunityTokens(mode, isLiquidGlass).colors;
-  const styles = makeStyles(c, isDark);
+  const styles = makeStyles(c, isDark, isLiquidGlass);
   const [conversations, setConversations] = useState<DirectConversation[]>([]);
   const [active, setActive] = useState<DirectConversation | null>(null);
   const [messages, setMessages] = useState<DirectMessage[]>([]);
@@ -632,7 +632,7 @@ export default function DirectMessagesScreen({ onBack, initialUserId }: Props) {
   );
 }
 
-function makeStyles(c: CommunityColors, isDark: boolean) {
+function makeStyles(c: CommunityColors, isDark: boolean, isLiquidGlass: boolean) {
   return StyleSheet.create({
     screen: { flex: 1, minHeight: 0, backgroundColor: c.background },
     header: { minHeight: 62, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingTop: 3, paddingBottom: 5, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border, backgroundColor: c.surface },
