@@ -52,13 +52,6 @@ interface AiTutorScreenProps {
   dockStretch?: SharedValue<number>;
 }
 
-const AI_TUTOR_TOKENS = {
-  background: '#0B0F1A', surface: '#131A2B', border: 'rgba(255,255,255,0.08)',
-  text: '#F5F7FF', muted: '#A9B4CC', accent: '#8CCBFF', ink: '#0B0F1A',
-  radiusSmall: 12, radiusBubble: 20, radiusInput: 24, radiusPill: 999,
-  space4: 4, space8: 8, space12: 12, space16: 16, space24: 24,
-} as const;
-
 const CONNECTION_ERROR =
   'Serverga ulanib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.';
 
@@ -939,7 +932,7 @@ export default function AiTutorScreen({
                   accessibilityRole="button"
                   accessibilityLabel="Keyingi bosqichga o'tishga rozilik berish"
                 >
-                  <LocalizedText style={{ color: '#0B0F1A', fontSize: 13, fontWeight: '900' }}>Ha, davom etamiz</LocalizedText>
+                  <LocalizedText style={{ color: colors.textInverse, fontSize: 13, fontWeight: '900' }}>Ha, davom etamiz</LocalizedText>
                 </Pressable>
                 <Pressable
                   onPress={() => void sendSuggestedPrompt("Yo'q, hozircha shu bosqichda qolamiz. Mavzuni yana mustahkamlaylik.")}
@@ -1097,7 +1090,7 @@ export default function AiTutorScreen({
                 <LocalizedText style={styles.recordingActionLabel}>Bekor qilish</LocalizedText>
               </Pressable>
               <Pressable onPress={() => void stopVoiceRecording()} style={[styles.recordingAction, styles.recordingConfirm]} accessibilityRole="button" accessibilityLabel="Yozuvni yuborish">
-                <Ionicons name="checkmark" size={15} color="#0B0F1A" />
+                <Ionicons name="checkmark" size={15} color={colors.textInverse} />
                 <LocalizedText style={styles.recordingConfirmLabel}>Yuborish</LocalizedText>
               </Pressable>
               {recordingSeconds >= 110 ? <LocalizedText style={styles.recordingWarning}>Yana {Math.max(0, 120 - recordingSeconds)} soniya</LocalizedText> : null}
@@ -1125,7 +1118,7 @@ export default function AiTutorScreen({
             accessibilityRole="button"
             accessibilityLabel={input.trim() ? 'Xabarni yuborish' : 'Ovozli savol yozish'}
           >
-            {sending || voiceBusy ? <ActivityIndicator color="#0B0F1A" size="small" /> : <Ionicons name={input.trim() ? 'arrow-up' : recorderState.isRecording ? 'stop' : 'mic'} size={19} color="#0B0F1A" />}
+            {sending || voiceBusy ? <ActivityIndicator color={colors.textInverse} size="small" /> : <Ionicons name={input.trim() ? 'arrow-up' : recorderState.isRecording ? 'stop' : 'mic'} size={19} color={colors.textInverse} />}
           </Pressable>
           </>
           )}
