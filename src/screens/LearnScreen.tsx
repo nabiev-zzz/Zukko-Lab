@@ -167,12 +167,16 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
   });
 
   return (
-    <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 35).duration(240)} style={{ marginHorizontal: 16, marginBottom: 10 }}>
+    <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 35).duration(240)} style={{ marginHorizontal: -4, marginBottom: 10 }}>
       {group.grouped ? (
         <View>
           <Pressable onPress={() => onToggle(group.id)} accessibilityRole="button" accessibilityLabel={group.title + (expanded ? ', yoyilgan' : ', yig‘ilgan')} accessibilityState={{ expanded }} style={({ pressed }) => [detailStyles.groupPressable, { backgroundColor: colors.surfaceGlass, borderColor: colors.glassBorder }, pressed && detailStyles.pressed]}>
             <View style={detailStyles.groupHeader}>
+              <View style={[detailStyles.groupIndex, { backgroundColor: accent + '20', borderColor: accent + '55' }]}>
+                <AppText style={[detailStyles.groupIndexText, { color: accent }]}>{String(index + 1).padStart(2, '0')}</AppText>
+              </View>
               <View style={detailStyles.groupCopy}>
+                <AppText style={detailStyles.groupEyebrow}>BO‘LIM · {group.topics.length} TA MAVZU</AppText>
                 <AppText style={detailStyles.groupTitle} numberOfLines={2}>{group.title}</AppText>
               </View>
               <Animated.View style={chevronStyle}><Ionicons name="chevron-down" size={18} color={colors.textMuted} /></Animated.View>
@@ -224,11 +228,14 @@ const detailStyles = StyleSheet.create({
   searchInput: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 11 },
   section: { paddingHorizontal: 16, marginTop: 24, marginBottom: 12 },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  groupPressable: { minHeight: 68, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 17, paddingVertical: 12, borderRadius: 19, borderWidth: 1 },
-  groupHeader: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  groupPressable: { minHeight: 76, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 17, paddingVertical: 12, borderRadius: 19, borderWidth: 1 },
+  groupHeader: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 },
   groupNumber: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   groupNumberText: { fontSize: 12, fontWeight: '900' },
-  groupCopy: { flex: 1, minWidth: 0 },
+  groupCopy: { flex: 1, minWidth: 0, gap: 2 },
+  groupIndex: { width: 38, height: 38, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  groupIndexText: { fontSize: 12, fontWeight: '900', letterSpacing: 0.4 },
+  groupEyebrow: { fontSize: 9, lineHeight: 12, fontWeight: '900', letterSpacing: 1.05, color: colors.textMuted },
   groupTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700' },
   groupSubtitle: { fontSize: 12, lineHeight: 15, marginTop: 2 },
   lessonList: { marginTop: 8, paddingLeft: 0, gap: 8 },
