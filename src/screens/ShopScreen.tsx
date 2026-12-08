@@ -10,7 +10,7 @@ interface Props { onBack: () => void; }
 
 export default function ShopScreen({ onBack }: Props) {
   const { user } = useAuth();
-  const { tokens } = useTheme();
+  const { tokens, isDark } = useTheme();
   const c = tokens.colors;
   const styles = makeStyles(c);
 
@@ -30,7 +30,7 @@ export default function ShopScreen({ onBack }: Props) {
         </View>
       </View>
       <View style={styles.emptyState}>
-        <GlassSurface intensity={tokens.mode === 'dark' ? 34 : 42} style={styles.emptyCard}>
+        <GlassSurface intensity={isDark ? 34 : 42} style={styles.emptyCard}>
           <View style={styles.emptyIcon}>
             <Ionicons name="storefront-outline" size={32} color={c.primary} />
           </View>
