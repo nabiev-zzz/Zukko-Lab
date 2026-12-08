@@ -3,6 +3,7 @@ import { LocalizedText, LocalizedTextInput, translateText } from './src/i18n/Loc
 import { useEffect, useRef, useState } from 'react';
 import Animated, {
   useAnimatedScrollHandler,
+  useAnimatedStyle,
   useSharedValue,
   withSpring,
   FadeInDown,
@@ -94,6 +95,47 @@ const navigation: LiquidDockItem[] = [
   { id: 'ranking', icon: 'trophy-outline', activeIcon: 'trophy', label: 'Reyting' },
   { id: 'profile', icon: 'person-outline', activeIcon: 'person', label: 'Profil' },
 ];
+
+const HOLIDAY_FLAKES = [
+  { left: 3, top: 82, size: 13, duration: 3600 },
+  { left: 12, top: 238, size: 10, duration: 4400 },
+  { left: 23, top: 145, size: 9, duration: 3900 },
+  { left: 76, top: 190, size: 11, duration: 4200 },
+  { left: 88, top: 105, size: 14, duration: 3700 },
+  { left: 96, top: 310, size: 10, duration: 4600 },
+  { left: 7, top: 430, size: 9, duration: 4100 },
+  { left: 91, top: 520, size: 12, duration: 4500 },
+];
+
+function HolidaySnowflake({ left, top, size, duration }: (typeof HOLIDAY_FLAKES)[number]) {
+  const drift = useSharedValue(0);
+  useEffect(() => {
+    drift.value = withRepeat(
+      withSequence(withTiming(25, { duration }), withTiming(0, { duration })),
+      -1,
+      false,
+    );
+  }, [drift, duration]);
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: drift.value }],
+  }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: `${left}%`, top, opacity: 0.42 }, animatedStyle]}>
+      <NativeText style={{ color: '#EAF4FF', fontSize: size, textShadowColor: 'rgba(255,255,255,0.55)', textShadowRadius: 7 }}>✳</NativeText>
+    </Animated.View>
+  );
+}
+
+function HolidayOverlay() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      {HOLIDAY_FLAKES.map((flake, index) => <HolidaySnowflake key={index} {...flake} />)}
+      <View style={{ position: 'absolute', top: 5, left: 18, width: 5, height: 5, borderRadius: 3, backgroundColor: '#E9C875', opacity: 0.8 }} />
+      <View style={{ position: 'absolute', top: 16, right: 24, width: 4, height: 4, borderRadius: 2, backgroundColor: '#D96B79', opacity: 0.75 }} />
+      <View style={{ position: 'absolute', top: 7, right: 62, width: 4, height: 4, borderRadius: 2, backgroundColor: '#69B995', opacity: 0.75 }} />
+    </View>
+  );
+}
 
 function AppContent() {
   const {
@@ -1271,6 +1313,7 @@ function AppContent() {
           />
         </Animated.View>
       )}
+      <HolidayOverlay />
     </SafeAreaView>
   );
 }
