@@ -143,6 +143,8 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
   group: TopicGroup; index: number; expanded: boolean; onToggle: (id: string) => void;
   onTopicSelect?: (subject: Subject, topic: Topic) => void; subject: Subject; query: string; accent: string;
 }) {
+  const { tokens } = useTheme();
+  const colors = tokens.colors;
   const rotation = useSharedValue(expanded ? 180 : 0);
   useEffect(() => { rotation.value = withTiming(expanded ? 180 : 0, { duration: 180 }); }, [expanded, rotation]);
   const chevronStyle = useAnimatedStyle(() => ({ transform: [{ rotate: rotation.value + 'deg' }] }));
@@ -152,12 +154,12 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
       <View style={detailStyles.lessonRow}>
         <IconTile icon={lessonIcon(lessonName)} color={accent} size="XS" />
         <View style={detailStyles.lessonCopy}><TopicTitle value={lessonName} query={query} accent={accent} /></View>
-        <Ionicons name="chevron-forward" size={15} color="rgba(255,255,255,0.42)" />
+        <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
       </View>
     );
     return (
       <Animated.View key={String(topic.id)} entering={FadeInDown.delay(Math.min(rowIndex, 8) * 20).duration(180)}>
-        <Pressable onPress={() => onTopicSelect?.(subject, topic)} accessibilityRole="button" accessibilityLabel={topic.name} style={({ pressed }) => [detailStyles.lessonPressable, pressed && detailStyles.pressed]}>
+        <Pressable onPress={() => onTopicSelect?.(subject, topic)} accessibilityRole="button" accessibilityLabel={topic.name} style={({ pressed }) => [detailStyles.lessonPressable, { backgroundColor: colors.surfaceGlass, borderColor: colors.glassBorder }, pressed && detailStyles.pressed]}>
           {row}
         </Pressable>
       </Animated.View>
@@ -175,7 +177,7 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
                 <AppText style={detailStyles.groupTitle} numberOfLines={2}>{group.title}</AppText>
                 <AppText variant="tertiary" style={detailStyles.groupSubtitle}>{group.topics.length} ta dars</AppText>
               </View>
-              <Animated.View style={chevronStyle}><Ionicons name="chevron-down" size={17} color="rgba(255,255,255,0.65)" /></Animated.View>
+              <Animated.View style={chevronStyle}><Ionicons name="chevron-down" size={17} color={colors.textSecondary} /></Animated.View>
             </View>
           </Pressable>
           {expanded ? (
@@ -187,11 +189,11 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
       ) : (
         <GlassCard radius={18} padding={11}>
           {group.topics.map((topic) => (
-            <Pressable key={String(topic.id)} onPress={() => onTopicSelect?.(subject, topic)} accessibilityRole="button" accessibilityLabel={topic.name} style={({ pressed }) => [detailStyles.lessonPressable, pressed && detailStyles.pressed]}>
+            <Pressable key={String(topic.id)} onPress={() => onTopicSelect?.(subject, topic)} accessibilityRole="button" accessibilityLabel={topic.name} style={({ pressed }) => [detailStyles.lessonPressable, { backgroundColor: colors.surfaceGlass, borderColor: colors.glassBorder }, pressed && detailStyles.pressed]}>
               <View style={detailStyles.lessonRow}>
                 <IconTile icon="book-outline" color={accent} size="XS" />
                 <View style={detailStyles.lessonCopy}><TopicTitle value={topic.name} query={query} accent={accent} /></View>
-                <Ionicons name="chevron-forward" size={15} color="rgba(255,255,255,0.42)" />
+                <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
               </View>
             </Pressable>
           ))}
@@ -222,7 +224,7 @@ const detailStyles = StyleSheet.create({
   stats: { paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2, marginBottom: 12 },
   searchWrap: { paddingHorizontal: 16, marginBottom: 4, marginTop: 16 },
   search: { minHeight: 50, borderRadius: 18, borderWidth: 1, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.075)' },
-  searchInput: { flex: 1, minWidth: 0, color: '#FFFFFF', fontSize: 14, paddingVertical: 11 },
+  searchInput: { flex: 1, minWidth: 0, color: colors.text, fontSize: 14, paddingVertical: 11 },
   section: { paddingHorizontal: 16, marginTop: 24, marginBottom: 12 },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   groupHeader: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -232,7 +234,7 @@ const detailStyles = StyleSheet.create({
   groupTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700' },
   groupSubtitle: { fontSize: 12, lineHeight: 15, marginTop: 2 },
   lessonList: { marginTop: 10, paddingLeft: 0, gap: 6 },
-  lessonPressable: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 15, backgroundColor: 'rgba(22,48,76,0.58)', borderWidth: 1, borderColor: 'rgba(205,228,250,0.12)' },
+  lessonPressable: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 15, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder },
   lessonRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 7, paddingRight: 3 },
   lessonCopy: { flex: 1, minWidth: 0 },
   topicName: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
@@ -965,7 +967,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
             <AppText style={{ color: colors.textMuted, fontSize: 11, marginTop: 6 }}>Maqsadni yozish ixtiyoriy. Yozmasangiz, AI tanlangan fan bo‘yicha boshlang‘ich reja tuzadi.</AppText>
             {!!planError && <AppText style={{ color: '#F87171', fontSize: 12, marginTop: 8 }}>{planError}</AppText>}
             <Pressable disabled={planBusy || !planSubjectId} onPress={() => void buildPersonalPlan()} style={{ minHeight: 50, marginTop: 16, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: planBusy ? 0.65 : 1 }}>
-              <AppText style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900' }}>{planBusy ? 'AI reja tuzmoqda…' : 'AI bilan reja tuzish'}</AppText>
+              <AppText style={{ color: colors.text, fontSize: 15, fontWeight: '900' }}>{planBusy ? 'AI reja tuzmoqda…' : 'AI bilan reja tuzish'}</AppText>
             </Pressable>
           </View>
         </View>
@@ -979,7 +981,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>['tokens']['colors']) {
     container: { flex: 1, backgroundColor: 'transparent' },
     content: { paddingHorizontal: 4, paddingTop: 14, paddingBottom: 136 },
     header: { marginTop: 8, marginBottom: 17 },
-    learningDashboardHero: { position: 'relative', overflow: 'hidden', padding: 15, marginTop: 5, marginBottom: 16, borderRadius: 22, backgroundColor: 'rgba(22,48,76,0.76)', borderWidth: 1, borderColor: 'rgba(205,228,250,0.16)' },
+    learningDashboardHero: { position: 'relative', overflow: 'hidden', padding: 15, marginTop: 5, marginBottom: 16, borderRadius: 22, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder },
     learningDashboardOrb: { position: 'absolute', width: 180, height: 180, borderRadius: 90, top: -112, right: -55, backgroundColor: 'rgba(99,102,241,0.10)' },
     learningDashboardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 17 },
     learningDashboardBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border },
@@ -989,14 +991,14 @@ function makeStyles(colors: ReturnType<typeof useTheme>['tokens']['colors']) {
     learningDashboardMetrics: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 19, paddingTop: 15, borderTopWidth: 1, borderTopColor: colors.border },
     learningDashboardMetric: { flex: 1, alignItems: 'center', gap: 3 },
     learningDashboardMetricValue: { color: colors.text, fontSize: 21, fontWeight: '900' },
-    learningDashboardMetricLabel: { color: 'rgba(235,244,255,0.92)', fontSize: 12, fontWeight: '800' },
-    learningDashboardMetricHint: { color: 'rgba(220,234,249,0.68)', fontSize: 10, lineHeight: 13, textAlign: 'center' },
+    learningDashboardMetricLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '800' },
+    learningDashboardMetricHint: { color: colors.textMuted, fontSize: 10, lineHeight: 13, textAlign: 'center' },
     learningDashboardMetricDivider: { width: 1, height: 29, backgroundColor: colors.border },
     learningDashboardSectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginBottom: 10, paddingHorizontal: 2 },
     learningDashboardSectionTitle: { color: colors.textMuted, fontSize: 12, fontWeight: '900', letterSpacing: 1 },
     learningDashboardSectionHint: { color: colors.textMuted, fontSize: 9 },
     learningDashboardActions: { flexDirection: 'row', gap: 9, marginBottom: 20 },
-    learningDashboardAction: { flex: 1, minWidth: 0, minHeight: 112, padding: 15, borderRadius: 22, backgroundColor: 'rgba(22,48,76,0.76)', borderWidth: 1, borderColor: 'rgba(205,228,250,0.16)', justifyContent: 'space-between' },
+    learningDashboardAction: { flex: 1, minWidth: 0, minHeight: 112, padding: 15, borderRadius: 22, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder, justifyContent: 'space-between' },
     learningDashboardActionIcon: { width: 35, height: 35, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
     learningDashboardActionTitle: { color: colors.text, fontSize: 12, fontWeight: '900' },
     learningDashboardActionHint: { color: colors.textMuted, fontSize: 12, lineHeight: 12, marginTop: 3 },
@@ -1007,25 +1009,25 @@ function makeStyles(colors: ReturnType<typeof useTheme>['tokens']['colors']) {
     sectionTabText: { color: colors.textMuted, fontSize: 11, lineHeight: 14, fontWeight: '800', flexShrink: 0 },
     sectionTabTextActive: { color: '#FFFFFF' },
     statsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 10, marginBottom: 16 },
-    statCard: { width: '48%', minHeight: 112, padding: 15, borderRadius: 22, backgroundColor: 'rgba(22,48,76,0.76)', borderWidth: 1, borderColor: 'rgba(205,228,250,0.16)', gap: 6 },
+    statCard: { width: '48%', minHeight: 112, padding: 15, borderRadius: 22, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder, gap: 6 },
     statValue: { color: colors.text, fontSize: 23, fontWeight: '900' },
-    statLabel: { color: 'rgba(225,238,251,0.78)', fontSize: 12, fontWeight: '700' },
+    statLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
     statsSubjectRow: { gap: 8, paddingTop: 11, borderTopWidth: 1, borderTopColor: colors.border },
     statsSubjectHeading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
     progressTrack: { height: 7, borderRadius: 6, overflow: 'hidden', backgroundColor: colors.surfaceElevated },
     progressFill: { height: 7, borderRadius: 6, backgroundColor: colors.primary },
-    statsEmpty: { padding: 15, borderRadius: 22, backgroundColor: 'rgba(22,48,76,0.76)', borderWidth: 1, borderColor: 'rgba(205,228,250,0.16)', alignItems: 'center' },
+    statsEmpty: { padding: 15, borderRadius: 22, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder, alignItems: 'center' },
     learningHeroCard: { position: 'relative', overflow: 'hidden', minHeight: 260, padding: 17, marginBottom: 23, borderRadius: 28, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, shadowColor: '#000000', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 5 }, elevation: 2 },
     learningHeroGlowTop: { position: 'absolute', width: 210, height: 210, borderRadius: 105, top: -110, right: -55, backgroundColor: 'rgba(80,160,220,0.08)' },
     learningHeroGlowBottom: { position: 'absolute', width: 170, height: 170, borderRadius: 85, bottom: -105, left: -65, backgroundColor: 'rgba(80,160,220,0.06)' },
     learningHeroTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     learningHeroBadge: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 11, paddingVertical: 7, borderRadius: 20, backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border },
-    learningHeroBadgeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900', letterSpacing: 1.2 },
+    learningHeroBadgeText: { color: colors.text, fontSize: 12, fontWeight: '900', letterSpacing: 1.2 },
     learningHeroIcon: { width: 76, height: 76, alignSelf: 'center', marginTop: 13, marginBottom: 8, borderRadius: 38, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(80,160,220,0.10)', borderWidth: 1, borderColor: colors.border },
     learningHeroTitle: { color: colors.text, fontSize: 23, fontWeight: '900', textAlign: 'center' },
     learningHeroSubtitle: { color: colors.textMuted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 6, marginBottom: 14 },
     eyebrow: { color: colors.primary, fontSize: 12, fontWeight: '900', letterSpacing: 1.8, marginBottom: 10 },
-    title: { color: '#FFFFFF', fontSize: 27, lineHeight: 34, fontWeight: '900', letterSpacing: -0.7 },
+    title: { color: colors.text, fontSize: 27, lineHeight: 34, fontWeight: '900', letterSpacing: -0.7 },
     subtitle: { color: colors.textMuted, fontSize: 13, lineHeight: 20, marginTop: 7 },
     searchBox: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 13, borderRadius: 14, borderWidth: 1, borderColor: 'rgba(164,174,224,0.28)', backgroundColor: colors.surface, marginBottom: 17 },
     searchBoxBleed: { marginHorizontal: 0, minHeight: 48, borderRadius: 30, borderWidth: 1, paddingHorizontal: 17 },
@@ -1035,8 +1037,8 @@ function makeStyles(colors: ReturnType<typeof useTheme>['tokens']['colors']) {
     sectionCount: { color: colors.textMuted, fontSize: 12, fontWeight: '700' },
     subjectListBleed: { marginHorizontal: -4 },
     subjectList: { gap: 10 },
-    subjectListRow: { minHeight: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 17, paddingVertical: 12, borderRadius: 19, backgroundColor: 'rgba(22,48,76,0.76)', borderWidth: 1, borderColor: 'rgba(205,228,250,0.16)' },
-    subjectListName: { color: '#F5F7FA', fontSize: 15, fontWeight: '800' },
+    subjectListRow: { minHeight: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 17, paddingVertical: 12, borderRadius: 19, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder },
+    subjectListName: { color: colors.text, fontSize: 15, fontWeight: '800' },
     cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
     subjectIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
     subjectGlyph: { fontSize: 22, fontWeight: '800' },
@@ -1046,17 +1048,17 @@ function makeStyles(colors: ReturnType<typeof useTheme>['tokens']['colors']) {
     learningHubCard: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 11, padding: 11, borderRadius: 17, borderWidth: 1, borderColor: colors.primary, backgroundColor: colors.primary },
     learningHubIcon: { width: 41, height: 41, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.17)', alignItems: 'center', justifyContent: 'center' },
     learningHubCopy: { flex: 1, minWidth: 0 },
-    learningHubTitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '900', marginBottom: 4 },
+    learningHubTitle: { color: colors.text, fontSize: 14, fontWeight: '900', marginBottom: 4 },
     learningHubSubtitle: { color: '#E8DFFF', fontSize: 12, lineHeight: 15 },
     historyPanel: { marginBottom: 16, padding: 15, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(205,228,250,0.16)', backgroundColor: 'rgba(22,48,76,0.76)', gap: 12 },
     statsExportButton: { minHeight: 43, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 12, borderRadius: 12, backgroundColor: colors.primary },
-    statsExportButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '800' },
+    statsExportButtonText: { color: colors.text, fontSize: 12, fontWeight: '800' },
     historyHeader: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-    historySubtitle: { color: 'rgba(225,238,251,0.76)', fontSize: 12, lineHeight: 16, marginTop: 3 },
+    historySubtitle: { color: colors.textSecondary, fontSize: 12, lineHeight: 16, marginTop: 3 },
     topicTutorSummary: { flexDirection: 'row', gap: 8 },
     topicTutorChip: { flex: 1, minWidth: 0, alignItems: 'center', paddingVertical: 9, paddingHorizontal: 5, borderRadius: 14, backgroundColor: 'rgba(139,203,255,0.09)', borderWidth: 1, borderColor: 'rgba(205,228,250,0.13)' },
-    topicTutorChipValue: { color: '#FFFFFF', fontSize: 17, lineHeight: 21, fontWeight: '900' },
-    topicTutorChipLabel: { color: 'rgba(225,238,251,0.78)', fontSize: 10, fontWeight: '700', textAlign: 'center' },
+    topicTutorChipValue: { color: colors.text, fontSize: 17, lineHeight: 21, fontWeight: '900' },
+    topicTutorChipLabel: { color: colors.textSecondary, fontSize: 10, fontWeight: '700', textAlign: 'center' },
     topicHistoryMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 7 },
     statusBadge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999, borderWidth: 1 },
     statusBadgeDone: { backgroundColor: 'rgba(74,222,128,0.12)', borderColor: 'rgba(74,222,128,0.30)' },
@@ -1066,7 +1068,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>['tokens']['colors']) {
     showAllButton: { minHeight: 38, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, backgroundColor: 'rgba(139,203,255,0.08)', borderWidth: 1, borderColor: 'rgba(139,203,255,0.18)' },
     showAllButtonText: { color: '#8BCBFF', fontSize: 12, fontWeight: '800' },
     resumeTopicButton: { alignSelf: 'flex-start', minHeight: 34, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: 12, marginTop: 9, borderRadius: 12, backgroundColor: 'rgba(139,203,255,0.18)', borderWidth: 1, borderColor: 'rgba(139,203,255,0.34)' },
-    resumeTopicButtonText: { color: '#FFFFFF', fontSize: 11, fontWeight: '800' },
+    resumeTopicButtonText: { color: colors.text, fontSize: 11, fontWeight: '800' },
     historyItem: { paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border, gap: 8 },
     historyTitle: { color: colors.text, fontSize: 12, fontWeight: '800' },
     historyFormats: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
