@@ -59,9 +59,10 @@ export class AiTutorService {
     return answer;
   }
 
-  async generatePersonalLearningPlan(input: { subjectBreakdown: Array<{ subjectId: string; subjectName: string; accuracy: number; attempts: number }>; topics: Array<{ subjectId: string; subjectName: string; topicId: string; topicName: string; description?: string }> }) {
+  async generatePersonalLearningPlan(input: { subjectBreakdown: Array<{ subjectId: string; subjectName: string; accuracy: number; attempts: number }>; subjectName: string; goal: string; topics: Array<{ subjectId: string; subjectName: string; topicId: string; topicName: string; description?: string }> }) {
     const allowed = new Map(input.topics.map((topic) => [topic.topicId, topic]));
-    const prompt = `You are an expert adaptive learning planner for ZukkoLab. Create a practical 7-day Uzbek study plan using only the exact subjectId/topicId values in AVAILABLE TOPICS. Prioritize low-accuracy subjects and topics not mastered. Return ONLY valid JSON: {"title":"...","goal":"...","dailyMinutes":30,"tasks":[{"subjectId":"...","subjectName":"...","topicId":"...","topicName":"...","day":"YYYY-MM-DD"}]}. Include exactly 7 tasks, one per day starting today, dailyMinutes 15-90. Never invent IDs. STUDENT PERFORMANCE: ${JSON.stringify(input.subjectBreakdown)}. AVAILABLE TOPICS: ${JSON.stringify(input.topics.slice(0, 250))}`;
+    const requestedGoal = input.goal.trim() || `Build a beginner-friendly 7-day learning path for ${input.subjectName}.`;
+    const prompt = `You are ZukkoLab's expert personal learning planner. Create a genuinely useful, personalized 7-day Uzbek study plan for the student's selected subject: "${input.subjectName}". STUDENT'S PURPOSE: "${requestedGoal}". Focus ONLY on this selected subject and the exact AVAILABLE TOPICS. Adapt the order and explanations to the student's stated purpose; if the purpose is exam preparation, prioritize exam-relevant foundations and practice; if it is learning from zero, start with prerequisites and build gradually; if it is a practical goal, emphasize useful applied topics. Use student performance only as secondary guidance for this selected subject. Return ONLY valid JSON: {"title":"...","goal":"...","dailyMinutes":30,"tasks":[{"subjectId":"...","subjectName":"...","topicId":"...","topicName":"...","day":"YYYY-MM-DD"}]}. Include EXACTLY 7 tasks, one distinct available topic per day, in a sensible progression. dailyMinutes must be 15-90. Never invent or alter IDs, subject names, or topic names. STUDENT PERFORMANCE: ${JSON.stringify(input.subjectBreakdown.filter((item) => item.subjectId === input.topics[0]?.subjectId))}. AVAILABLE TOPICS: ${JSON.stringify(input.topics.slice(0, 100))}`;
     const raw = await this.generateAnswer(prompt);
     const normalized = raw.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
     let parsed: { title?: unknown; goal?: unknown; dailyMinutes?: unknown; tasks?: unknown };
@@ -77,7 +78,7 @@ export class AiTutorService {
       const day = typeof row.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(row.day) ? row.day : new Date(Date.now() + index * 86400000).toISOString().slice(0, 10);
       return [{ id: `ai-day-${index + 1}-${topic.topicId}`, subjectId: topic.subjectId, subjectName: topic.subjectName, topicId: topic.topicId, topicName: topic.topicName, day }];
     });
-    if (!tasks.length) throw new ServiceUnavailableException('AI rejasidagi mavzular katalog bilan mos kelmadi. Qayta urinib ko‘ring.');
+    if (tasks.length !== 7 || new Set(tasks.map((task) => task.topicId)).size !== 7) throw new ServiceUnavailableException('AI 7 kun uchun mos va takrorlanmaydigan mavzular tuza olmadi. Qayta urinib ko‘ring.');
     return { title: normalizeUzbekLatin(typeof parsed.title === 'string' ? parsed.title.slice(0, 160) : 'Mening shaxsiy 7 kunlik rejam'), goal: normalizeUzbekLatin(typeof parsed.goal === 'string' ? parsed.goal.slice(0, 500) : 'Bilimlarni bosqichma-bosqich mustahkamlash'), dailyMinutes: Number.isInteger(parsed.dailyMinutes) ? Math.max(15, Math.min(90, Number(parsed.dailyMinutes))) : 30, tasks: tasks.map((task) => ({ ...task, subjectName: normalizeUzbekLatin(task.subjectName), topicName: normalizeUzbekLatin(task.topicName) })) };
   }
 
