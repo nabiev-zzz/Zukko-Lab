@@ -4,7 +4,7 @@ import Animated, { FadeInDown, FadeOutUp, LinearTransition, interpolate, useAnim
 import { StyleSheet, View, Pressable, Modal, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
-import { AppBackground, AppText, GlassCard, GlassIconButton, IconTile, Pill, SectionHeader } from '../components/ui/DesignSystem';
+import { AppText, GlassCard, GlassIconButton, IconTile, Pill, SectionHeader } from '../components/ui/DesignSystem';
 import { subjects } from '../data/subjects';
 import type { Subject, Topic } from '../types';
 import { useTheme } from '../theme/ThemeContext';
@@ -508,7 +508,6 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
     );
     return (
       <View style={detailStyles.root}>
-        <AppBackground style={StyleSheet.absoluteFill}><></></AppBackground>
         <View style={detailStyles.topBar}>
           <GlassIconButton icon="chevron-back" onPress={() => { setSelectedSubject(null); setSearchQuery(''); setDetailQuery(''); }} accessibilityLabel="Barcha fanlar" />
           <AppText variant="secondary" style={{ fontSize: 13, fontWeight: '600' }}>Barcha fanlar</AppText>
