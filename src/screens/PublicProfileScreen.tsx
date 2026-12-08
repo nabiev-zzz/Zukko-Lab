@@ -171,6 +171,7 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
       >
         <Reveal order={0} motion={palette.motion}><Animated.View style={[styles.hero, heroStyle]}>
           <ProfileEffect value={profile.profileFrame} variant="hero" style={styles.avatarEffect}>
+            <SnowOrbitAvatar active={profile.profileBadge === 'snow_orbit'} size={palette.size.avatar + 4}>
             <LinearGradient colors={palette.colors.avatarRingGradient} style={styles.avatarRing}>
               <View style={styles.avatarInner}>
                 {profile.avatarUrl ? <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImage} resizeMode="cover" /> :
@@ -180,6 +181,7 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
             {profile.avatarDecoration ? <View style={styles.avatarDecoration}>
               <Ionicons name={profile.avatarDecoration === 'crown' ? 'ribbon' : profile.avatarDecoration === 'laurel' ? 'leaf' : 'sparkles'} size={14} color={palette.colors.decoration} />
             </View> : null}
+            </SnowOrbitAvatar>
           </ProfileEffect>
           <View style={styles.heroCopy}>
             <LocalizedText style={styles.displayName} numberOfLines={2} ellipsizeMode="tail">{profile.displayName}</LocalizedText>
