@@ -1520,7 +1520,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#080D1D',
   },
   ambientBackground: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
-  ambientGradient: { position: 'absolute', top: 0, left: 0, right: 0, height: 360 },
+  ambientGradient: { ...StyleSheet.absoluteFillObject },
 
   loadingScreen: {
     flex: 1,
