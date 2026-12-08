@@ -265,7 +265,7 @@ export function ProgressBar({
   color?: string;
   height?: 6 | 7 | 8;
 }) {
-  const { mode, isLiquidGlass, tokens } = useTheme();
+  const { tokens } = useTheme();
   const barHeight = height ?? 6;
   const gradientColors: [string, string] = color === '#8BCBFF' ? [tokens.gradients.primary[0], tokens.gradients.primary[1]] : [color, color];
   const value = Math.max(0, Math.min(100, progress));
@@ -273,7 +273,7 @@ export function ProgressBar({
   React.useEffect(() => { animatedProgress.value = withTiming(value, { duration: 280 }); }, [animatedProgress, value]);
   const fillStyle = useAnimatedStyle(() => ({ width: animatedProgress.value + '%' }));
   return (
-    <View style={{ height: barHeight, borderRadius: 999, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.10)' }}>
+    <View style={{ height: barHeight, borderRadius: 999, overflow: 'hidden', backgroundColor: tokens.colors.borderStrong }}>
       <Animated.View style={[{ height: '100%', borderRadius: 999, overflow: 'hidden' }, fillStyle]}><LinearGradient colors={gradientColors} style={StyleSheet.absoluteFill} /></Animated.View>
     </View>
   );
@@ -312,6 +312,7 @@ export function ListRow({
 }
 
 export function Skeleton({ width = '100%', height = 12, radius = 8 }: { width?: number | string; height?: number; radius?: number }) {
+  const { tokens } = useTheme();
   const opacity = useSharedValue(0.35);
   React.useEffect(() => {
     opacity.value = withRepeat(withSequence(
@@ -320,7 +321,7 @@ export function Skeleton({ width = '100%', height = 12, radius = 8 }: { width?: 
     ), -1, false);
   }, [opacity]);
   const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
-  return <Animated.View style={[{ width, height, borderRadius: radius, backgroundColor: 'rgba(255,255,255,0.14)' }, animatedStyle]} />;
+  return <Animated.View style={[{ width, height, borderRadius: radius, backgroundColor: tokens.colors.borderStrong }, animatedStyle]} />;
 }
 
 export function Toast({ message, tone = 'accent' }: { message: string; tone?: Tone }) {
