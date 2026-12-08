@@ -1,7 +1,7 @@
 import { LocalizedText, LocalizedTextInput } from '../i18n/LocalizedText';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Animated, { FadeInDown, FadeOutUp, LinearTransition, interpolate, useAnimatedStyle, useAnimatedScrollHandler, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
-import { StyleSheet, View, Pressable } from 'react-native';
+import { StyleSheet, View, Pressable, Modal, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { AppBackground, AppText, GlassCard, GlassIconButton, IconTile, Pill, SectionHeader } from '../components/ui/DesignSystem';
@@ -267,6 +267,9 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
   const [dueReviews, setDueReviews] = useState<LearningReview[]>([]);
   const [planBusy, setPlanBusy] = useState(false);
   const [planError, setPlanError] = useState('');
+  const [planModalVisible, setPlanModalVisible] = useState(false);
+  const [planSubjectId, setPlanSubjectId] = useState(subjects[0]?.id ?? '');
+  const [planGoalInput, setPlanGoalInput] = useState('');
   const [savedNotes, setSavedNotes] = useState<LearningNoteRecord[]>([]);
   const [detailQuery, setDetailQuery] = useState('');
   const [debouncedDetailQuery, setDebouncedDetailQuery] = useState('');
@@ -328,12 +331,31 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
     return () => { active = false; };
   }, [activeSection]);
 
+  const openPlanBuilder = () => {
+    if (!user) {
+      onAuthRequired?.(() => setPlanModalVisible(true));
+      return;
+    }
+    setPlanSubjectId(subjects[0]?.id ?? '');
+    setPlanGoalInput('');
+    setPlanError('');
+    setPlanModalVisible(true);
+  };
+
   const buildPersonalPlan = async () => {
     if (planBusy) return;
+    const selectedPlanSubject = subjects.find((subject) => subject.id === planSubjectId);
+    if (!selectedPlanSubject) { setPlanError('Avval fan yoki yo‘nalishni tanlang.'); return; }
     setPlanBusy(true); setPlanError('');
     try {
-      const plan = await generatePersonalLearningPlan(30);
+      const plan = await generatePersonalLearningPlan({
+        dailyMinutes: 30,
+        subjectId: selectedPlanSubject.id,
+        subjectName: selectedPlanSubject.name,
+        goal: planGoalInput.trim(),
+      });
       setPlans((previous) => [plan, ...previous]);
+      setPlanModalVisible(false);
     } catch (failure) { setPlanError(failure instanceof Error ? failure.message : 'Reja tuzilmadi.'); }
     finally { setPlanBusy(false); }
   };
@@ -690,7 +712,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
                 <LocalizedText style={styles.learningDashboardSectionHint}>Bir tegishda davom eting</LocalizedText>
               </View>
               <View style={styles.learningDashboardActions}>
-                <Pressable style={styles.learningDashboardAction} onPress={() => void buildPersonalPlan()} disabled={planBusy}>
+                <Pressable style={styles.learningDashboardAction} onPress={openPlanBuilder} disabled={planBusy}>
                   <View style={[styles.learningDashboardActionIcon, { backgroundColor: 'rgba(99,102,241,0.14)' }]}>
                     <Ionicons name="calendar-outline" size={19} color="#818CF8" />
                   </View>
@@ -734,7 +756,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
             })}
             <View style={[styles.historyHeader, { marginTop: 14 }]}>
               <View style={{ flex: 1 }}><LocalizedText style={styles.sectionTitle}>SHAXSIY TA’LIM REJASI</LocalizedText><LocalizedText style={styles.historySubtitle}>Bilim darajangizga qarab 7 kunlik reja</LocalizedText></View>
-              <Pressable onPress={() => void buildPersonalPlan()} disabled={planBusy} style={styles.historyFormatChip}><LocalizedText style={styles.historyFormatText}>{planBusy ? '...' : '+ Reja'}</LocalizedText></Pressable>
+              <Pressable onPress={openPlanBuilder} disabled={planBusy} style={styles.historyFormatChip}><LocalizedText style={styles.historyFormatText}>{planBusy ? '...' : '+ Reja'}</LocalizedText></Pressable>
             </View>
             {plans.slice(0, 1).map((plan) => <View key={plan.id}>
               <LocalizedText style={styles.historyTitle}>{plan.title} · {plan.tasks.filter((task) => task.completedAt).length}/{plan.tasks.length}</LocalizedText>
@@ -817,6 +839,36 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
           ) : null}
         </>
       )}
+      <Modal visible={planModalVisible} transparent animationType="slide" onRequestClose={() => setPlanModalVisible(false)}>
+        <View style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.62)' }}>
+          <Pressable style={{ flex: 1 }} onPress={() => setPlanModalVisible(false)} />
+          <View style={{ maxHeight: '82%', padding: 20, paddingBottom: Math.max(insets.bottom, 18), borderTopLeftRadius: 26, borderTopRightRadius: 26, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+              <AppText style={{ color: colors.text, fontSize: 20, fontWeight: '900' }}>7 kunlik reja</AppText>
+              <Pressable onPress={() => setPlanModalVisible(false)} hitSlop={12}><Ionicons name="close" size={23} color={colors.text} /></Pressable>
+            </View>
+            <AppText style={{ color: colors.textMuted, fontSize: 13, lineHeight: 19, marginBottom: 14 }}>Qaysi fan yoki yo‘nalishni o‘rganmoqchisiz? AI sizga mos 7 kunlik dastur tuzadi.</AppText>
+            <AppText style={{ color: colors.text, fontSize: 13, fontWeight: '800', marginBottom: 9 }}>FAN / YO‘NALISH</AppText>
+            <Animated.ScrollView style={{ maxHeight: 210 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {subjects.map((subject) => {
+                  const selected = planSubjectId === subject.id;
+                  return <Pressable key={subject.id} onPress={() => setPlanSubjectId(subject.id)} style={{ paddingHorizontal: 13, paddingVertical: 10, borderRadius: 14, backgroundColor: selected ? colors.primary : colors.surfaceElevated, borderWidth: 1, borderColor: selected ? colors.primary : colors.border }}>
+                    <AppText style={{ color: selected ? '#FFFFFF' : colors.text, fontSize: 13, fontWeight: '700' }}>{subject.name}</AppText>
+                  </Pressable>;
+                })}
+              </View>
+            </Animated.ScrollView>
+            <AppText style={{ color: colors.text, fontSize: 13, fontWeight: '800', marginTop: 16, marginBottom: 8 }}>NIMA UCHUN O‘RGANMOQCHISIZ?</AppText>
+            <TextInput value={planGoalInput} onChangeText={setPlanGoalInput} placeholder="Masalan: dasturlashni noldan o‘rganish, imtihonga tayyorlanish..." placeholderTextColor={colors.textMuted} multiline maxLength={500} textAlignVertical="top" style={{ minHeight: 86, maxHeight: 120, padding: 13, borderRadius: 15, color: colors.text, backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border, fontSize: 14 }} />
+            <AppText style={{ color: colors.textMuted, fontSize: 11, marginTop: 6 }}>Maqsadni yozish ixtiyoriy. Yozmasangiz, AI tanlangan fan bo‘yicha boshlang‘ich reja tuzadi.</AppText>
+            {!!planError && <AppText style={{ color: '#F87171', fontSize: 12, marginTop: 8 }}>{planError}</AppText>}
+            <Pressable disabled={planBusy || !planSubjectId} onPress={() => void buildPersonalPlan()} style={{ minHeight: 50, marginTop: 16, borderRadius: 16, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center', opacity: planBusy ? 0.65 : 1 }}>
+              <AppText style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '900' }}>{planBusy ? 'AI reja tuzmoqda…' : 'AI bilan reja tuzish'}</AppText>
+            </Pressable>
+          </View>
+        </View>
+      </Modal>
     </Animated.ScrollView>
   );
 }
