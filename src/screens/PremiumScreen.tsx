@@ -43,7 +43,7 @@ const GOOGLE_PLAY_SKUS: Record<string, string | undefined> = {
 };
 
 export default function PremiumScreen({ onBack }: Props) {
-  const { tokens, isDark } = useTheme();
+  const { tokens, isDark, isLiquidGlass } = useTheme();
   // Only mount expo-iap inside a native Android build. Expo Go does not include ExpoIap.
   // Use an allow-list so unknown/store-client environments fail closed instead of crashing.
   const canUseGooglePlayBilling = Platform.OS === 'android' && (
@@ -85,16 +85,16 @@ export default function PremiumScreen({ onBack }: Props) {
         <Pressable onPress={onBack} style={[s.back, { backgroundColor: c.surfaceGlass }]}><Ionicons name="arrow-back" size={21} color={c.text} /></Pressable>
         <LocalizedText style={[s.heading, { color: c.text }]}>ZukkoLab Premium</LocalizedText>
       </View>
-      <GlassSurface intensity={isDark ? 42 : 50} style={s.hero}>
+      <GlassSurface intensity={isDark ? 42 : 50} style={[s.hero, { backgroundColor: isLiquidGlass ? c.surfaceGlass : c.surfaceElevated, borderColor: c.glassBorder }]}>
         <Ionicons name="diamond" size={34} color="#F3CE75" />
         <LocalizedText style={[s.heroTitle,{color:c.text}]} >Bilimingga ko‘proq imkoniyat</LocalizedText>
         <LocalizedText style={[s.heroText,{color:c.textMuted}]}>Premium bilan o‘qish, musobaqa va profilingni yangi darajaga olib chiq.</LocalizedText>
         {status?.isPremium ? <LocalizedText style={s.active}>{status.tier.replace('_', ' ').toUpperCase()} FAOL · {status.subscription?.expiresAt ? new Date(status.subscription.expiresAt).toLocaleDateString('uz-UZ') + ' gacha' : ''}</LocalizedText> : <LocalizedText style={s.inactive}>Hozirgi tarif: FREE</LocalizedText>}
-        <Pressable onPress={() => void load()} style={s.refresh}><Ionicons name="refresh" size={15} color="#E8E0FF" /><LocalizedText style={[s.refreshText,{color:c.primary}]}>Obuna holatini yangilash</LocalizedText></Pressable>
+        <Pressable onPress={() => void load()} style={s.refresh}><Ionicons name="refresh" size={15} color={c.primary} /><LocalizedText style={[s.refreshText,{color:c.primary}]}>Obuna holatini yangilash</LocalizedText></Pressable>
       </GlassSurface>
       <LocalizedText style={[s.section, { color: c.text }]}>Obuna tariflari</LocalizedText>
       {loading ? <ActivityIndicator color={c.primary} style={{ marginTop: 24 }} /> : error ? <GlassSurface intensity={30} style={s.notice}><LocalizedText style={[s.noticeText, { color: c.text }]}>{error}</LocalizedText><Pressable onPress={() => void load()}><LocalizedText style={[s.retry,{color:c.primary}]}>Qayta urinish</LocalizedText></Pressable></GlassSurface> : plans.map((plan, index) => (
-        <GlassSurface key={plan.key} intensity={isDark ? 34 : 42} style={[s.plan, index === 1 && s.featured]}>
+        <GlassSurface key={plan.key} intensity={isDark ? 34 : 42} style={[s.plan, { backgroundColor: c.surface, borderColor: c.border }, isLiquidGlass && { backgroundColor: c.surfaceGlass, borderColor: c.glassBorder }, index === 1 && { borderColor: c.primary, backgroundColor: isLiquidGlass ? c.surfaceGlass : c.surfaceElevated }]}>
           <View style={s.planTop}><View><LocalizedText style={[s.planName, { color: c.text }]}>{plan.name} {plan.durationDays === 365 ? 'Yillik' : 'Oylik'}</LocalizedText><LocalizedText style={[s.planDuration, { color: c.textMuted }]}>{plan.durationDays} kunlik obuna</LocalizedText>{plan.durationDays === 365 && plan.price !== null ? (() => { const monthlyPlan = plans.find((item) => item.key === plan.key.replace(/_yearly$/, '_monthly')); if (!monthlyPlan?.price) return null; const saving = Math.round((1 - plan.price / (monthlyPlan.price * 12)) * 100); return <LocalizedText style={[s.planDuration, { color: '#70D7B4' }]}>Oyiga taxminan {money(Math.round(plan.price / 12))} · {saving}% chegirma</LocalizedText>; })() : null}</View><LocalizedText style={s.price}>{money(plan.price)}</LocalizedText></View>
           {planBenefits(plan.key).map((benefit) => <View key={benefit} style={s.benefit}><Ionicons name="checkmark-circle" size={17} color="#70D7B4" /><LocalizedText style={[s.benefitText, { color: c.text }]}>{benefit}</LocalizedText></View>)}
           <View style={s.checkoutRow}>
@@ -112,7 +112,7 @@ export default function PremiumScreen({ onBack }: Props) {
         <GooglePlayPurchaseControls plans={plans} busy={busy} setBusy={setBusy} load={load} />
       ) : null}
       <LocalizedText style={[s.section, { color: c.text }]}>Google Play</LocalizedText>
-      <GlassSurface intensity={isDark ? 30 : 38} style={s.googleNotice}>
+      <GlassSurface intensity={isDark ? 30 : 38} style={[s.googleNotice, { backgroundColor: c.surfaceGlass, borderWidth: 1, borderColor: c.glassBorder }]}>
         <Ionicons name="logo-google-playstore" size={23} color={c.text} />
         <View style={{ flex: 1 }}>
           <LocalizedText style={{ color: c.text, fontWeight: '800' }}>Google Play obunasi</LocalizedText>
