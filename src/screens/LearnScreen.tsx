@@ -252,7 +252,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
   const styles = makeStyles(colors);
   const lastDockScrollY = useSharedValue(0);
   const [selectedSubject, setSelectedSubject] = useState<Subject | null>(initialSubject ?? null);
-  const [activeSection, setActiveSection] = useState<'subjects' | 'my-learning' | 'statistics'>('subjects');
+  const [activeSection, setActiveSection] = useState<'subjects' | 'my-learning' | 'plan' | 'statistics'>('subjects');
   const [learningStats, setLearningStats] = useState<LearningStats | null>(null);
   const [statsLoading, setStatsLoading] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -319,10 +319,10 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
       if (results[3].status === 'fulfilled') setSavedNotes(results[3].value);
     });
     return () => { active = false; };
-  }, [user?.id]);
+  }, [user?.id, activeSection]);
 
   useEffect(() => {
-    if (activeSection !== 'statistics') return;
+    if (activeSection !== 'statistics' && activeSection !== 'plan' && activeSection !== 'my-learning') return;
     let active = true;
     setStatsLoading(true);
     getLearningStats().then((result) => { if (active) setLearningStats(result); })
@@ -574,6 +574,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
             {([
               { key: 'subjects', label: 'Fanlar', icon: 'library-outline' },
               { key: 'my-learning', label: 'Mening ta’lim', icon: 'school-outline' },
+              { key: 'plan', label: 'Reja', icon: 'calendar-outline' },
               { key: 'statistics', label: 'Statistika', icon: 'stats-chart-outline' },
             ] as const).map((tab) => (
               <Pressable key={tab.key} onPress={() => {
@@ -586,6 +587,106 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
               </Pressable>
             ))}
           </View>
+          {activeSection === 'plan' ? (
+            <>
+              <View style={styles.learningDashboardHero}>
+                <View style={styles.learningDashboardOrb} />
+                <View style={styles.learningDashboardTop}>
+                  <View style={styles.learningDashboardBadge}>
+                    <Ionicons name="calendar-outline" size={13} color={colors.primary} />
+                    <LocalizedText style={styles.learningDashboardBadgeText}>SHAXSIY O‘QUV REJASI</LocalizedText>
+                  </View>
+                  <Ionicons name="flag-outline" size={25} color={colors.primary} />
+                </View>
+                <LocalizedText style={styles.learningDashboardTitle}>Mening rejam</LocalizedText>
+                <LocalizedText style={styles.learningDashboardSubtitle}>Maqsadingizni belgilang, kunlik vazifalarni bajaring va natijangizni ta’lim statistikasi bilan birga kuzating.</LocalizedText>
+                <View style={styles.learningDashboardMetrics}>
+                  <View style={styles.learningDashboardMetric}>
+                    <LocalizedText style={styles.learningDashboardMetricValue}>{plans.length}</LocalizedText>
+                    <LocalizedText style={styles.learningDashboardMetricLabel}>Rejalar</LocalizedText>
+                    <LocalizedText style={styles.learningDashboardMetricHint}>Saqlangan dasturlar</LocalizedText>
+                  </View>
+                  <View style={styles.learningDashboardMetricDivider} />
+                  <View style={styles.learningDashboardMetric}>
+                    <LocalizedText style={styles.learningDashboardMetricValue}>{plans.reduce((sum, plan) => sum + plan.tasks.filter((task) => !!task.completedAt).length, 0)}</LocalizedText>
+                    <LocalizedText style={styles.learningDashboardMetricLabel}>Bajarildi</LocalizedText>
+                    <LocalizedText style={styles.learningDashboardMetricHint}>Reja vazifalari</LocalizedText>
+                  </View>
+                  <View style={styles.learningDashboardMetricDivider} />
+                  <View style={styles.learningDashboardMetric}>
+                    <LocalizedText style={styles.learningDashboardMetricValue}>{learningStats?.totalLearningMinutes ?? Math.round((learningStats?.totalLessonDurationSeconds ?? 0) / 60)}</LocalizedText>
+                    <LocalizedText style={styles.learningDashboardMetricLabel}>Daqiqa</LocalizedText>
+                    <LocalizedText style={styles.learningDashboardMetricHint}>Jami o‘qish vaqti</LocalizedText>
+                  </View>
+                </View>
+              </View>
+              <Pressable style={styles.statsExportButton} onPress={openPlanBuilder} disabled={planBusy}>
+                <Ionicons name="add-circle-outline" size={19} color="#FFFFFF" />
+                <LocalizedText style={styles.statsExportButtonText}>{planBusy ? 'AI reja tayyorlamoqda…' : 'Yangi 7 kunlik reja tuzish'}</LocalizedText>
+                <Ionicons name="chevron-forward" size={17} color="#FFFFFF" />
+              </Pressable>
+              <View style={styles.historyPanel}>
+                <View style={styles.historyHeader}>
+                  <View style={{ flex: 1 }}>
+                    <LocalizedText style={styles.sectionTitle}>REJALARINGIZ</LocalizedText>
+                    <LocalizedText style={styles.historySubtitle}>Har bir vazifa dars va test natijalari bilan bog‘langan.</LocalizedText>
+                  </View>
+                  <Ionicons name="list-outline" size={19} color={colors.primary} />
+                </View>
+                {plans.length ? plans.map((plan) => {
+                  const completedCount = plan.tasks.filter((task) => !!task.completedAt).length;
+                  const progress = plan.tasks.length ? Math.round(completedCount / plan.tasks.length * 100) : 0;
+                  return (
+                    <View key={plan.id} style={{ marginTop: 12 }}>
+                      <LocalizedText style={styles.historyTitle}>{plan.title}</LocalizedText>
+                      <LocalizedText style={styles.historySubtitle}>{plan.goal || 'Shaxsiy o‘quv dasturi'} · kuniga {plan.dailyMinutes} daqiqa</LocalizedText>
+                      <View style={[styles.progressTrack, { marginTop: 9, marginBottom: 8 }]}><View style={[styles.progressFill, { width: progress + '%' }]} /></View>
+                      <LocalizedText style={styles.historySubtitle}>{completedCount}/{plan.tasks.length} vazifa · {progress}% bajarildi</LocalizedText>
+                      {plan.tasks.map((task) => {
+                        const subject = subjects.find((item) => item.id === task.subjectId);
+                        const topic = subject?.topics.find((item) => item.id === task.topicId);
+                        return (
+                          <View key={task.id} style={styles.historyItem}>
+                            <Pressable style={{ flex: 1 }} disabled={!!task.completedAt || !subject || !topic} onPress={() => { if (subject && topic) onTopicSelect?.(subject, topic); }}>
+                              <LocalizedText style={[styles.historyTitle, task.completedAt ? { textDecorationLine: 'line-through', opacity: 0.55 } : null]}>{task.topicName}</LocalizedText>
+                              <LocalizedText style={styles.historySubtitle}>{task.day} · {task.completedAt ? 'Bajarildi' : 'Darsni boshlash'}</LocalizedText>
+                            </Pressable>
+                            <Pressable style={styles.historyFormatChip} disabled={!!task.completedAt} onPress={() => void finishPlanTask(plan.id, task.id)}>
+                              <Ionicons name={task.completedAt ? 'checkmark-circle' : 'checkmark-outline'} size={17} color={task.completedAt ? '#16A36A' : colors.primary} />
+                            </Pressable>
+                          </View>
+                        );
+                      })}
+                    </View>
+                  );
+                }) : (
+                  <View style={styles.statsEmpty}>
+                    <Ionicons name="calendar-clear-outline" size={27} color={colors.primary} />
+                    <LocalizedText style={styles.historyTitle}>Hali reja tuzilmagan</LocalizedText>
+                    <LocalizedText style={styles.historySubtitle}>Yangi reja tuzing — AI tanlangan fan va maqsadingizga mos 7 kunlik yo‘l xaritasini tayyorlaydi.</LocalizedText>
+                  </View>
+                )}
+                {!!planError && <LocalizedText style={styles.historyError}>{planError}</LocalizedText>}
+              </View>
+              <View style={styles.historyPanel}>
+                <View style={styles.historyHeader}>
+                  <View style={{ flex: 1 }}>
+                    <LocalizedText style={styles.sectionTitle}>TA’LIM BILAN BOG‘LIQ NATIJALAR</LocalizedText>
+                    <LocalizedText style={styles.historySubtitle}>Bu ko‘rsatkichlar Statistika va Mening ta’limim bo‘limlari bilan bir xil manbadan olinadi.</LocalizedText>
+                  </View>
+                </View>
+                <View style={styles.topicTutorSummary}>
+                  <View style={styles.topicTutorChip}><LocalizedText style={styles.topicTutorChipValue}>{history.length}</LocalizedText><LocalizedText style={styles.topicTutorChipLabel}>Testlar</LocalizedText></View>
+                  <View style={styles.topicTutorChip}><LocalizedText style={styles.topicTutorChipValue}>{dueReviews.length}</LocalizedText><LocalizedText style={styles.topicTutorChipLabel}>Takrorlash</LocalizedText></View>
+                  <View style={styles.topicTutorChip}><LocalizedText style={styles.topicTutorChipValue}>{Math.round(Number(learningStats?.accuracy) || 0)}%</LocalizedText><LocalizedText style={styles.topicTutorChipLabel}>Aniqlik</LocalizedText></View>
+                </View>
+                <Pressable style={styles.showAllButton} onPress={() => setActiveSection('statistics')}>
+                  <LocalizedText style={styles.showAllButtonText}>Barcha ta’lim statistikasini ko‘rish</LocalizedText>
+                  <Ionicons name="arrow-forward" size={15} color="#8BCBFF" />
+                </Pressable>
+              </View>
+            </>
+          ) : null}
           {activeSection === 'statistics' ? (
             <>
               <View style={styles.header}>
@@ -712,7 +813,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
                 <LocalizedText style={styles.learningDashboardSectionHint}>Bir tegishda davom eting</LocalizedText>
               </View>
               <View style={styles.learningDashboardActions}>
-                <Pressable style={styles.learningDashboardAction} onPress={openPlanBuilder} disabled={planBusy}>
+                <Pressable style={styles.learningDashboardAction} onPress={() => setActiveSection('plan')} disabled={planBusy}>
                   <View style={[styles.learningDashboardActionIcon, { backgroundColor: 'rgba(99,102,241,0.14)' }]}>
                     <Ionicons name="calendar-outline" size={19} color="#818CF8" />
                   </View>
