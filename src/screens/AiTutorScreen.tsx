@@ -778,7 +778,7 @@ export default function AiTutorScreen({
       >
         {!isUser && (
           <View style={[styles.avatar, !showAssistantAvatar && styles.avatarSpacer]}>
-            {showAssistantAvatar ? <Ionicons name="sparkles" size={14} color="#0B0F1A" /> : null}
+            {showAssistantAvatar ? <Ionicons name="sparkles" size={14} color={colors.textInverse} /> : null}
           </View>
         )}
 
@@ -1448,7 +1448,7 @@ function SpeechWave({ active }: { active: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, height: 18 }}>
       {values.map((value, index) => (
-        <RNAnimated.View key={index} style={{ width: 2, height: 13, borderRadius: 2, backgroundColor: '#8CCBFF', transform: [{ scaleY: value }] }} />
+        <RNAnimated.View key={index} style={{ width: 2, height: 13, borderRadius: 2, backgroundColor: colors.primary, transform: [{ scaleY: value }] }} />
       ))}
     </View>
   );
@@ -1468,7 +1468,7 @@ function makeStyles(colors: TutorColors) {
   boardEyebrow: { color: colors.primary, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
   boardStopButton: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10, backgroundColor: 'rgba(140,203,255,0.10)' },
   boardStopText: { color: colors.primary, fontSize: 10, fontWeight: '800' },
-  boardSurface: { flex: 1, minHeight: 0, width: '100%', borderRadius: 20, padding: 20, backgroundColor: colors.surfaceElevated, borderWidth: 1, borderColor: colors.border, overflow: 'hidden' },
+  boardSurface: { flex: 1, minHeight: 0, width: '100%', borderRadius: 20, padding: 20, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder, overflow: 'hidden' },
   boardHeader: { paddingBottom: 11 },
   boardSubject: { color: colors.textMuted, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
   boardTopic: { color: colors.text, fontSize: 19, lineHeight: 25, fontWeight: '900', marginTop: 4 },
@@ -1524,7 +1524,7 @@ function makeStyles(colors: TutorColors) {
   onlineDot: {
     position: 'absolute', right: -1, bottom: -1,
     width: 7, height: 7, borderRadius: 4,
-    backgroundColor: '#36C98F', borderWidth: 1, borderColor: AI_TUTOR_TOKENS.surface,
+    backgroundColor: '#36C98F', borderWidth: 1, borderColor: colors.surface,
   },
   quotaText: { color: colors.primary, fontSize: 10, fontWeight: '700', marginTop: 3 },
   onlineText: { fontSize: 12, lineHeight: 16, color: colors.textMuted },
@@ -1631,7 +1631,7 @@ function makeStyles(colors: TutorColors) {
   recordingAction: { minWidth: 34, height: 34, paddingHorizontal: 6, borderRadius: 10, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 3, backgroundColor: 'rgba(255,115,125,0.10)' },
   recordingActionLabel: { color: '#FF929A', fontSize: 8, fontWeight: '800' },
   recordingConfirm: { backgroundColor: colors.primary },
-  recordingConfirmLabel: { color: '#0B0F1A', fontSize: 9, fontWeight: '900' },
+  recordingConfirmLabel: { color: colors.textInverse, fontSize: 9, fontWeight: '900' },
   slideGestureArea: { paddingHorizontal: 4, paddingVertical: 2 },
   recordingWarning: { position: 'absolute', right: 46, top: -17, color: '#FF929A', fontSize: 9, fontWeight: '700' },
   pressed: { opacity: 0.8, transform: [{ scale: 0.97 }] },
