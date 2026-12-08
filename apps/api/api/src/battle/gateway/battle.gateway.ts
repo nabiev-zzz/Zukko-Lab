@@ -985,6 +985,7 @@ export class BattleGateway
           avatarUrl: true,
           level: true,
           rankPoints: true,
+          profileBadge: true,
         },
       });
       const playersById = new Map(battleUsers.map((player) => [player.id, player]));
@@ -1001,6 +1002,7 @@ export class BattleGateway
           id,
           displayName: player?.displayName || 'ZukkoLab foydalanuvchisi',
           avatarUrl: player?.avatarUrl ?? null,
+          profileBadge: player?.profileBadge ?? null,
           level: player?.level ?? 1,
           rankPoints,
           rankTier,
