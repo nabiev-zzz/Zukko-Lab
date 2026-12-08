@@ -224,7 +224,7 @@ const detailStyles = StyleSheet.create({
   stats: { paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2, marginBottom: 12 },
   searchWrap: { paddingHorizontal: 16, marginBottom: 4, marginTop: 16 },
   search: { minHeight: 50, borderRadius: 18, borderWidth: 1, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.075)' },
-  searchInput: { flex: 1, minWidth: 0, color: colors.text, fontSize: 14, paddingVertical: 11 },
+  searchInput: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 11 },
   section: { paddingHorizontal: 16, marginTop: 24, marginBottom: 12 },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
   groupHeader: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -234,7 +234,7 @@ const detailStyles = StyleSheet.create({
   groupTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700' },
   groupSubtitle: { fontSize: 12, lineHeight: 15, marginTop: 2 },
   lessonList: { marginTop: 10, paddingLeft: 0, gap: 6 },
-  lessonPressable: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 15, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder },
+  lessonPressable: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 15, borderWidth: 1 },
   lessonRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 7, paddingRight: 3 },
   lessonCopy: { flex: 1, minWidth: 0 },
   topicName: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
@@ -457,7 +457,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
           onChangeText={setDetailQuery}
           placeholder="Mavzularni qidiring..."
           placeholderTextColor="rgba(255,255,255,0.48)"
-          style={detailStyles.searchInput}
+          style={[detailStyles.searchInput, { color: colors.text }]}
           returnKeyType="search"
           autoCorrect={false}
           onFocus={() => setFocusedSearch(true)}
