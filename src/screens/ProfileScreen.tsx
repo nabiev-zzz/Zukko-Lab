@@ -53,16 +53,18 @@ function getAvatarUrl(style: string, seed: string) {
 
 export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPress, onPremiumPress, onShopPress, onTransactionsPress, onUserPress, dockStretch }: ProfileScreenProps) {
   const { user, updateProfile, refreshUser, logout } = useAuth();
-  const { tokens, isDark } = useTheme();
+  const { tokens, isDark, isLiquidGlass } = useTheme();
   const insets = useSafeAreaInsets();
   const C = {
     background: tokens.colors.background,
-    surface: tokens.colors.surface,
+    surface: isLiquidGlass ? tokens.colors.surfaceGlass : tokens.colors.surface,
     surfaceRaised: tokens.colors.surfaceElevated,
-    border: tokens.colors.border,
-    purple: isDark ? tokens.colors.primary : '#1E6798',
-    purpleSoft: isDark ? '#24183D' : '#EEE9FF',
-    tabActive: '#245D8A',
+    border: isLiquidGlass ? tokens.colors.glassBorder : tokens.colors.border,
+    purple: tokens.colors.primary,
+    purpleSoft: tokens.colors.primarySoft,
+    tabActive: isLiquidGlass ? (isDark ? 'rgba(135,195,244,0.30)' : 'rgba(57,125,184,0.88)') : (isDark ? '#315F83' : '#245D8A'),
+    editButton: isLiquidGlass ? (isDark ? 'rgba(169,217,255,0.90)' : 'rgba(255,255,255,0.78)') : '#B9DFFF',
+    glass: isLiquidGlass,
     gold: isDark ? '#D9B65B' : '#805A00',
     text: tokens.colors.text,
     muted: isDark ? tokens.colors.textSecondary : '#626D7B',
@@ -356,7 +358,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
     <View style={styles.screen}>
       <LinearGradient
         pointerEvents="none"
-        colors={isDark ? ['#080D1A', '#10172A', '#0A1020'] : ['#F0F6FF', '#FFFFFF', '#EDF4FF']}
+        colors={isLiquidGlass ? (isDark ? ['#071426', '#142A49', '#211B3A'] : ['#DCEEFF', '#EAE4FF', '#FFF0F8']) : (isDark ? ['#0C1016', '#171E28', '#0C1016'] : ['#FFFFFF', '#F5F6F8', '#EEF1F5'])}
         locations={[0, 0.48, 1]}
         style={StyleSheet.absoluteFill}
       />
@@ -366,7 +368,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
       <Animated.ScrollView
         onScroll={dockScrollHandler}
         scrollEventThrottle={16}
-        stickyHeaderIndices={[3]}
+        stickyHeaderIndices={[4]}
         removeClippedSubviews
         style={styles.container}
         contentContainerStyle={[styles.content, { paddingBottom: 104 + Math.max(insets.bottom, 8) }]}
@@ -410,17 +412,19 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
           <View style={styles.identityInfo}>
             <View style={styles.nameRow}>
               <LocalizedText style={styles.displayName} numberOfLines={1} ellipsizeMode="tail">{user.displayName}</LocalizedText>
-              <View style={[styles.rankBadge, { backgroundColor: rankInfo.color + '22', borderColor: rankInfo.color + '88' }]}>
-                <Ionicons name="medal" size={16} color={rankInfo.color} />
-              </View>
+    
             </View>
             <View style={styles.levelRow}>
               <View style={styles.levelPill}><LocalizedText style={styles.levelText}>LVL {user.level ?? 1}</LocalizedText></View>
+              <View style={[styles.rankPill, { backgroundColor: rankInfo.color + '22', borderColor: rankInfo.color + '66' }]}>
+                <Ionicons name="medal" size={14} color={rankInfo.color} />
+                <LocalizedText style={[styles.rankPillText, { color: rankInfo.color }]}>{rankInfo.name === 'Bronze' ? 'Bronza' : rankInfo.name}</LocalizedText>
+              </View>
             </View>
             <View style={styles.handleRow}>
               <Pressable style={styles.handleAction} onPress={copyUsername} accessibilityRole="button" accessibilityLabel={`Username @${user.username}, nusxalash`}>
                 <LocalizedText style={styles.handle} numberOfLines={1} ellipsizeMode="middle">@{user.username}</LocalizedText>
-                <Ionicons name="copy-outline" size={13} color={C.text} />
+                <Ionicons name="copy-outline" size={14} color={C.muted} />
               </Pressable>
             </View>
             <View style={styles.badges}>
@@ -434,7 +438,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
           </View>
         </View>
         <View style={styles.socialStatsRow}>
-          <View style={styles.socialStat}>
+          <View style={[styles.socialStat, { borderRightWidth: 1, borderRightColor: C.border }]}>
             <NativeText style={styles.socialStatNumber}>{(socialProfile?.followersCount ?? 0).toLocaleString('en-US')}</NativeText>
             <LocalizedText style={styles.socialStatLabel}>Kuzatuvchilar</LocalizedText>
           </View>
@@ -444,7 +448,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
           </View>
         </View>
 
-        <Pressable style={styles.editButton} onPress={onEditPress} disabled={!onEditPress}>
+        <Pressable style={[styles.editButton, { backgroundColor: C.editButton, borderWidth: C.glass ? 1 : 0, borderColor: C.glass ? C.border : 'transparent' }]} onPress={onEditPress} disabled={!onEditPress}>
           <Ionicons name="create-outline" size={17} color="#10233B" />
           <LocalizedText style={styles.editButtonText} numberOfLines={1}>Profilni tahrirlash</LocalizedText>
         </Pressable>
@@ -835,22 +839,22 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
   );
 }
 
-function makeStyles(C: { background: string; surface: string; surfaceRaised: string; border: string; purple: string; purpleSoft: string; tabActive: string; gold: string; text: string; muted: string; subtle: string }) {
+function makeStyles(C: { background: string; surface: string; surfaceRaised: string; border: string; purple: string; purpleSoft: string; tabActive: string; gold: string; text: string; muted: string; subtle: string; editButton: string; glass: boolean }) {
   return StyleSheet.create({
     screen: { flex: 1, width: '100%', alignSelf: 'stretch', backgroundColor: C.background, position: 'relative', margin: 0, padding: 0 },
     container: { flex: 1, width: '100%', backgroundColor: 'transparent', margin: 0, padding: 0 },
-    content: { width: '100%', paddingHorizontal: 16, paddingTop: 8, paddingBottom: 104 },
+    content: { width: '100%', paddingHorizontal: 16, paddingTop: 12, paddingBottom: 104 },
     bottomDockBackdrop: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 112, zIndex: 8 },
     atmosphereClip: { position: 'absolute', top: 0, left: 0, right: 0, height: 252, overflow: 'hidden', zIndex: 0 },
     loading: { flex: 1, backgroundColor: 'transparent', justifyContent: 'center', alignItems: 'center' },
-    header: { height: 48, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 },
-    headerButton: { width: 40, height: 40, borderRadius: 14, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
-    headerTitle: { color: C.muted, fontSize: 11, fontWeight: '800', letterSpacing: 2 },
-    identity: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 0, paddingTop: 8, paddingBottom: 8, marginBottom: 0, minHeight: 136 },
+    header: { height: 58, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
+    headerButton: { width: 48, height: 48, borderRadius: 18, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
+    headerTitle: { color: C.text, fontSize: 17, fontWeight: '800', letterSpacing: 0.2 },
+    identity: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 0, paddingTop: 8, paddingBottom: 12, marginBottom: 0, minHeight: 150 },
     avatarColumn: { width: 128, height: 128, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
     avatarStage: { width: 128, height: 128, alignItems: 'center', justifyContent: 'center', position: 'relative' },
     avatarEffectStage: { width: 128, height: 128, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-    identityInfo: { flex: 1, minWidth: 0, minHeight: 128, justifyContent: 'center', alignItems: 'flex-start', gap: 4, paddingVertical: 0 },
+    identityInfo: { flex: 1, minWidth: 0, minHeight: 128, justifyContent: 'center', alignItems: 'flex-start', gap: 5, paddingVertical: 0 },
     avatarWrap: { width: 96, height: 96, alignItems: 'center', justifyContent: 'center', borderRadius: 48 },
     avatarWrapLaurel: { width: 96, height: 96 },
     avatarFrame: { width: 96, height: 96, borderRadius: 48, padding: 3, backgroundColor: C.purple, borderWidth: 2, borderColor: '#8B68E5' },
@@ -891,41 +895,43 @@ function makeStyles(C: { background: string; surface: string; surfaceRaised: str
     cameraButton: { position: 'absolute', right: 16, bottom: 16, width: 34, height: 34, borderRadius: 17, backgroundColor: '#B9DFFF', borderWidth: 3, borderColor: C.background, alignItems: 'center', justifyContent: 'center', zIndex: 6 },
     decoration: { position: 'absolute', top: 8, left: 8, width: 24, height: 24, borderRadius: 12, backgroundColor: C.surfaceRaised, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center', zIndex: 4 },
     nameRow: { flexDirection: 'row', alignItems: 'center', width: '100%', minWidth: 0, gap: 8 },
-    displayName: { color: C.text, fontSize: 16, fontWeight: '800', letterSpacing: -0.35, flex: 1, flexShrink: 1, minWidth: 0 },
+    displayName: { color: C.text, fontSize: 20, lineHeight: 25, fontWeight: '900', letterSpacing: -0.45, flex: 1, flexShrink: 1, minWidth: 0 },
     rankBadge: { width: 24, height: 24, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-    levelRow: { height: 20, flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
-    handleRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: 6, minWidth: 0, height: 20, marginTop: 0 },
+    levelRow: { minHeight: 30, flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: 8, marginTop: 2 },
+    handleRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: 6, minWidth: 0, height: 22, marginTop: 0 },
     handleAction: { flexDirection: 'row', alignItems: 'center', gap: 5, flex: 1, minWidth: 0 },
-    handle: { color: C.text, fontSize: 11, lineHeight: 16, flexShrink: 1, minWidth: 0 },
-    levelPill: { minHeight: 20, paddingHorizontal: 7, borderRadius: 7, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surfaceRaised },
-    levelText: { color: C.text, fontSize: 9, fontWeight: '900', letterSpacing: 0.3 },
-    socialStatsRow: { width: '100%', flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: 8, marginTop: 0, marginBottom: 12, paddingHorizontal: 4 },
-    socialStat: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 8 },
-    socialStatNumber: { color: C.text, fontSize: 16, fontWeight: '900', lineHeight: 19 },
-    socialStatLabel: { color: C.text, fontSize: 10, fontWeight: '700', lineHeight: 14, textAlign: 'center', includeFontPadding: false },
+    handle: { color: C.muted, fontSize: 14, lineHeight: 19, flexShrink: 1, minWidth: 0 },
+    levelPill: { minHeight: 28, paddingHorizontal: 12, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surfaceRaised, borderWidth: 1, borderColor: C.border },
+    rankPill: { minHeight: 28, paddingHorizontal: 11, borderRadius: 999, borderWidth: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+    rankPillText: { fontSize: 12, fontWeight: '800' }, 
+    levelText: { color: C.text, fontSize: 11, fontWeight: '900', letterSpacing: 0.3 },
+    socialStatsRow: { width: '100%', minHeight: 88, flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch', gap: 0, marginTop: 2, marginBottom: 14, paddingHorizontal: 8, borderRadius: 22, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, overflow: 'hidden' },
+    socialStat: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 3, paddingVertical: 10 },
+    socialStatNumber: { color: C.text, fontSize: 22, fontWeight: '900', lineHeight: 26 },
+    socialStatLabel: { color: C.muted, fontSize: 12, fontWeight: '600', lineHeight: 17, textAlign: 'center', includeFontPadding: false },
     badges: { height: 32, minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 1 },
     badgeSlot: { width: 24, height: 24, borderRadius: 8, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
     badgeOverflow: { minWidth: 28, height: 24, paddingHorizontal: 5, borderRadius: 8, backgroundColor: C.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
     badgeOverflowText: { color: C.text, fontSize: 10, fontWeight: '900' },
-    editButton: { width: '100%', minHeight: 52, paddingHorizontal: 16, borderRadius: 16, backgroundColor: '#B9DFFF', flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 12 },
+    editButton: { width: '100%', minHeight: 58, paddingHorizontal: 16, borderRadius: 20, backgroundColor: C.editButton, flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', justifyContent: 'center', gap: 9, marginBottom: 14 },
     editButtonText: { color: '#10233B', fontSize: 14, fontWeight: '800', flexShrink: 0 },
-    tabs: { width: '100%', minHeight: 56, flexDirection: 'row', alignItems: 'center', padding: 5, borderRadius: 16, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface, marginBottom: 16, zIndex: 10, elevation: 5, overflow: 'hidden' },
+    tabs: { width: '100%', minHeight: 62, flexDirection: 'row', alignItems: 'center', padding: 5, borderRadius: 22, borderWidth: 1, borderColor: C.border, backgroundColor: C.surface, marginBottom: 16, zIndex: 10, elevation: 5, overflow: 'hidden' },
     tabScroll: { flex: 1, minWidth: 0, alignSelf: 'stretch' },
     tabList: { flexGrow: 0, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 30 },
     tabsRightFade: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 22 },
-    tab: { minWidth: 82, minHeight: 44, flexShrink: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10, borderRadius: 12 },
+    tab: { minWidth: 82, minHeight: 50, flexShrink: 0, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, borderRadius: 17 },
     tabActive: { backgroundColor: C.tabActive, },
     tabText: { color: C.text, fontSize: 11, fontWeight: '700' },
     tabTextActive: { color: '#FFFFFF', fontWeight: '900' },
     tabUnderline: { height: 0, width: 0 },
-    card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: 16, padding: 15, marginBottom: 8 },
+    card: { backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, borderRadius: C.glass ? 25 : 19, padding: 17, marginBottom: 10, ...(C.glass ? { shadowColor: '#000000', shadowOpacity: 0.14, shadowRadius: 16, shadowOffset: { width: 0, height: 7 }, elevation: 4 } : {}) },
     premiumCard: { borderColor: C.border },
-    walletFeatureCard: { minHeight: 82, justifyContent: 'center', borderRadius: 16 },
+    walletFeatureCard: { minHeight: 92, justifyContent: 'center', borderRadius: C.glass ? 25 : 19 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46 },
-    iconTile: { width: 42, height: 42, borderRadius: 13, backgroundColor: 'rgba(59,145,245,0.14)', alignItems: 'center', justifyContent: 'center' },
+    iconTile: { width: 48, height: 48, borderRadius: 17, backgroundColor: 'rgba(59,145,245,0.14)', alignItems: 'center', justifyContent: 'center' },
     rowBody: { flex: 1, minWidth: 0 },
-    cardTitle: { color: C.text, fontSize: 14, fontWeight: '700' },
-    cardSubtitle: { color: C.muted, fontSize: 11, lineHeight: 16, marginTop: 4 },
+    cardTitle: { color: C.text, fontSize: 16, lineHeight: 21, fontWeight: '800' },
+    cardSubtitle: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 4 },
     bioRow: { flexDirection: 'row', gap: 12, minHeight: 49 },
     bioAccent: { width: 3, borderRadius: 3, backgroundColor: C.purple },
     bioText: { color: C.muted, fontSize: 12, lineHeight: 18, marginTop: 6 },
