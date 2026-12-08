@@ -172,12 +172,10 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
         <View>
           <Pressable onPress={() => onToggle(group.id)} accessibilityRole="button" accessibilityLabel={group.title + (expanded ? ', yoyilgan' : ', yig‘ilgan')} accessibilityState={{ expanded }} style={({ pressed }) => [detailStyles.groupPressable, { backgroundColor: colors.surfaceGlass, borderColor: colors.glassBorder }, pressed && detailStyles.pressed]}>
             <View style={detailStyles.groupHeader}>
-              <View style={[detailStyles.groupNumber, { backgroundColor: accent + '26' }]}><AppText style={[detailStyles.groupNumberText, { color: accent }]}>{String(index + 1).padStart(2, '0')}</AppText></View>
               <View style={detailStyles.groupCopy}>
                 <AppText style={detailStyles.groupTitle} numberOfLines={2}>{group.title}</AppText>
-                <AppText variant="tertiary" style={detailStyles.groupSubtitle}>{group.topics.length} ta dars</AppText>
               </View>
-              <Animated.View style={chevronStyle}><Ionicons name="chevron-down" size={17} color={colors.textSecondary} /></Animated.View>
+              <Animated.View style={chevronStyle}><Ionicons name="chevron-down" size={18} color={colors.textMuted} /></Animated.View>
             </View>
           </Pressable>
           {expanded ? (
@@ -191,9 +189,8 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
           {group.topics.map((topic) => (
             <Pressable key={String(topic.id)} onPress={() => onTopicSelect?.(subject, topic)} accessibilityRole="button" accessibilityLabel={topic.name} style={({ pressed }) => [detailStyles.lessonPressable, { backgroundColor: colors.surfaceGlass, borderColor: colors.glassBorder }, pressed && detailStyles.pressed]}>
               <View style={detailStyles.lessonRow}>
-                <IconTile icon="book-outline" color={accent} size="XS" />
                 <View style={detailStyles.lessonCopy}><TopicTitle value={topic.name} query={query} accent={accent} /></View>
-                <Ionicons name="chevron-forward" size={15} color={colors.textMuted} />
+                <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
               </View>
             </Pressable>
           ))}
@@ -209,7 +206,7 @@ const detailStyles = StyleSheet.create({
   stickyIcon: { width: 28, height: 28, borderRadius: 9, alignItems: 'center', justifyContent: 'center' },
   stickyTitle: { fontSize: 17, lineHeight: 22, fontWeight: '700' },
   stickyCopy: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 9 },
-  stickySearch: { position: 'absolute', top: 58, left: 0, right: 0, zIndex: 5, overflow: 'hidden', borderBottomWidth: StyleSheet.hairlineWidth },
+  stickySearch: { position: 'absolute', top: 58, left: 0, right: 0, zIndex: 5, overflow: 'visible', borderBottomWidth: StyleSheet.hairlineWidth },
   stickySearchInner: { paddingHorizontal: 16, paddingTop: 6, paddingBottom: 8 },
   heroWrap: { paddingHorizontal: 16, paddingTop: 8 },
   hero: { flexDirection: 'column', gap: 10, padding: 14, borderRadius: 24, marginBottom: 0 },
@@ -223,11 +220,11 @@ const detailStyles = StyleSheet.create({
   heroDescription: { fontSize: 13, lineHeight: 18, marginTop: 3 },
   stats: { paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2, marginBottom: 12 },
   searchWrap: { paddingHorizontal: 16, marginBottom: 4, marginTop: 16 },
-  search: { minHeight: 50, borderRadius: 18, borderWidth: 1, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  search: { minHeight: 52, borderRadius: 30, borderWidth: 1, paddingHorizontal: 17, flexDirection: 'row', alignItems: 'center', gap: 10 },
   searchInput: { flex: 1, minWidth: 0, fontSize: 14, paddingVertical: 11 },
   section: { paddingHorizontal: 16, marginTop: 24, marginBottom: 12 },
   sectionHeaderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  groupPressable: { minHeight: 68, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 15, paddingVertical: 11, borderRadius: 19, borderWidth: 1 },
+  groupPressable: { minHeight: 68, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 17, paddingVertical: 12, borderRadius: 19, borderWidth: 1 },
   groupHeader: { minHeight: 46, flexDirection: 'row', alignItems: 'center', gap: 10 },
   groupNumber: { width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   groupNumberText: { fontSize: 12, fontWeight: '900' },
@@ -235,8 +232,8 @@ const detailStyles = StyleSheet.create({
   groupTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700' },
   groupSubtitle: { fontSize: 12, lineHeight: 15, marginTop: 2 },
   lessonList: { marginTop: 8, paddingLeft: 0, gap: 8 },
-  lessonPressable: { minHeight: 56, justifyContent: 'center', paddingHorizontal: 10, borderRadius: 15, borderWidth: 1 },
-  lessonRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 11, paddingVertical: 7, paddingRight: 3 },
+  lessonPressable: { minHeight: 68, justifyContent: 'center', paddingHorizontal: 17, borderRadius: 19, borderWidth: 1 },
+  lessonRow: { minHeight: 66, flexDirection: 'row', alignItems: 'center', gap: 11 },
   lessonCopy: { flex: 1, minWidth: 0 },
   topicName: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
   flatTopic: { marginBottom: 9 },
@@ -512,7 +509,7 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
     return (
       <View style={detailStyles.root}>
         <AppBackground style={StyleSheet.absoluteFill}><></></AppBackground>
-        <View style={[detailStyles.topBar, { backgroundColor: colors.background }]}>
+        <View style={detailStyles.topBar}>
           <GlassIconButton icon="chevron-back" onPress={() => { setSelectedSubject(null); setSearchQuery(''); setDetailQuery(''); }} accessibilityLabel="Barcha fanlar" />
           <AppText variant="secondary" style={{ fontSize: 13, fontWeight: '600' }}>Barcha fanlar</AppText>
           <Animated.View style={[detailStyles.stickyCopy, stickyIdentityStyle]} pointerEvents="none">
