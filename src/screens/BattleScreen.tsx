@@ -19,6 +19,7 @@ import {
 } from 'react-native';
 
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../theme/ThemeContext';
 import { consumePremiumFeature } from '../services/subscriptionService';
 import { shareStatisticsPdf } from '../services/statisticsReportService';
 import LeaderboardScreen from './leaderboard/LeaderboardScreen';
@@ -54,14 +55,14 @@ interface BattleScreenProps {
 }
 
 const COLORS = {
-  background: '#F5F8F4',
+  background: '#F7F5FF',
   card: '#FFFFFF',
-  text: '#202B24',
-  muted: '#7D8C80',
-  primary: '#A8324B',
-  border: '#E2EAE1',
-  success: '#287D59',
-  danger: '#B83D52',
+  text: '#211A35',
+  muted: '#766D8B',
+  primary: '#6B3FD4',
+  border: '#E7E0F5',
+  success: '#278C70',
+  danger: '#C94761',
 };
 
 export default function BattleScreen({
@@ -153,16 +154,23 @@ export default function BattleScreen({
   });
 
   const dark = isDark;
+  const { isLiquidGlass } = useTheme();
 
+  // Battle keeps its own lavender / purple / mint competition identity,
+  // while its surfaces still respect Classic vs Liquid Glass.
   const colors = {
-    background: dark ? '#091410' : COLORS.background,
-    card: dark ? '#15241D' : 'rgba(255,255,255,0.90)',
-    text: dark ? '#F7F8F3' : COLORS.text,
-    muted: dark ? '#91A69A' : COLORS.muted,
-    primary: dark ? '#E5B95C' : COLORS.primary,
-    border: dark ? 'rgba(193,218,198,0.17)' : 'rgba(48,92,61,0.14)',
-    success: dark ? '#65C99A' : COLORS.success,
-    danger: COLORS.danger,
+    background: dark
+      ? (isLiquidGlass ? '#0B1024' : '#0F0A1F')
+      : (isLiquidGlass ? '#E9E4FF' : COLORS.background),
+    card: dark
+      ? (isLiquidGlass ? 'rgba(31,27,61,0.66)' : '#1B1530')
+      : (isLiquidGlass ? 'rgba(255,255,255,0.62)' : COLORS.card),
+    text: dark ? '#F7F2FF' : COLORS.text,
+    muted: dark ? '#B8ACD1' : COLORS.muted,
+    primary: dark ? '#B49AFF' : COLORS.primary,
+    border: dark ? 'rgba(190,169,255,0.20)' : (isLiquidGlass ? 'rgba(255,255,255,0.76)' : COLORS.border),
+    success: dark ? '#65D6B0' : COLORS.success,
+    danger: dark ? '#FF8197' : COLORS.danger,
   };
 
   const styles = makeStyles(colors, dark);
