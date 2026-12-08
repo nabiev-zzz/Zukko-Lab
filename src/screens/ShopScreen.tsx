@@ -39,7 +39,7 @@ export default function ShopScreen({ onBack }: Props) {
           <View style={styles.emptyDivider} />
           <View style={styles.emptyBalance}>
             <Ionicons name="wallet-outline" size={16} color={c.gold} />
-            <LocalizedText style={styles.emptyBalanceText}>Balansingiz saqlanadi</LocalizedText>
+            <LocalizedText style={styles.emptyBalanceText}>ZukkoLab virtual do‘koni</LocalizedText>
           </View>
         </GlassSurface>
       </View>
