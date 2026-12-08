@@ -390,7 +390,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
           <View style={styles.avatarColumn}>
             <View style={styles.avatarStage}>
               <ProfileEffect value={user.profileFrame} variant="hero" active={effectsVisible} reducedMotion={reduceMotion} style={styles.avatarEffectStage}>
-                <SnowOrbitAvatar active={user.profileBadge === 'snow_orbit'} size={108}>
+                <SnowOrbitAvatar active={user.profileFrame === 'snow_orbit' || user.profileBadge === 'snow_orbit'} size={108}>
                 <View style={[styles.avatarWrap, user.avatarDecoration === 'laurel_wreath' && styles.avatarWrapLaurel]}>
                   {user.avatarDecoration === 'laurel_wreath' ? (
                     <LaurelWreathAvatar size={96} imageUri={avatarUri} initials={initials || 'U'} frameColor={rankInfo.color} />
