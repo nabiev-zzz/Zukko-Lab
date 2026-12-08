@@ -81,10 +81,10 @@ export class AuthService {
       level: user.level,
       avatarUrl: user.avatarUrl,
       bio: user.bio,
-      profileFrame: user.profileFrame,
+      profileFrame: user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null),
       profileBackground: user.profileBackground,
       avatarDecoration: user.avatarDecoration,
-      profileBadge: user.profileBadge,
+      profileBadge: user.profileBadge === 'snow_orbit' ? null : user.profileBadge,
       createdAt: user.createdAt,
     };
   }
@@ -138,13 +138,16 @@ export class AuthService {
     }
     if (input.profileFrame !== undefined && input.profileFrame !== user.profileFrame) {
       if (input.profileFrame !== null) {
-        const itemId = input.profileFrame.endsWith('3d')
+        const itemId = input.profileFrame === 'snow_orbit' ? 'badge_snow_orbit' : input.profileFrame.endsWith('3d')
           ? `effect_${input.profileFrame}`
           : `frame_${input.profileFrame}`;
-        const owned = await this.zcStoreItems.exists({ where: { userId, kind: 'frame', itemId } });
+        const owned = input.profileFrame === 'snow_orbit'
+          ? await this.zcStoreItems.exists({ where: [{ userId, kind: 'frame', itemId }, { userId, kind: 'badge', itemId }] })
+          : await this.zcStoreItems.exists({ where: { userId, kind: 'frame', itemId } });
         if (!owned) throw new BadRequestException('Bu profil ramkasi sizda yo‘q. Avval ZC do‘konidan xarid qiling.');
       }
       user.profileFrame = input.profileFrame;
+      if (input.profileFrame === 'snow_orbit') user.profileBadge = null;
     }
     if (input.profileBackground !== undefined) user.profileBackground = input.profileBackground;
     if (input.profileBadge !== undefined && input.profileBadge !== user.profileBadge) {
