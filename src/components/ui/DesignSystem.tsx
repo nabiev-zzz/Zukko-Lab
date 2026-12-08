@@ -109,7 +109,7 @@ export function GlassCard({
           padding: cardPadding,
           backgroundColor: p.colors.cardSurface,
           borderColor: p.colors.cardBorder,
-        }, pressed && styles.cardPressed, pressed && styles.cardPressedScale, style]}
+        }, pressed && { backgroundColor: p.colors.cardPressed }, pressed && styles.cardPressedScale, style]}
       >
         {surface}
       </Pressable>
@@ -119,8 +119,8 @@ export function GlassCard({
     <View style={[styles.card, {
       borderRadius: cardRadius,
       padding: cardPadding,
-      backgroundColor: theme.colors.surface,
-      borderColor: theme.colors.border,
+      backgroundColor: p.colors.cardSurface,
+      borderColor: p.colors.cardBorder,
     }, style]}>
       {surface}
     </View>
