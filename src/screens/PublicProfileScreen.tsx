@@ -6,8 +6,7 @@ import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LocalizedText } from '../i18n/LocalizedText';
-import ProfileEffect from '../components/ProfileEffect';
-import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
+import AvatarFrame from '../components/AvatarFrame';
 import { useTheme } from '../theme/ThemeContext';
 import { getCommunityTokens } from '../theme/communityTokens';
 import { followUser, getPublicUserProfile, getUserFollowers, getUserFollowing, unfollowUser, type PublicUser } from '../services/userService';
@@ -170,8 +169,8 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
         showsVerticalScrollIndicator={false}
       >
         <Reveal order={0} motion={palette.motion}><Animated.View style={[styles.hero, heroStyle]}>
-          <ProfileEffect value={profile.profileFrame} variant="hero" style={styles.avatarEffect}>
-            <SnowOrbitAvatar active={profile.profileFrame === 'snow_orbit' || profile.profileBadge === 'snow_orbit'} size={palette.size.avatar + 4}>
+          <View style={styles.avatarEffect}>
+            <AvatarFrame frame={profile.profileFrame ?? (profile.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={palette.size.avatar} animated>
             <LinearGradient colors={palette.colors.avatarRingGradient} style={styles.avatarRing}>
               <View style={styles.avatarInner}>
                 {profile.avatarUrl ? <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImage} resizeMode="cover" /> :
@@ -181,10 +180,10 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
             {profile.avatarDecoration ? <View style={styles.avatarDecoration}>
               <Ionicons name={profile.avatarDecoration === 'crown' ? 'ribbon' : profile.avatarDecoration === 'laurel' ? 'leaf' : 'sparkles'} size={14} color={palette.colors.decoration} />
             </View> : null}
-            </SnowOrbitAvatar>
-          </ProfileEffect>
+            </AvatarFrame>
+          </View>
           <View style={styles.heroCopy}>
-            <LocalizedText style={styles.displayName} numberOfLines={2} ellipsizeMode="tail">{profile.displayName}</LocalizedText>
+            <LocalizedText style={styles.displayName} numberOfLines={1} ellipsizeMode="tail">{profile.displayName}</LocalizedText>
             <LocalizedText style={styles.usernameText} numberOfLines={1} ellipsizeMode="middle">@{profile.username}</LocalizedText>
             <View style={styles.rankPill}>
               <Ionicons name="medal" size={14} color={palette.colors.bronze} />
@@ -391,7 +390,7 @@ function makeStyles(palette: ReturnType<typeof getCommunityTokens>['publicProfil
     scroll: { flex: 1 },
     content: { paddingHorizontal: spacing.screen, gap: spacing['2xl'] },
     hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, minWidth: 0 },
-    avatarEffect: { width: size.avatar + spacing.sm, height: size.avatar + spacing.sm, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+    avatarEffect: { width: Math.round(size.avatar * 1.2), height: Math.round(size.avatar * 1.2), alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'visible' },
     avatarRing: { width: size.avatar, height: size.avatar, borderRadius: radius.pill, padding: size.avatarRing, alignItems: 'center', justifyContent: 'center' },
     avatarInner: { width: '100%', height: '100%', borderRadius: radius.pill, overflow: 'hidden', backgroundColor: colors.surface },
     avatarImage: { width: '100%', height: '100%', borderRadius: radius.pill },

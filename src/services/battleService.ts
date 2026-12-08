@@ -10,6 +10,7 @@ export interface BattlePlayer {
   username?: string;
   displayName?: string;
   avatarUrl?: string | null;
+  profileFrame?: string | null;
   level?: number;
   rankPoints?: number;
   rankTier?: string;
