@@ -23,6 +23,7 @@ import { useTheme } from '../theme/ThemeContext';
 import { consumePremiumFeature } from '../services/subscriptionService';
 import { shareStatisticsPdf } from '../services/statisticsReportService';
 import LeaderboardScreen from './leaderboard/LeaderboardScreen';
+import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
 
 import {
   BattleFinished,
@@ -659,15 +660,17 @@ export default function BattleScreen({
     return (
       <View style={[styles.battlePlayerCard, self ? styles.battlePlayerSelf : styles.battlePlayerOpponent]}>
         <View style={styles.battlePlayerAvatarColumn}>
-          <View style={styles.battlePlayerAvatar}>
-            {player.avatarUrl ? (
-              <Image source={{ uri: player.avatarUrl }} style={styles.battlePlayerAvatarImage} />
-            ) : (
-              <LocalizedText style={styles.battlePlayerInitial}>
-                {displayName.trim().charAt(0).toLocaleUpperCase()}
-              </LocalizedText>
-            )}
-          </View>
+          <SnowOrbitAvatar active={player.profileBadge === 'snow_orbit'} size={47}>
+            <View style={styles.battlePlayerAvatar}>
+              {player.avatarUrl ? (
+                <Image source={{ uri: player.avatarUrl }} style={styles.battlePlayerAvatarImage} />
+              ) : (
+                <LocalizedText style={styles.battlePlayerInitial}>
+                  {displayName.trim().charAt(0).toLocaleUpperCase()}
+                </LocalizedText>
+              )}
+            </View>
+          </SnowOrbitAvatar>
           <View style={styles.battlePlayerLevel}>
             <LocalizedText style={styles.battlePlayerLevelText}>LVL {player.level ?? 1}</LocalizedText>
           </View>
