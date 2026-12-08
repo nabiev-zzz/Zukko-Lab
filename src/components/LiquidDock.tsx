@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -114,15 +115,25 @@ export default function LiquidDock({
         style={[
           styles.dock,
           {
-            borderColor: tokens.colors.borderStrong,
-            backgroundColor: isDark ? '#0B1224' : '#F8FAFF',
-            shadowOpacity: 0.08,
-            shadowRadius: 10,
+            borderColor: isLiquidGlass ? tokens.colors.glassBorder : tokens.colors.border,
+            backgroundColor: isLiquidGlass ? tokens.colors.surfaceGlass : tokens.colors.surfaceElevated,
+            shadowColor: isDark ? '#000000' : '#58718B',
+            shadowOpacity: isLiquidGlass ? (isDark ? 0.30 : 0.16) : 0.08,
+            shadowRadius: isLiquidGlass ? 22 : 10,
             shadowOffset: { width: 0, height: 3 },
             elevation: 4,
           },
         ]}
       >
+        {isLiquidGlass && Platform.OS !== 'android' ? (
+          <BlurView
+            pointerEvents="none"
+            intensity={54}
+            tint={isDark ? 'dark' : 'light'}
+            style={StyleSheet.absoluteFill}
+          />
+        ) : null}
+        {isLiquidGlass ? <View pointerEvents="none" style={styles.glassHighlight} /> : null}
         {itemWidth > 0 && (
           <Animated.View
             pointerEvents="none"
@@ -180,6 +191,7 @@ const styles = StyleSheet.create({
     shadowRadius: 10,
     elevation: 4,
   },
+  glassHighlight: { position: 'absolute', top: 0, left: 14, right: 14, height: 1, backgroundColor: 'rgba(255,255,255,0.28)', zIndex: 1 },
   itemsRow: {
     ...StyleSheet.absoluteFill,
     flexDirection: 'row',
