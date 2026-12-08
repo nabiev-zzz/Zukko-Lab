@@ -62,6 +62,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
     border: isLiquidGlass ? tokens.colors.glassBorder : tokens.colors.border,
     purple: tokens.colors.primary,
     purpleSoft: tokens.colors.primarySoft,
+    iconTile: tokens.colors.primarySoft,
     tabActive: isLiquidGlass ? (isDark ? 'rgba(135,195,244,0.30)' : 'rgba(57,125,184,0.88)') : (isDark ? '#315F83' : '#245D8A'),
     editButton: isLiquidGlass ? (isDark ? 'rgba(169,217,255,0.90)' : 'rgba(255,255,255,0.78)') : '#B9DFFF',
     glass: isLiquidGlass,
@@ -839,7 +840,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
   );
 }
 
-function makeStyles(C: { background: string; surface: string; surfaceRaised: string; border: string; purple: string; purpleSoft: string; tabActive: string; gold: string; text: string; muted: string; subtle: string; editButton: string; glass: boolean }) {
+function makeStyles(C: { background: string; surface: string; surfaceRaised: string; border: string; purple: string; purpleSoft: string; iconTile: string; tabActive: string; gold: string; text: string; muted: string; subtle: string; editButton: string; glass: boolean }) {
   return StyleSheet.create({
     screen: { flex: 1, width: '100%', alignSelf: 'stretch', backgroundColor: C.background, position: 'relative', margin: 0, padding: 0 },
     container: { flex: 1, width: '100%', backgroundColor: 'transparent', margin: 0, padding: 0 },
@@ -928,7 +929,7 @@ function makeStyles(C: { background: string; surface: string; surfaceRaised: str
     premiumCard: { borderColor: C.border },
     walletFeatureCard: { minHeight: 92, justifyContent: 'center', borderRadius: C.glass ? 25 : 19 },
     row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46 },
-    iconTile: { width: 48, height: 48, borderRadius: 17, backgroundColor: 'rgba(59,145,245,0.14)', alignItems: 'center', justifyContent: 'center' },
+    iconTile: { width: 48, height: 48, borderRadius: 17, backgroundColor: C.iconTile, alignItems: 'center', justifyContent: 'center' },
     rowBody: { flex: 1, minWidth: 0 },
     cardTitle: { color: C.text, fontSize: 16, lineHeight: 21, fontWeight: '800' },
     cardSubtitle: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 4 },
