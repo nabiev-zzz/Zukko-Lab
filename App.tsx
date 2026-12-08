@@ -151,11 +151,35 @@ function AppContent() {
         const update = await Updates.checkForUpdateAsync();
         if (!active || !update.isAvailable) return;
 
-        const downloaded = await Updates.fetchUpdateAsync();
-        if (!active || !downloaded.isNew) return;
+        const title = language === 'ru'
+          ? 'Доступно обновление ZukkoLab'
+          : language === 'en' ? 'ZukkoLab update available' : 'ZukkoLab yangilanishi mavjud';
+        const message = language === 'ru'
+          ? 'Доступна новая версия приложения. Обновить сейчас?'
+          : language === 'en' ? 'A new app update is ready. Would you like to update now?' : 'Ilovaning yangi yangilanishi tayyor. Hozir yangilaysizmi?';
+        const later = language === 'ru' ? 'Позже' : language === 'en' ? 'Later' : 'Keyinroq';
+        const install = language === 'ru' ? 'Обновить' : language === 'en' ? 'Update' : 'Yangilash';
 
-        // Apply the downloaded bundle immediately so users do not remain on an old UI.
-        await Updates.reloadAsync();
+        Alert.alert(title, message, [
+          { text: later, style: 'cancel' },
+          {
+            text: install,
+            onPress: () => {
+              void (async () => {
+                try {
+                  const downloaded = await Updates.fetchUpdateAsync();
+                  if (downloaded.isNew) await Updates.reloadAsync();
+                } catch (error) {
+                  if (__DEV__) console.warn('ZukkoLab OTA update download failed:', error);
+                  Alert.alert(
+                    language === 'ru' ? 'Ошибка обновления' : language === 'en' ? 'Update failed' : 'Yangilash amalga oshmadi',
+                    language === 'ru' ? 'Проверьте подключение к интернету и попробуйте позже.' : language === 'en' ? 'Check your internet connection and try again later.' : 'Internet aloqasini tekshirib, keyinroq qayta urinib ko‘ring.',
+                  );
+                }
+              })();
+            },
+          },
+        ]);
       } catch (error) {
         // OTA is best-effort: never block app startup when offline or the update service is unavailable.
         if (__DEV__) console.warn('ZukkoLab OTA update check failed:', error);
