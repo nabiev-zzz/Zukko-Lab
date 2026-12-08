@@ -167,10 +167,10 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
   });
 
   return (
-    <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 35).duration(240)} style={{ marginHorizontal: -4, marginBottom: 10 }}>
+    <Animated.View entering={FadeInDown.delay(Math.min(index, 7) * 35).duration(240)} style={{ marginHorizontal: 16, marginBottom: 14 }}>
       {group.grouped ? (
         <View>
-          <Pressable onPress={() => onToggle(group.id)} accessibilityRole="button" accessibilityLabel={group.title + (expanded ? ', yoyilgan' : ', yig‘ilgan')} accessibilityState={{ expanded }} style={({ pressed }) => [detailStyles.groupPressable, { backgroundColor: colors.surfaceGlass, borderColor: colors.glassBorder }, pressed && detailStyles.pressed]}>
+          <Pressable onPress={() => onToggle(group.id)} accessibilityRole="button" accessibilityLabel={group.title + (expanded ? ', yoyilgan' : ', yig‘ilgan')} accessibilityState={{ expanded }} style={({ pressed }) => [detailStyles.groupPressable, { backgroundColor: accent + '12', borderColor: accent + '75' }, pressed && detailStyles.pressed]}>
             <View style={detailStyles.groupHeader}>
               <View style={[detailStyles.groupIndex, { backgroundColor: accent + '20', borderColor: accent + '55' }]}>
                 <AppText style={[detailStyles.groupIndexText, { color: accent }]}>{String(index + 1).padStart(2, '0')}</AppText>
@@ -183,7 +183,7 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
             </View>
           </Pressable>
           {expanded ? (
-            <Animated.View entering={FadeInDown.duration(180)} exiting={FadeOutUp.duration(130)} layout={LinearTransition.duration(230)} style={detailStyles.lessonList}>
+            <Animated.View entering={FadeInDown.duration(180)} exiting={FadeOutUp.duration(130)} layout={LinearTransition.duration(230)} style={[detailStyles.lessonList, { marginLeft: 18, paddingLeft: 12, borderLeftWidth: 2, borderLeftColor: accent + '55' }]}>
               {rows}
             </Animated.View>
           ) : null}
