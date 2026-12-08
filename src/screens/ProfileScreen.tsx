@@ -12,6 +12,7 @@ import LaurelWreathAvatar from '../components/LaurelWreathAvatar';
 import ProfileEffect from '../components/ProfileEffect';
 import ProfileAtmosphere from '../components/ProfileAtmosphere';
 import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
+import { getProfileAchievements } from '../utils/profileAchievements';
 
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
