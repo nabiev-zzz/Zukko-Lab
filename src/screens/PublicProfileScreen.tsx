@@ -7,6 +7,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LocalizedText } from '../i18n/LocalizedText';
 import ProfileEffect from '../components/ProfileEffect';
+import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
 import { useTheme } from '../theme/ThemeContext';
 import { getCommunityTokens } from '../theme/communityTokens';
 import { followUser, getPublicUserProfile, getUserFollowers, getUserFollowing, unfollowUser, type PublicUser } from '../services/userService';
