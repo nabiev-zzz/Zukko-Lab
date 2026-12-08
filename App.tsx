@@ -603,6 +603,47 @@ function AppContent() {
 
         {normalizedQuery.length === 0 ? (
           <>
+            <View
+              pointerEvents="none"
+              style={{
+                minHeight: 112,
+                borderRadius: 18,
+                borderWidth: 1,
+                borderColor: 'rgba(226,190,112,0.34)',
+                backgroundColor: isDark ? '#172A2B' : '#EFF7F0',
+                marginBottom: 15,
+                paddingHorizontal: 15,
+                paddingTop: 16,
+                paddingBottom: 13,
+                overflow: 'hidden',
+                flexDirection: 'row',
+                alignItems: 'center',
+              }}
+            >
+              <View style={{ position: 'absolute', top: 8, left: 16, right: 16, height: 7, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                {['#F3CF76', '#D96D75', '#7CC5A0', '#F3CF76', '#D96D75', '#7CC5A0', '#F3CF76'].map((color, index) => (
+                  <View key={index} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: color, opacity: 0.9, shadowColor: color, shadowOpacity: 0.8, shadowRadius: 5 }} />
+                ))}
+              </View>
+              <View style={{ flex: 1, paddingTop: 5 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 5 }}>
+                  <NativeText style={{ fontSize: 13 }}>🎅</NativeText>
+                  <NativeText style={{ color: '#D9B86F', fontSize: 9, fontWeight: '900', letterSpacing: 1.1 }}>ZUKKOLAB BAYRAMONA KAYFIYATDA</NativeText>
+                </View>
+                <NativeText style={{ color: isDark ? '#F4F1E8' : '#203B32', fontSize: 17, fontWeight: '900', letterSpacing: 0.1 }}>Yangi yil muborak!</NativeText>
+                <NativeText style={{ color: isDark ? '#C4D5CA' : '#587466', fontSize: 10, fontWeight: '600', marginTop: 4 }}>Yangi maqsadlar, yangi bilimlar ✨</NativeText>
+              </View>
+              <View style={{ width: 104, height: 76, alignItems: 'center', justifyContent: 'flex-end' }}>
+                <NativeText style={{ position: 'absolute', top: -1, right: 10, fontSize: 17 }}>⭐</NativeText>
+                <NativeText style={{ fontSize: 42, lineHeight: 48 }}>🎄</NativeText>
+                <View style={{ position: 'absolute', bottom: 0, right: 0, flexDirection: 'row', gap: 1 }}>
+                  <NativeText style={{ fontSize: 20 }}>🎁</NativeText>
+                  <NativeText style={{ fontSize: 17 }}>🎁</NativeText>
+                </View>
+              </View>
+              <View style={{ position: 'absolute', top: 20, right: 8, width: 4, height: 4, borderRadius: 2, backgroundColor: '#E5B95E' }} />
+              <View style={{ position: 'absolute', bottom: 15, left: 10, width: 4, height: 4, borderRadius: 2, backgroundColor: '#D96D75' }} />
+            </View>
             <View style={[styles.homeOverviewCard, { backgroundColor: homeCardSurface, borderColor }]}>
               <View style={styles.homeOverviewTop}>
                 <View style={styles.homeLevelBadge}><Ionicons name="trophy" size={21} color="#F5C451" /></View>
