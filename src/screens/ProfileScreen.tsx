@@ -391,6 +391,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
           <View style={styles.avatarColumn}>
             <View style={styles.avatarStage}>
               <ProfileEffect value={user.profileFrame} variant="hero" active={effectsVisible} reducedMotion={reduceMotion} style={styles.avatarEffectStage}>
+                <SnowOrbitAvatar active={user.profileBadge === 'snow_orbit'} size={108}>
                 <View style={[styles.avatarWrap, user.avatarDecoration === 'laurel_wreath' && styles.avatarWrapLaurel]}>
                   {user.avatarDecoration === 'laurel_wreath' ? (
                     <LaurelWreathAvatar size={96} imageUri={avatarUri} initials={initials || 'U'} frameColor={rankInfo.color} />
@@ -402,6 +403,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                     </View>
                   )}
                 </View>
+                </SnowOrbitAvatar>
               </ProfileEffect>
               {user.avatarDecoration && user.avatarDecoration !== 'book_wings' && user.avatarDecoration !== 'laurel_wreath' ? (
                 <View pointerEvents="none" style={styles.decoration}><Ionicons name={user.avatarDecoration === 'crown' ? 'ribbon' : user.avatarDecoration === 'laurel' ? 'leaf' : 'star'} size={13} color="#F5D78A" /></View>
