@@ -1,5 +1,6 @@
 import {
   Body,
+  BadRequestException,
   Controller,
   Delete,
   Catch,
@@ -160,11 +161,18 @@ export class LearningController {
   getPlans(@Request() request: AuthenticatedRequest) { return this.learningService.getLearningPlans(request.user.id); }
 
   @Post('plans/generate')
-  async generatePersonalPlan(@Request() request: AuthenticatedRequest, @Body() body: { dailyMinutes?: number }) {
-    const stats = await this.learningService.getStats(request.user.id);
+  async generatePersonalPlan(@Request() request: AuthenticatedRequest, @Body() body: { dailyMinutes?: number; subjectId?: string; subjectName?: string; goal?: string }) {
     const catalog = this.learningService.getCatalog() as Array<{ id: string; name: string; topics: Array<{ id: string; name: string; description?: string }> }>;
-    const topics = catalog.flatMap((subject) => subject.topics.slice(0, 20).map((topic) => ({ subjectId: subject.id, subjectName: subject.name, topicId: topic.id, topicName: topic.name, description: topic.description })));
-    const plan = await this.aiTutorService.generatePersonalLearningPlan({ subjectBreakdown: stats.subjectBreakdown, topics });
+    const selectedSubject = catalog.find((subject) => subject.id === body.subjectId);
+    if (!selectedSubject) throw new BadRequestException('Fan yoki yo‘nalishni tanlang.');
+    const stats = await this.learningService.getStats(request.user.id);
+    const topics = selectedSubject.topics.slice(0, 100).map((topic) => ({ subjectId: selectedSubject.id, subjectName: selectedSubject.name, topicId: topic.id, topicName: topic.name, description: topic.description }));
+    const plan = await this.aiTutorService.generatePersonalLearningPlan({
+      subjectBreakdown: stats.subjectBreakdown,
+      subjectName: selectedSubject.name,
+      goal: typeof body.goal === 'string' ? body.goal.trim().slice(0, 500) : '',
+      topics,
+    });
     return this.learningService.createLearningPlan(request.user.id, { ...plan, dailyMinutes: body.dailyMinutes ?? plan.dailyMinutes });
   }
 
