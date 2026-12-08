@@ -1441,7 +1441,7 @@ function SpeechWave({ active }: { active: boolean }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2, height: 18 }}>
       {values.map((value, index) => (
-        <RNAnimated.View key={index} style={{ width: 2, height: 13, borderRadius: 2, backgroundColor: colors.primary, transform: [{ scaleY: value }] }} />
+        <RNAnimated.View key={index} style={{ width: 2, height: 13, borderRadius: 2, backgroundColor: '#8CCBFF', transform: [{ scaleY: value }] }} />
       ))}
     </View>
   );
