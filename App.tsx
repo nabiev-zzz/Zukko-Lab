@@ -1315,6 +1315,11 @@ function AppContent() {
         // The signed-in profile owns the full viewport; nesting it in the
         // home ScrollView adds an unwanted inset frame and constrains its width.
         renderOtherTab()
+      ) : tab === 'profile' && selectedPublicUsername !== null ? (
+        // Public profiles and community subroutes also own the full viewport.
+        // Keeping them inside the home ScrollView creates a black inset shell
+        // around their own backgrounds, hiding the screen edges.
+        renderOtherTab()
       ) : tab === 'profile' && (selectedPublicUsername === '__community__' || selectedPublicUsername === '__community_messages__') ? (
         // Community, Reels, and direct messages must own the full viewport.
         // Nesting chat in the home Animated.ScrollView constrains its height and
