@@ -21,7 +21,7 @@ const PRODUCTS: StoreProduct[] = [
   { id: 'decoration_star', name: 'Yulduz bezagi', description: 'Avatar uchun yulduz belgisi', kind: 'decoration', value: 'star', price: 120 },
   { id: 'decoration_book_wings', name: 'Kitob qanotlari', description: 'Profil avataringizni harakatlanuvchi kitob qanotlari, bitiruv qalpog‘i va yaltiraydigan yulduzlar bilan bezaydi', kind: 'decoration', value: 'book_wings', price: 850 },
   { id: 'decoration_laurel_wreath', name: 'Dafna toji', description: 'Profil avataringizni o‘sib ochiladigan yashil dafna shoxlari va mayin zumrad nuri bilan bezaydi', kind: 'decoration', value: 'laurel_wreath', price: 650 },
-  { id: 'badge_snow_orbit', name: 'Qorli Afsona', description: 'Avatar cheti bo‘ylab nafis aylanadigan muz-moviy va oltin orbitali nishon', kind: 'badge', value: 'snow_orbit', price: 1500 },
+  { id: 'badge_snow_orbit', name: 'Qorli Afsona', description: 'Avatar atrofida haqiqiy muz kristallari va mayin qor zarralari aylanadigan jonli ramka', kind: 'frame', value: 'snow_orbit', price: 1500 },
   { id: 'badge_legend', name: 'Legend nishoni', description: 'Profilingizda afsonaviy bilimdon nishoni', kind: 'badge', value: 'legend', price: 700 },
   { id: 'badge_champion', name: 'Champion nishoni', description: 'G‘oliblar uchun oltin chempion belgisi', kind: 'badge', value: 'champion', price: 550 },
   { id: 'badge_scholar', name: 'Scholar nishoni', description: 'Bilim va izlanish ramzi', kind: 'badge', value: 'scholar', price: 350 },
@@ -63,6 +63,7 @@ export class ZcStoreService {
 
       const product = PRODUCTS.find((entry) => entry.id === ownedItem.itemId);
       if (product?.kind === 'frame' && user.profileFrame === product.value) user.profileFrame = null;
+      if (ownedItem.itemId === 'badge_snow_orbit' && user.profileBadge === 'snow_orbit') user.profileBadge = null;
       if (product?.kind === 'decoration' && user.avatarDecoration === product.value) user.avatarDecoration = null;
       if (product?.kind === 'badge' && user.profileBadge === product.value) user.profileBadge = null;
 
