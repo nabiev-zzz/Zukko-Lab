@@ -6,20 +6,20 @@ const shared = {
     6: 24, 7: 28, 8: 32, 10: 40, 12: 48, 16: 64,
   },
   radius: {
-    sm: 9, md: 13, lg: 18, xl: 22, pill: 999,
+    sm: 9, md: 15, lg: 24, xl: 26, pill: 999,
   },
   typography: {
-    display: 36, title: 30, headline: 24, subheadline: 20,
-    body: 16, bodySmall: 14, caption: 12, micro: 10,
+    display: 32, title: 26, headline: 21, subheadline: 17,
+    body: 15, bodySmall: 13, caption: 12, micro: 11,
   },
   fontWeight: {
     regular: '400', medium: '500', semibold: '600',
     bold: '700', extraBold: '800',
   },
   component: {
-    buttonHeight: 54,
-    inputHeight: 54,
-    iconButtonSize: 48,
+    buttonHeight: 46,
+    inputHeight: 46,
+    iconButtonSize: 42,
     tabBarHeight: 68,
     avatarSmall: 36,
     avatarMedium: 48,
@@ -45,13 +45,13 @@ const shared = {
 } as const;
 
 const darkColors = {
-  background: '#000000',
-  backgroundSecondary: '#0B0C0F',
-  surface: '#111318',
-  surfaceElevated: '#191C22',
-  surfaceGlass: 'rgba(17, 19, 24, 0.96)',
+  background: '#07111F',
+  backgroundSecondary: '#0B1930',
+  surface: 'rgba(16, 31, 51, 0.94)',
+  surfaceElevated: '#142943',
+  surfaceGlass: 'rgba(16, 31, 51, 0.94)',
   primary: '#8BCBFF',
-  primarySoft: 'rgba(139, 203, 255, 0.16)',
+  primarySoft: 'rgba(139, 203, 255, 0.11)',
   primaryLight: '#C6E6FF',
   primaryDark: '#4A9BD8',
   secondary: '#AAB6C4',
@@ -59,9 +59,9 @@ const darkColors = {
   textSecondary: '#B8C0CC',
   textMuted: '#818A98',
   textInverse: '#FFFFFF',
-  border: 'rgba(255, 255, 255, 0.07)',
-  borderStrong: 'rgba(255, 255, 255, 0.13)',
-  glassBorder: 'rgba(255, 255, 255, 0.12)',
+  border: 'rgba(255, 255, 255, 0.085)',
+  borderStrong: 'rgba(255, 255, 255, 0.12)',
+  glassBorder: 'rgba(255, 255, 255, 0.085)',
   success: '#78D6B0',
   successSurface: 'rgba(101, 201, 154, 0.14)',
   danger: '#FF647C',
@@ -71,7 +71,7 @@ const darkColors = {
   info: '#B6D4E8',
   infoSurface: 'rgba(182, 212, 232, 0.14)',
   overlay: 'rgba(5, 11, 23, 0.82)',
-  inputBackground: '#111318',
+  inputBackground: '#102139',
   disabled: '#3B414B',
 } as const;
 
@@ -113,7 +113,7 @@ export const themeTokens = {
     gradients: {
       primary: ['#4A9BD8', '#8BCBFF'],
       secondary: ['#7D8797', '#C8CDD6'],
-      background: ['#000000', '#000000'],
+      background: ['#07111F', '#091426'],
       success: ['#159B70', '#36D6A0'],
       danger: ['#D9435B', '#FF647C'],
     },
