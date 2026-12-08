@@ -176,7 +176,7 @@ const TopicGroupCard = React.memo(function TopicGroupCard({
                 <AppText style={[detailStyles.groupIndexText, { color: accent }]}>{String(index + 1).padStart(2, '0')}</AppText>
               </View>
               <View style={detailStyles.groupCopy}>
-                <AppText style={detailStyles.groupEyebrow}>BO‘LIM · {group.topics.length} TA MAVZU</AppText>
+                <AppText style={[detailStyles.groupEyebrow, { color: colors.textMuted }]}>BO‘LIM · {group.topics.length} TA MAVZU</AppText>
                 <AppText style={detailStyles.groupTitle} numberOfLines={2}>{group.title}</AppText>
               </View>
               <Animated.View style={chevronStyle}><Ionicons name="chevron-down" size={18} color={colors.textMuted} /></Animated.View>
@@ -235,7 +235,7 @@ const detailStyles = StyleSheet.create({
   groupCopy: { flex: 1, minWidth: 0, gap: 2 },
   groupIndex: { width: 38, height: 38, borderRadius: 13, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   groupIndexText: { fontSize: 12, fontWeight: '900', letterSpacing: 0.4 },
-  groupEyebrow: { fontSize: 9, lineHeight: 12, fontWeight: '900', letterSpacing: 1.05, color: colors.textMuted },
+  groupEyebrow: { fontSize: 9, lineHeight: 12, fontWeight: '900', letterSpacing: 1.05 },
   groupTitle: { fontSize: 16, lineHeight: 21, fontWeight: '700' },
   groupSubtitle: { fontSize: 12, lineHeight: 15, marginTop: 2 },
   lessonList: { marginTop: 8, paddingLeft: 0, gap: 8 },
