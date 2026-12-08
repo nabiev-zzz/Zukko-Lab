@@ -11,7 +11,7 @@ import BookWingsAvatar from '../components/BookWingsAvatar';
 import LaurelWreathAvatar from '../components/LaurelWreathAvatar';
 import ProfileEffect from '../components/ProfileEffect';
 import ProfileAtmosphere from '../components/ProfileAtmosphere';
-import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
+import AvatarFrame from '../components/AvatarFrame';
 import { getProfileAchievements } from '../utils/profileAchievements';
 
 import { useAuth } from '../context/AuthContext';
@@ -390,7 +390,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
           <View style={styles.avatarColumn}>
             <View style={styles.avatarStage}>
               <ProfileEffect value={user.profileFrame} variant="hero" active={effectsVisible} reducedMotion={reduceMotion} style={styles.avatarEffectStage}>
-                <SnowOrbitAvatar active={user.profileFrame === 'snow_orbit' || user.profileBadge === 'snow_orbit'} size={108}>
+                <AvatarFrame frame={user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={96} animated={effectsVisible && !reduceMotion}>
                 <View style={[styles.avatarWrap, user.avatarDecoration === 'laurel_wreath' && styles.avatarWrapLaurel]}>
                   {user.avatarDecoration === 'laurel_wreath' ? (
                     <LaurelWreathAvatar size={96} imageUri={avatarUri} initials={initials || 'U'} frameColor={rankInfo.color} />
@@ -402,7 +402,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                     </View>
                   )}
                 </View>
-                </SnowOrbitAvatar>
+                </AvatarFrame>
               </ProfileEffect>
               {user.avatarDecoration && user.avatarDecoration !== 'book_wings' && user.avatarDecoration !== 'laurel_wreath' ? (
                 <View pointerEvents="none" style={styles.decoration}><Ionicons name={user.avatarDecoration === 'crown' ? 'ribbon' : user.avatarDecoration === 'laurel' ? 'leaf' : 'star'} size={13} color="#F5D78A" /></View>
@@ -846,9 +846,9 @@ function makeStyles(C: { background: string; surface: string; surfaceRaised: str
     headerButton: { width: 48, height: 48, borderRadius: 18, backgroundColor: C.surface, borderWidth: 1, borderColor: C.border, alignItems: 'center', justifyContent: 'center' },
     headerTitle: { color: C.text, fontSize: 17, fontWeight: '800', letterSpacing: 0.2 },
     identity: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 0, paddingTop: 8, paddingBottom: 12, marginBottom: 0, minHeight: 150 },
-    avatarColumn: { width: 128, height: 128, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-    avatarStage: { width: 128, height: 128, alignItems: 'center', justifyContent: 'center', position: 'relative' },
-    avatarEffectStage: { width: 128, height: 128, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+    avatarColumn: { width: 128, height: 128, flexShrink: 0, alignItems: 'center', justifyContent: 'center', overflow: 'visible' },
+    avatarStage: { width: 128, height: 128, alignItems: 'center', justifyContent: 'center', position: 'relative', overflow: 'visible' },
+    avatarEffectStage: { width: 128, height: 128, alignItems: 'center', justifyContent: 'center', flexShrink: 0, overflow: 'visible' },
     identityInfo: { flex: 1, minWidth: 0, minHeight: 128, justifyContent: 'center', alignItems: 'flex-start', gap: 5, paddingVertical: 0 },
     avatarWrap: { width: 96, height: 96, alignItems: 'center', justifyContent: 'center', borderRadius: 48 },
     avatarWrapLaurel: { width: 96, height: 96 },

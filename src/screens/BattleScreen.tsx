@@ -23,7 +23,7 @@ import { useTheme } from '../theme/ThemeContext';
 import { consumePremiumFeature } from '../services/subscriptionService';
 import { shareStatisticsPdf } from '../services/statisticsReportService';
 import LeaderboardScreen from './leaderboard/LeaderboardScreen';
-import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
+import AvatarFrame from '../components/AvatarFrame';
 
 import {
   BattleFinished,
@@ -660,7 +660,7 @@ export default function BattleScreen({
     return (
       <View style={[styles.battlePlayerCard, self ? styles.battlePlayerSelf : styles.battlePlayerOpponent]}>
         <View style={styles.battlePlayerAvatarColumn}>
-          <SnowOrbitAvatar active={player.profileBadge === 'snow_orbit'} size={47}>
+          <AvatarFrame frame={player.profileFrame ?? (player.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={72} animated>
             <View style={styles.battlePlayerAvatar}>
               {player.avatarUrl ? (
                 <Image source={{ uri: player.avatarUrl }} style={styles.battlePlayerAvatarImage} />
@@ -670,7 +670,7 @@ export default function BattleScreen({
                 </LocalizedText>
               )}
             </View>
-          </SnowOrbitAvatar>
+          </AvatarFrame>
           <View style={styles.battlePlayerLevel}>
             <LocalizedText style={styles.battlePlayerLevelText}>LVL {player.level ?? 1}</LocalizedText>
           </View>
@@ -2711,7 +2711,7 @@ function makeStyles(colors: typeof COLORS, dark: boolean) {
     battleExitButtonText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
     battlePlayerCard: {
       width: '88%',
-      minHeight: 70,
+      minHeight: 106,
       flexDirection: 'row',
       alignItems: 'center',
       gap: 9,
@@ -2721,17 +2721,18 @@ function makeStyles(colors: typeof COLORS, dark: boolean) {
       backgroundColor: dark ? '#211A35' : '#F1EDFF',
       borderWidth: 1,
       borderColor: dark ? 'rgba(167,139,250,0.42)' : '#D9CCFA',
+      overflow: 'visible',
     },
     battlePlayerOpponent: { alignSelf: 'flex-end' },
     battlePlayerSelf: { alignSelf: 'flex-start' },
-    battlePlayerAvatarColumn: { alignItems: 'center', justifyContent: 'center', gap: 3 },
+    battlePlayerAvatarColumn: { width: 86, flexShrink: 0, alignItems: 'center', justifyContent: 'center', gap: 3, overflow: 'visible' },
     battlePlayerAvatar: {
-      width: 39, height: 39, borderRadius: 20, overflow: 'hidden',
+      width: 72, height: 72, borderRadius: 36, overflow: 'hidden',
       alignItems: 'center', justifyContent: 'center',
       backgroundColor: dark ? '#493477' : '#7654B8',
       borderWidth: 2, borderColor: '#A78BFA',
     },
-    battlePlayerAvatarImage: { width: '100%', height: '100%' },
+    battlePlayerAvatarImage: { width: '100%', height: '100%', borderRadius: 36 },
     battlePlayerInitial: { color: '#FFFFFF', fontSize: 19, fontWeight: '900' },
     battlePlayerLevel: {
       minWidth: 40, paddingHorizontal: 5, paddingVertical: 2, borderRadius: 9,
