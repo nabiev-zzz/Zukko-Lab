@@ -17,7 +17,7 @@ const TABS: { id: Kind; label: string; icon: keyof typeof Ionicons.glyphMap }[] 
   { id: 'effect', label: 'Profil effektlari', icon: 'sparkles-outline' },
   { id: 'decoration', label: 'Bezaklar', icon: 'sparkles-outline' },
 ];
-const FRAME_NAMES: Record<string, string> = { aurora: 'Aurora', royal: 'Royal', ocean: 'Ocean', neon3d: 'Neon 3D', inferno3d: 'Inferno 3D', frost3d: 'Frost 3D', galaxy3d: 'Galaxy 3D' };
+const FRAME_NAMES: Record<string, string> = { snow_orbit: 'Qorli Afsona', aurora: 'Aurora', royal: 'Royal', ocean: 'Ocean', neon3d: 'Neon 3D', inferno3d: 'Inferno 3D', frost3d: 'Frost 3D', galaxy3d: 'Galaxy 3D' };
 
 export default function CosmeticCollectionScreen({ onBack }: { onBack: () => void }) {
   const { user, updateProfile, refreshUser } = useAuth();
