@@ -547,6 +547,41 @@ function AppContent() {
     afterOpen?.();
   };
 
+  const promptTopicMode = (subject: Subject, topic: Topic) => {
+    requireAuth(() => {
+      setSelectedSubject(subject);
+      setSelectedTopic(topic);
+      setCompletedLessonDurationSeconds(0);
+      lessonStartedAt.current = null;
+
+      const copy = language === 'ru'
+        ? { title: 'Как продолжить?', message: 'Выберите, как хотите пройти эту тему.', learn: 'Изучить тему', test: 'Пройти тест', cancel: 'Отмена' }
+        : language === 'en'
+          ? { title: 'How would you like to continue?', message: 'Choose how you want to work through this topic.', learn: 'Study the topic', test: 'Take the test', cancel: 'Cancel' }
+          : { title: 'Mavzuni qanday davom ettirmoqchisiz?', message: 'Davom etish usulini tanlang.', learn: 'Mavzuni o‘rganish', test: 'Test ishlash', cancel: 'Bekor qilish' };
+
+      Alert.alert(copy.title, copy.message, [
+        { text: copy.cancel, style: 'cancel' },
+        {
+          text: copy.learn,
+          onPress: () => {
+            setLearningLessonMode(true);
+            lessonStartedAt.current = Date.now();
+            setTab('learn');
+          },
+        },
+        {
+          text: copy.test,
+          onPress: () => {
+            setLearningLessonMode(false);
+            lessonStartedAt.current = null;
+            setTab('learn');
+          },
+        },
+      ]);
+    });
+  };
+
   const renderHome = () => {
     const normalizedQuery = searchQuery.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
     const features = [
@@ -776,7 +811,7 @@ function AppContent() {
             ))}
             {topicMatches.length > 0 && <LocalizedText style={[styles.homeSectionTitle, { color: mutedColor }]}>MAVZULAR</LocalizedText>}
             {topicMatches.map(({ subject, topic }) => (
-              <Pressable key={subject.id + ':' + topic.id} style={({ pressed }) => [styles.homeSearchRow, { backgroundColor: homeCardSurface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => { setSelectedSubject(subject); setSelectedTopic(topic); setLearningLessonMode(true); setCompletedLessonDurationSeconds(0); lessonStartedAt.current = Date.now(); setTab('learn'); }}>
+              <Pressable key={subject.id + ':' + topic.id} style={({ pressed }) => [styles.homeSearchRow, { backgroundColor: homeCardSurface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => promptTopicMode(subject, topic)}>
                 <View style={[styles.homeSearchIcon, { backgroundColor: tokens.colors.primarySoft }]}><Ionicons name="book-outline" size={18} color={tokens.colors.primaryLight} /></View>
                 <View style={styles.homeFeatureCopy}><LocalizedText style={[styles.homeFeatureTitle, { color: textColor }]}>{topic.name}</LocalizedText><LocalizedText style={[styles.homeFeatureDescription, { color: mutedColor }]}>{subject.name} · {topic.description}</LocalizedText></View>
                 <Ionicons name="chevron-forward" size={17} color={mutedColor} />
@@ -796,13 +831,7 @@ function AppContent() {
           dockStretch={dockStretch}
           onAuthRequired={requireAuth}
           initialSubject={selectedSubject}
-          onTopicSelect={(subject, topic) => requireAuth(() => {
-            setSelectedSubject(subject);
-            setSelectedTopic(topic);
-            setLearningLessonMode(true);
-            setCompletedLessonDurationSeconds(0);
-            lessonStartedAt.current = Date.now();
-          })}
+          onTopicSelect={promptTopicMode}
         />
       );
     }
