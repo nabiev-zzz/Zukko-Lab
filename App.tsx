@@ -534,7 +534,7 @@ function AppContent() {
     return (
       <>
         <View style={styles.homeHeader}>
-          <Pressable style={({ pressed }) => [styles.homeMenuButton, { backgroundColor: tokens.colors.surfaceElevated, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => setShowNavigationDrawer(true)} accessibilityRole="button" accessibilityLabel="Yon menyuni ochish" hitSlop={8}>
+          <Pressable style={({ pressed }) => [styles.homeMenuButton, { backgroundColor: homeCardSurfaceElevated, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => setShowNavigationDrawer(true)} accessibilityRole="button" accessibilityLabel="Yon menyuni ochish" hitSlop={8}>
             <Ionicons name="menu" size={22} color={textColor} />
           </Pressable>
           <View style={styles.homeBrand}>
@@ -543,13 +543,13 @@ function AppContent() {
               <LocalizedText style={[styles.homeHeaderCaption, { color: mutedColor }]}>Bilim sari har kuni</LocalizedText>
             </View>
           </View>
-          <Pressable style={({ pressed }) => [styles.homeProfileButton, { backgroundColor: tokens.colors.surfaceElevated, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => requireAuth(() => setShowNotificationCenter(true))} accessibilityRole="button" accessibilityLabel="Bildirishnomalarni ochish" testID="home-notifications-button">
+          <Pressable style={({ pressed }) => [styles.homeProfileButton, { backgroundColor: homeCardSurfaceElevated, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => requireAuth(() => setShowNotificationCenter(true))} accessibilityRole="button" accessibilityLabel="Bildirishnomalarni ochish" testID="home-notifications-button">
             <Ionicons name="notifications-outline" size={21} color={textColor} />
             {notificationUnread > 0 ? <View style={{ position: 'absolute', top: -4, right: -4, minWidth: 19, height: 19, paddingHorizontal: 4, borderRadius: 10, backgroundColor: '#E54868', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: tokens.colors.background }}><LocalizedText style={{ color: '#FFFFFF', fontSize: 9, fontWeight: '900' }}>{notificationUnread > 99 ? '99+' : notificationUnread}</LocalizedText></View> : null}
           </Pressable>
         </View>
         <View style={styles.homeSearchWrap}>
-          <View style={[styles.homeSearch, { borderColor, backgroundColor: tokens.colors.surface }]}>
+          <View style={[styles.homeSearch, { borderColor, backgroundColor: homeCardSurface }]}>
             <Ionicons name="search-outline" size={19} color={mutedColor} />
             <LocalizedTextInput value={searchQuery} onChangeText={setSearchQuery} placeholder="Funksiya, fan yoki mavzuni qidiring" placeholderTextColor={mutedColor} style={[styles.homeSearchInput, { color: textColor }]} returnKeyType="search" autoCorrect={false} accessibilityLabel="Ilova bo‘ylab qidirish" />
             {searchQuery.length > 0 && <Pressable onPress={() => setSearchQuery('')} hitSlop={10} style={styles.homeClearSearch}><Ionicons name="close-circle" size={19} color={mutedColor} /></Pressable>}
@@ -558,7 +558,7 @@ function AppContent() {
 
         {normalizedQuery.length === 0 ? (
           <>
-            <View style={[styles.homeOverviewCard, { backgroundColor: tokens.colors.surface, borderColor }]}>
+            <View style={[styles.homeOverviewCard, { backgroundColor: homeCardSurface, borderColor }]}>
               <View style={styles.homeOverviewTop}>
                 <View style={styles.homeLevelBadge}><Ionicons name="trophy" size={21} color="#F5C451" /></View>
                 <View style={styles.homeOverviewLevel}>
@@ -587,7 +587,7 @@ function AppContent() {
               </View>
             </View>
 
-            <Pressable style={({ pressed }) => [styles.dailyHomeCard, { backgroundColor: tokens.colors.surface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => requireAuth(() => setShowDailyTasks(true))} accessibilityRole="button" accessibilityLabel="Barcha kunlik vazifalarni ochish">
+            <Pressable style={({ pressed }) => [styles.dailyHomeCard, { backgroundColor: homeCardSurface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => requireAuth(() => setShowDailyTasks(true))} accessibilityRole="button" accessibilityLabel="Barcha kunlik vazifalarni ochish">
               <View style={styles.dailyHomeTop}>
                 <View style={styles.dailyHomeHeading}>
                   <View style={styles.dailyHomeIcon}><Ionicons name="calendar-outline" size={19} color="#FFFFFF" /></View>
@@ -630,7 +630,7 @@ function AppContent() {
             </View>
             <View style={styles.homeSubjectGrid}>
               {learningSubjects.map((subject) => (
-                <Pressable key={subject.id} style={({ pressed }) => [styles.homeSubjectCard, { backgroundColor: tokens.colors.surface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => openTab('learn', () => setSelectedSubject(subject))} accessibilityRole="button" accessibilityLabel={subject.name + ', ' + subject.topics.length + ' ta mavzu'}>
+                <Pressable key={subject.id} style={({ pressed }) => [styles.homeSubjectCard, { backgroundColor: homeCardSurface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => openTab('learn', () => setSelectedSubject(subject))} accessibilityRole="button" accessibilityLabel={subject.name + ', ' + subject.topics.length + ' ta mavzu'}>
                   <View style={[styles.homeSubjectIcon, { backgroundColor: subject.color + '22' }]}><LocalizedText style={[styles.homeSubjectGlyph, { color: subject.color }]}>{subject.icon}</LocalizedText></View>
                   <LocalizedText style={[styles.homeSubjectTitle, { color: textColor }]} numberOfLines={1}>{subject.name}</LocalizedText>
                   <LocalizedText style={[styles.homeSubjectMeta, { color: mutedColor }]}>{subject.topics.length} ta mavzu · {homeSubjectProgress[subject.id] ?? 0}%</LocalizedText>
@@ -640,10 +640,10 @@ function AppContent() {
             </View>
 
             <View style={styles.homeSectionHeader}><LocalizedText style={[styles.homeSectionTitle, { color: mutedColor }]}>BOSHQA IMKONIYATLAR</LocalizedText></View>
-            <View style={[styles.homeFeaturesPanel, { backgroundColor: tokens.colors.surface, borderColor }]}>
+            <View style={[styles.homeFeaturesPanel, { backgroundColor: homeCardSurface, borderColor }]}>
               {features.filter((item) => ['tutor', 'friends', 'premium'].includes(item.key)).map((item, index) => (
                 <Pressable key={item.key} style={({ pressed }) => [styles.homeFeatureRow, index < 2 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => openFeature(item.key)} accessibilityRole="button" accessibilityLabel={item.title + '. ' + item.detail}>
-                  <View style={[styles.homeFeatureIcon, { backgroundColor: isDark ? 'rgba(139,203,255,0.12)' : 'rgba(36,125,184,0.08)' }]}><Ionicons name={item.icon} size={19} color={tokens.colors.primary} /></View>
+                  <View style={[styles.homeFeatureIcon, { backgroundColor: tokens.colors.primarySoft }]}><Ionicons name={item.icon} size={19} color={tokens.colors.primary} /></View>
                   <View style={styles.homeFeatureCopy}>
                     <LocalizedText style={[styles.homeFeatureTitle, { color: textColor }]}>{item.title}</LocalizedText>
                     <LocalizedText style={[styles.homeFeatureDescription, { color: mutedColor }]} numberOfLines={1}>{item.detail}</LocalizedText>
@@ -674,24 +674,24 @@ function AppContent() {
           <View style={styles.homeSearchResults}>
             {featureMatches.length > 0 && <LocalizedText style={[styles.homeSectionTitle, { color: mutedColor }]}>FUNKSIYALAR</LocalizedText>}
             {featureMatches.map((item) => (
-              <Pressable key={item.key} style={({ pressed }) => [styles.homeSearchRow, { backgroundColor: tokens.colors.surface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => openFeature(item.key)}>
-                <View style={[styles.homeSearchIcon, { backgroundColor: 'rgba(36,125,184,0.10)' }]}><Ionicons name={item.icon} size={19} color={tokens.colors.primaryLight} /></View>
+              <Pressable key={item.key} style={({ pressed }) => [styles.homeSearchRow, { backgroundColor: homeCardSurface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => openFeature(item.key)}>
+                <View style={[styles.homeSearchIcon, { backgroundColor: tokens.colors.primarySoft }]}><Ionicons name={item.icon} size={19} color={tokens.colors.primaryLight} /></View>
                 <View style={styles.homeFeatureCopy}><LocalizedText style={[styles.homeFeatureTitle, { color: textColor }]}>{item.title}</LocalizedText><LocalizedText style={[styles.homeFeatureDescription, { color: mutedColor }]}>{item.detail}</LocalizedText></View>
                 <Ionicons name="chevron-forward" size={17} color={mutedColor} />
               </Pressable>
             ))}
             {subjectMatches.length > 0 && <LocalizedText style={[styles.homeSectionTitle, { color: mutedColor }]}>FANLAR</LocalizedText>}
             {subjectMatches.map((subject) => (
-              <Pressable key={subject.id} style={({ pressed }) => [styles.homeSearchRow, { backgroundColor: tokens.colors.surface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => { openTab('learn'); setSelectedSubject(subject); }}>
-                <View style={[styles.homeSearchIcon, { backgroundColor: 'rgba(88,101,242,0.14)' }]}><LocalizedText style={styles.homeSearchGlyph}>{subject.icon}</LocalizedText></View>
+              <Pressable key={subject.id} style={({ pressed }) => [styles.homeSearchRow, { backgroundColor: homeCardSurface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => { openTab('learn'); setSelectedSubject(subject); }}>
+                <View style={[styles.homeSearchIcon, { backgroundColor: tokens.colors.primarySoft }]}><LocalizedText style={styles.homeSearchGlyph}>{subject.icon}</LocalizedText></View>
                 <View style={styles.homeFeatureCopy}><LocalizedText style={[styles.homeFeatureTitle, { color: textColor }]}>{subject.name}</LocalizedText><LocalizedText style={[styles.homeFeatureDescription, { color: mutedColor }]}>{subject.description}</LocalizedText></View>
                 <Ionicons name="chevron-forward" size={17} color={mutedColor} />
               </Pressable>
             ))}
             {topicMatches.length > 0 && <LocalizedText style={[styles.homeSectionTitle, { color: mutedColor }]}>MAVZULAR</LocalizedText>}
             {topicMatches.map(({ subject, topic }) => (
-              <Pressable key={subject.id + ':' + topic.id} style={({ pressed }) => [styles.homeSearchRow, { backgroundColor: tokens.colors.surface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => { setSelectedSubject(subject); setSelectedTopic(topic); setLearningLessonMode(true); setCompletedLessonDurationSeconds(0); lessonStartedAt.current = Date.now(); setTab('learn'); }}>
-                <View style={[styles.homeSearchIcon, { backgroundColor: 'rgba(88,101,242,0.14)' }]}><Ionicons name="book-outline" size={18} color={tokens.colors.primaryLight} /></View>
+              <Pressable key={subject.id + ':' + topic.id} style={({ pressed }) => [styles.homeSearchRow, { backgroundColor: homeCardSurface, borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => { setSelectedSubject(subject); setSelectedTopic(topic); setLearningLessonMode(true); setCompletedLessonDurationSeconds(0); lessonStartedAt.current = Date.now(); setTab('learn'); }}>
+                <View style={[styles.homeSearchIcon, { backgroundColor: tokens.colors.primarySoft }]}><Ionicons name="book-outline" size={18} color={tokens.colors.primaryLight} /></View>
                 <View style={styles.homeFeatureCopy}><LocalizedText style={[styles.homeFeatureTitle, { color: textColor }]}>{topic.name}</LocalizedText><LocalizedText style={[styles.homeFeatureDescription, { color: mutedColor }]}>{subject.name} · {topic.description}</LocalizedText></View>
                 <Ionicons name="chevron-forward" size={17} color={mutedColor} />
               </Pressable>
@@ -916,7 +916,7 @@ function AppContent() {
           {isDark ? <CarbonFiberBackground /> : null}
           <Pressable
             onPress={() => { pendingProtectedAction.current = null; setShowAuthGate(false); }}
-            style={{ alignSelf: 'flex-end', marginHorizontal: 18, marginTop: 8, width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.surfaceElevated }}
+            style={{ alignSelf: 'flex-end', marginHorizontal: 18, marginTop: 8, width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: homeCardSurfaceElevated }}
             accessibilityRole="button"
             accessibilityLabel="Yopish"
           >
@@ -1406,7 +1406,7 @@ const styles = StyleSheet.create({
   dailyHomeIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#247DB8', alignItems: 'center', justifyContent: 'center' },
   dailyHomeTitle: { fontSize: 15, fontWeight: '900' },
   dailyHomeSubtitle: { fontSize: 12, lineHeight: 18, marginTop: 5 },
-  dailyTodayPill: { borderRadius: 7, backgroundColor: 'rgba(36,125,184,0.10)', paddingHorizontal: 8, paddingVertical: 5 },
+  dailyTodayPill: { borderRadius: 7, backgroundColor: tokens.colors.primarySoft, paddingHorizontal: 8, paddingVertical: 5 },
   dailyTodayText: { color: '#A995FF', fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
   dailyLoading: { flexDirection: 'row', alignItems: 'center', gap: 9, paddingVertical: 12 },
   dailyTaskList: { gap: 13 },
