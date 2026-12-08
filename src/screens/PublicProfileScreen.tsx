@@ -6,7 +6,6 @@ import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LocalizedText } from '../i18n/LocalizedText';
-import ProfileEffect from '../components/ProfileEffect';
 import AvatarFrame from '../components/AvatarFrame';
 import { useTheme } from '../theme/ThemeContext';
 import { getCommunityTokens } from '../theme/communityTokens';
@@ -170,7 +169,7 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
         showsVerticalScrollIndicator={false}
       >
         <Reveal order={0} motion={palette.motion}><Animated.View style={[styles.hero, heroStyle]}>
-          <ProfileEffect value={profile.profileFrame} variant="hero" style={styles.avatarEffect}>
+          <View style={styles.avatarEffect}>
             <AvatarFrame frame={profile.profileFrame ?? (profile.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={palette.size.avatar} animated>
             <LinearGradient colors={palette.colors.avatarRingGradient} style={styles.avatarRing}>
               <View style={styles.avatarInner}>
@@ -182,7 +181,7 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
               <Ionicons name={profile.avatarDecoration === 'crown' ? 'ribbon' : profile.avatarDecoration === 'laurel' ? 'leaf' : 'sparkles'} size={14} color={palette.colors.decoration} />
             </View> : null}
             </AvatarFrame>
-          </ProfileEffect>
+          </View>
           <View style={styles.heroCopy}>
             <LocalizedText style={styles.displayName} numberOfLines={1} ellipsizeMode="tail">{profile.displayName}</LocalizedText>
             <LocalizedText style={styles.usernameText} numberOfLines={1} ellipsizeMode="middle">@{profile.username}</LocalizedText>

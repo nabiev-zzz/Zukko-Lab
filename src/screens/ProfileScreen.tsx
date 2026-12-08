@@ -9,7 +9,6 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
 import BookWingsAvatar from '../components/BookWingsAvatar';
 import LaurelWreathAvatar from '../components/LaurelWreathAvatar';
-import ProfileEffect from '../components/ProfileEffect';
 import ProfileAtmosphere from '../components/ProfileAtmosphere';
 import AvatarFrame from '../components/AvatarFrame';
 import { getProfileAchievements } from '../utils/profileAchievements';
@@ -389,7 +388,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
         <View style={styles.identity}>
           <View style={styles.avatarColumn}>
             <View style={styles.avatarStage}>
-              <ProfileEffect value={user.profileFrame} variant="hero" active={effectsVisible} reducedMotion={reduceMotion} style={styles.avatarEffectStage}>
+              <View style={styles.avatarEffectStage}>
                 <AvatarFrame frame={user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={96} animated={effectsVisible && !reduceMotion}>
                 <View style={[styles.avatarWrap, user.avatarDecoration === 'laurel_wreath' && styles.avatarWrapLaurel]}>
                   {user.avatarDecoration === 'laurel_wreath' ? (
@@ -403,7 +402,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                   )}
                 </View>
                 </AvatarFrame>
-              </ProfileEffect>
+              </View>
               {user.avatarDecoration && user.avatarDecoration !== 'book_wings' && user.avatarDecoration !== 'laurel_wreath' ? (
                 <View pointerEvents="none" style={styles.decoration}><Ionicons name={user.avatarDecoration === 'crown' ? 'ribbon' : user.avatarDecoration === 'laurel' ? 'leaf' : 'star'} size={13} color="#F5D78A" /></View>
               ) : null}
