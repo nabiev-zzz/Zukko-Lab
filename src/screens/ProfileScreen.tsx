@@ -16,7 +16,7 @@ import { getProfileAchievements } from '../utils/profileAchievements';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
 import { followUser, getPublicUserProfile, getUserSuggestions, type PublicUser, type UserSuggestion } from '../services/userService';
-import { getLearningHistory, getLearningHistoryItem, type LearningHistoryItem, type LearningHistorySummary } from '../services/learningService';
+import { getLearningHistory, getLearningHistoryItem, getLearningStats, type LearningHistoryItem, type LearningHistorySummary, type LearningStats } from '../services/learningService';
 import { getDailyTasks, claimDailyTask, type DailyTask } from '../services/dailyTasksService';
 import { getCommunityUserPosts, type CommunityPost } from '../services/communityService';
 import { deleteZcStoreInventoryItem, getZcStoreCatalog, getZcStoreInventory, type ZcStoreInventoryItem } from '../services/zcStoreService';
@@ -108,6 +108,8 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
   const [myCommunityPosts, setMyCommunityPosts] = useState<CommunityPost[]>([]);
   const [followingUserId, setFollowingUserId] = useState<string | null>(null);
   const [learningHistory, setLearningHistory] = useState<LearningHistorySummary[]>([]);
+  const [learningStats, setLearningStats] = useState<LearningStats | null>(null);
+  const [learningStatsLoading, setLearningStatsLoading] = useState(false);
   const [historyDetails, setHistoryDetails] = useState<Record<string, LearningHistoryItem>>({});
   const [historyLoading, setHistoryLoading] = useState(false);
   const [loadingHistoryDetailId, setLoadingHistoryDetailId] = useState<string | null>(null);
@@ -176,6 +178,17 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
       ],
     );
   };
+
+  useEffect(() => {
+    if (activeTab !== 'board' || !user?.id) return;
+    let active = true;
+    setLearningStatsLoading(true);
+    getLearningStats()
+      .then((stats) => { if (active) setLearningStats(stats); })
+      .catch(() => { if (active) setLearningStats(null); })
+      .finally(() => { if (active) setLearningStatsLoading(false); });
+    return () => { active = false; };
+  }, [activeTab, user?.id]);
 
   useEffect(() => {
     if (activeTab !== 'activity') return;
@@ -686,6 +699,56 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
         {activeTab === 'board' ? (
           <>
             <View style={styles.sectionHeader}><LocalizedText style={styles.sectionTitle}>Natijalar</LocalizedText></View>
+            {learningStatsLoading ? (
+              <ActivityIndicator color={C.purple} style={{ marginVertical: 14 }} />
+            ) : learningStats ? (
+              <>
+                <View style={styles.statsRow}>
+                  {[
+                    { icon: 'document-text-outline' as const, value: learningStats.totalAttempts, label: 'Testlar' },
+                    { icon: 'checkmark-circle-outline' as const, value: Math.round(Number(learningStats.accuracy) || 0) + '%', label: 'Aniqlik' },
+                    { icon: 'time-outline' as const, value: learningStats.totalLearningMinutes ?? Math.round((learningStats.totalLessonDurationSeconds ?? 0) / 60), label: 'Daqiqa' },
+                  ].map((item) => renderCard(
+                    <View style={styles.statContent}>
+                      <Ionicons name={item.icon} size={19} color={C.purple} />
+                      <LocalizedText style={styles.statNumber}>{item.value}</LocalizedText>
+                      <LocalizedText style={styles.cardSubtitle}>{item.label}</LocalizedText>
+                    </View>,
+                    styles.statCard,
+                    item.label,
+                  ))}
+                </View>
+                <View style={[styles.historyCard, { gap: 13 }]}>
+                  <View style={styles.row}>
+                    <View style={styles.rowBody}>
+                      <LocalizedText style={styles.cardTitle}>Haftalik faollik</LocalizedText>
+                      <LocalizedText style={styles.cardSubtitle}>Oxirgi 7 kun davomida ishlangan testlar</LocalizedText>
+                    </View>
+                    <Ionicons name="calendar-outline" size={19} color={C.purple} />
+                  </View>
+                  <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8, minHeight: 104 }}>
+                    {learningStats.weeklyActivity.slice(-7).map((day, index, days) => {
+                      const peak = Math.max(1, ...days.map((entry) => Number(entry.attempts) || 0));
+                      const count = Math.max(0, Number(day.attempts) || 0);
+                      return (
+                        <View key={day.day + index} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
+                          <LocalizedText style={styles.cardSubtitle}>{count || ''}</LocalizedText>
+                          <View style={{ width: '100%', height: 66, justifyContent: 'flex-end', borderRadius: 8, backgroundColor: C.surfaceRaised, overflow: 'hidden' }}>
+                            <View style={{ height: Math.max(4, (count / peak) * 66), borderRadius: 8, backgroundColor: C.purple, opacity: count ? 1 : 0.2 }} />
+                          </View>
+                          <LocalizedText style={[styles.cardSubtitle, { fontSize: 10 }]}>{day.day}</LocalizedText>
+                        </View>
+                      );
+                    })}
+                  </View>
+                </View>
+              </>
+            ) : (
+              <View style={styles.historyEmpty}>
+                <Ionicons name="analytics-outline" size={25} color={C.muted} />
+                <LocalizedText style={styles.cardSubtitle}>Ta’lim statistikasi hozircha yuklanmadi. Keyinroq qayta urinib ko‘ring.</LocalizedText>
+              </View>
+            )}
             <View style={styles.statsRow}>
               {[
                 { icon: 'flash-outline' as const, value: user.xp ?? 0, label: 'Jami XP' },
