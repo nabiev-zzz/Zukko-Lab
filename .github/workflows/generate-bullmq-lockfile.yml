@@ -1,62 +1,65 @@
-name: Generate BullMQ lockfile
+name: Generate mobile package lockfile
 
 on:
   push:
     branches:
-      - feat/premium-entitlements-feature-roadmap
+      - main
     paths:
-      - apps/api/api/package.json
+      - package.json
       - .github/workflows/generate-bullmq-lockfile.yml
 
 permissions:
   contents: write
 
+concurrency:
+  group: zukkolab-mobile-lockfile
+  cancel-in-progress: false
+
 jobs:
   lock-and-validate:
+    name: Resolve and validate mobile lockfile
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: apps/api/api
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout main
+        uses: actions/checkout@v4
         with:
-          ref: feat/premium-entitlements-feature-roadmap
+          ref: main
           token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/setup-node@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: apps/api/api/package-lock.json
-      - name: Resolve BullMQ and update lockfile
+          cache-dependency-path: package-lock.json
+      - name: Regenerate package lock from package.json
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Verify clean install
+      - name: Verify clean locked installation
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Commit generated lockfile
+      - name: Verify Expo dependency alignment
+        run: npx expo install --check
+      - name: Commit regenerated lockfile
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package-lock.json
           if git diff --cached --quiet; then
-            echo "Lockfile already current."
+            echo "Mobile lockfile already matches package.json."
             exit 0
           fi
-          git commit -m "chore(api): update lockfile for BullMQ"
+          git commit -m "chore(mobile): align lockfile with Expo SDK 58"
           for attempt in 1 2 3 4 5; do
-            git fetch origin feat/premium-entitlements-feature-roadmap
-            git rebase origin/feat/premium-entitlements-feature-roadmap || {
+            git fetch origin main
+            git rebase origin/main || {
               git rebase --abort
-              echo "Rebase conflict while updating package lock."
+              echo "Rebase conflict while updating mobile lockfile."
               exit 1
             }
-            if git push origin HEAD:feat/premium-entitlements-feature-roadmap; then
+            if git push origin HEAD:main; then
               exit 0
             fi
-            echo "Branch advanced during push; retrying lockfile update ($attempt/5)."
+            echo "Main advanced during lockfile push; retrying ($attempt/5)."
             sleep 2
           done
-          echo "Could not push generated lockfile after five attempts."
+          echo "Could not push the generated mobile lockfile."
           exit 1
-      - name: Build API
-        run: npm run build
-      - name: Run AI queue and learning regression tests
-        run: npm test -- --runInBand src/ai/ai-tutor.service.spec.ts src/ai/queue/ai-generation-queue.service.spec.ts src/ai/queue/ai-generation.queue.integration.spec.ts src/learning/learning.service.spec.ts
