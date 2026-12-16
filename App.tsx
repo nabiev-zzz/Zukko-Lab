@@ -641,7 +641,7 @@ function AppContent() {
           <>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="O‘rganishni boshlash"
+              accessibilityLabel="Fanlarni tanlash va o‘rganishni boshlash"
               onPress={() => openTab('learn')}
               style={({ pressed }) => [
                 styles.homeWelcomeCard,
@@ -656,12 +656,12 @@ function AppContent() {
               <View style={styles.homeWelcomeCopy}>
                 <View style={styles.homeWelcomeEyebrowRow}>
                   <View style={styles.homeWelcomeEyebrowDot} />
-                  <NativeText style={styles.homeWelcomeEyebrow}>BUGUNGI QADAM</NativeText>
+                  <NativeText style={styles.homeWelcomeEyebrow}>BIRINCHI QADAM</NativeText>
                 </View>
-                <NativeText style={[styles.homeWelcomeTitle, { color: textColor }]}>Bilimingizni yangi bosqichga olib chiqing</NativeText>
-                <NativeText style={[styles.homeWelcomeDescription, { color: mutedColor }]}>O‘zingizga mos fan va mavzuni tanlang.</NativeText>
+                <NativeText style={[styles.homeWelcomeTitle, { color: textColor }]}>ZukkoLab’dan qanday boshlash kerak?</NativeText>
+                <NativeText style={[styles.homeWelcomeDescription, { color: mutedColor }]}>1. Fan tanlang  ·  2. Mavzuni o‘rganing  ·  3. Testni bajaring</NativeText>
                 <View style={styles.homeWelcomeAction}>
-                  <NativeText style={styles.homeWelcomeActionText}>O‘rganishni boshlash</NativeText>
+                  <NativeText style={styles.homeWelcomeActionText}>Fanlarni tanlash</NativeText>
                   <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
                 </View>
               </View>
