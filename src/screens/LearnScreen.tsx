@@ -933,9 +933,27 @@ export default function LearnScreen({ initialSubject, onTopicSelect, onTopicResu
           <View style={styles.subjectListBleed}>
             <View style={styles.subjectList}>
               {filteredSubjects.map((subject) => (
-                <Pressable key={subject.id} style={({ pressed }) => [styles.subjectListRow, pressed && styles.pressed]} onPress={() => { setSelectedSubject(subject); setSearchQuery(''); }}>
-                  <LocalizedText style={styles.subjectListName}>{subject.name}</LocalizedText>
-                  <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+                <Pressable
+                  key={subject.id}
+                  style={({ pressed }) => [styles.subjectListRow, pressed && styles.pressed]}
+                  onPress={() => { setSelectedSubject(subject); setSearchQuery(''); }}
+                  accessibilityRole="button"
+                  accessibilityLabel={subject.name + ', ' + subject.topics.length + ' ta mavzu'}
+                >
+                  <View style={[styles.subjectListIcon, { backgroundColor: subject.color + '20', borderColor: subject.color + '40' }]}>
+                    <LocalizedText style={[styles.subjectListGlyph, { color: subject.color }]}>{subject.icon}</LocalizedText>
+                  </View>
+                  <View style={styles.subjectListCopy}>
+                    <LocalizedText style={styles.subjectListName} numberOfLines={1}>{subject.name}</LocalizedText>
+                    <LocalizedText style={styles.subjectListDescription} numberOfLines={1}>{subject.description}</LocalizedText>
+                    <View style={styles.subjectListMeta}>
+                      <View style={[styles.subjectListDot, { backgroundColor: subject.color }]} />
+                      <LocalizedText style={styles.subjectListCount}>{subject.topics.length} ta mavzu</LocalizedText>
+                    </View>
+                  </View>
+                  <View style={styles.subjectListArrow}>
+                    <Ionicons name="arrow-forward" size={16} color={colors.textMuted} />
+                  </View>
                 </Pressable>
               ))}
             </View>
@@ -1041,8 +1059,16 @@ function makeStyles(colors: ReturnType<typeof useTheme>['tokens']['colors']) {
     sectionCount: { color: colors.textMuted, fontSize: 12, fontWeight: '700' },
     subjectListBleed: { marginHorizontal: -4 },
     subjectList: { gap: 10 },
-    subjectListRow: { minHeight: 68, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 17, paddingVertical: 12, borderRadius: 19, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder },
-    subjectListName: { color: colors.text, fontSize: 15, fontWeight: '800' },
+    subjectListRow: { minHeight: 88, flexDirection: 'row', alignItems: 'center', gap: 13, paddingHorizontal: 14, paddingVertical: 13, borderRadius: 21, backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.glassBorder, shadowColor: '#000000', shadowOpacity: 0.045, shadowRadius: 10, shadowOffset: { width: 0, height: 3 }, elevation: 1 },
+    subjectListIcon: { width: 52, height: 52, borderRadius: 17, alignItems: 'center', justifyContent: 'center', borderWidth: 1 },
+    subjectListGlyph: { fontSize: 27, fontWeight: '800' },
+    subjectListCopy: { flex: 1, minWidth: 0, gap: 3 },
+    subjectListName: { color: colors.text, fontSize: 15, lineHeight: 19, fontWeight: '900' },
+    subjectListDescription: { color: colors.textMuted, fontSize: 11, lineHeight: 15 },
+    subjectListMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+    subjectListDot: { width: 5, height: 5, borderRadius: 3 },
+    subjectListCount: { color: colors.textSecondary, fontSize: 10, fontWeight: '700' },
+    subjectListArrow: { width: 32, height: 32, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceElevated },
     cardTopRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 },
     subjectIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
     subjectGlyph: { fontSize: 22, fontWeight: '800' },
