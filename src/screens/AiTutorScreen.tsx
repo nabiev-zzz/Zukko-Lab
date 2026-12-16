@@ -193,6 +193,7 @@ export default function AiTutorScreen({
   const [failedMessageIds, setFailedMessageIds] = useState<string[]>([]);
   const [quotaInfo, setQuotaInfo] = useState<{ limit: number | null; remaining: number | null; used: number | null } | null>(null);
   const lessonIntroStarted = useRef(false);
+  const lessonCompletionStarted = useRef(false);
   const speechPlayer = useAudioPlayer(null);
   const audioRecorder = useAudioRecorder({ ...RecordingPresets.HIGH_QUALITY, isMeteringEnabled: true, directory: 'document' });
   const recorderState = useAudioRecorderState(audioRecorder, 100);
@@ -291,10 +292,30 @@ export default function AiTutorScreen({
   }, [loadHistory]);
 
   useEffect(() => {
-    // A newly opened topic always starts from stage one.
+    // Each topic starts with a fresh course and completion guard.
     setLessonStage(1);
     lessonIntroStarted.current = false;
+    lessonCompletionStarted.current = false;
   }, [lessonContext?.topicId]);
+
+  const completeLessonAndContinue = async () => {
+    if (!lessonContext || !onLessonComplete || lessonCompletionStarted.current) return;
+    lessonCompletionStarted.current = true;
+    setCompletingLesson(true);
+    setError('');
+    try {
+      await completeTutorTopicLesson({
+        subjectId: lessonContext.subjectId,
+        topicId: lessonContext.topicId,
+      });
+      onLessonComplete();
+    } catch (failure) {
+      lessonCompletionStarted.current = false;
+      setError(failure instanceof Error ? failure.message : 'Dars holatini saqlab bo‘lmadi.');
+    } finally {
+      setCompletingLesson(false);
+    }
+  };
 
   useEffect(() => {
     if (!lessonContext || loadingHistory || lessonIntroStarted.current) return;
@@ -318,7 +339,7 @@ export default function AiTutorScreen({
       'Har bir keyingi javobda joriy bosqichni davom ettir: o‘quvchi javobini tekshir, xatosini sababigacha tushuntir, kerak bo‘lsa boshqa usulda qayta o‘rgat. Har bir bosqich oxirida to‘xtab, foydalanuvchidan aynan: “Keyingi bosqichga o‘tamizmi?” deb so‘ra. Faqat foydalanuvchi rozilik bildirsa keyingi bosqichga o‘t; “yo‘q”, savol yoki mashq javobi bersa joriy bosqichda qol. O‘zing avtomatik ravishda keyingi bosqichga o‘tib ketma.',
       'O‘quvchi mavzudan tashqari savol bersa, qisqa javob ber va asosiy dars rejasidagi ayni bosqich qayerda qolganini eslatib, o‘sha joydan davom et. Rejani yo‘qotma, boshidan qayta boshlama va bir xil savolni takrorlayverma.',
       'Har bir bosqich formati: 1) bosqich raqami va maqsad; 2) doskaga ketma-ket yoziladigan qisqa ta’rif/qoidalar; 3) kamida 2 xil darajadagi yechilgan namuna (oddiy va hayotiy/amaliy); 4) mavzuga mos boshqa fan yoki kundalik hayotdan qo‘shimcha misol; 5) keng tarqalgan xato; 6) bitta mustaqil mashq. Matematikada formulani belgilar ma’nosi va oraliq amallar bilan yoz; tabiiy fanlarda tajriba/tasavvur, tillarda dialog va gap namunalaridan foydalan. Har bir mavzuni turli xil misollar bilan boyit, bir xil misolni qayta-qayta ishlatma.',
-      'Oxirgi bosqichda umumiy takrorlash, 5–10 savollik yakuniy test, javoblar tahlili va o‘zlashtirish xulosasini ber. Mavzuni yetarli o‘rgatmasdan darsni yakunlama. Faqat tanlangan mavzu doirasida qol.',
+      'Oxirgi bosqichda umumiy takrorlash va yakuniy mashq bilan bilimni tekshir. Foydalanuvchi oxirgi bosqich mashqini bajargach, xatolarini tushuntirib, darsni yakunla. Chat ichida alohida 5–10 savollik test tuzma: ilova avtomatik ravishda shu mavzuning test ekranini ochadi. Dars to‘liq tugagan yakuniy javobingning eng oxirgi qatoriga aynan [ZUKKOLAB_LESSON_COMPLETE] markerini qo‘sh. Bu marker foydalanuvchiga ko‘rinmaydi. Marker faqat barcha bosqichlar o‘tilib, yakuniy mashq tekshirilgandan keyin yuborilsin; dars hali tugamagan bo‘lsa hech qachon yuborma. Faqat tanlangan mavzu doirasida qol.',
     ].join('\n');
     const temporaryId = `lesson-intro-${Date.now()}`;
     setMessages([{ id: temporaryId, userId: '', role: 'user', content: `Darsni boshlaymiz: ${lessonContext.topicName}`, createdAt: new Date().toISOString() }]);
@@ -339,12 +360,17 @@ export default function AiTutorScreen({
     try {
       const result = await sendTutorMessage(message, controller.signal, language, lessonContext);
 
+      const lessonFinished = Boolean(lessonContext && result.assistantMessage.content.includes('[ZUKKOLAB_LESSON_COMPLETE]'));
+      const assistantMessage = lessonFinished
+        ? { ...result.assistantMessage, content: result.assistantMessage.content.replace('[ZUKKOLAB_LESSON_COMPLETE]', '').trim() }
+        : result.assistantMessage;
       setMessages((previous) => [
         ...previous.filter((item) => item.id !== temporaryId),
         displayContent ? { ...result.userMessage, content: displayContent } : result.userMessage,
-        result.assistantMessage,
+        assistantMessage,
       ]);
       setQuotaInfo(result.usage ?? null);
+      if (lessonFinished) await completeLessonAndContinue();
 
       setFailedMessageIds((previous) =>
         previous.filter((id) => id !== temporaryId),
@@ -723,19 +749,7 @@ export default function AiTutorScreen({
 
   const handleLessonComplete = async () => {
     if (!lessonContext || !onLessonComplete || completingLesson || sending) return;
-    setCompletingLesson(true);
-    setError('');
-    try {
-      await completeTutorTopicLesson({
-        subjectId: lessonContext.subjectId,
-        topicId: lessonContext.topicId,
-      });
-      onLessonComplete();
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'Dars holatini saqlab bo‘lmadi.');
-    } finally {
-      setCompletingLesson(false);
-    }
+    await completeLessonAndContinue();
   };
 
   const createLessonNotes = async () => {
