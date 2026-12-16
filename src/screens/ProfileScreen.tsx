@@ -252,6 +252,8 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
   const rankInfo = rankTiers[rankIndex];
   const nextRank = rankTiers[rankIndex + 1];
   const rankProgress = nextRank ? Math.min(100, ((rankPoints - rankInfo.min) / (nextRank.min - rankInfo.min)) * 100) : 100;
+  const profileAchievements = getProfileAchievements(user.xp ?? 0, user.level ?? 1, rankPoints);
+  const unlockedAchievementCount = profileAchievements.filter((achievement) => achievement.unlocked).length;
   const initials = user.displayName.split(' ').filter(Boolean).map((part) => part[0]).join('').slice(0, 2).toUpperCase();
 
   const applyAvatar = async (uri: string | null) => {
@@ -463,6 +465,52 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
 
         {activeTab === 'main' ? (
           <>
+            <View style={styles.sectionHeader}>
+              <LocalizedText style={styles.sectionTitle}>Rivojlanishim</LocalizedText>
+              <Pressable onPress={() => setActiveTab('board')} accessibilityRole="button" accessibilityLabel="Barcha natijalarni ko‘rish">
+                <LocalizedText style={styles.linkText}>Batafsil <Ionicons name="chevron-forward" size={11} /></LocalizedText>
+              </Pressable>
+            </View>
+            {renderCard(
+              <View style={{ gap: 14 }}>
+                <View style={styles.statsRow}>
+                  {[
+                    { icon: 'flash-outline' as const, value: user.xp ?? 0, label: 'Jami XP', tint: '#65D6B0' },
+                    { icon: 'school-outline' as const, value: user.level ?? 1, label: 'Daraja', tint: '#8BCBFF' },
+                    { icon: 'medal-outline' as const, value: rankPoints, label: 'Battle RP', tint: rankInfo.color },
+                  ].map((item) => (
+                    <View key={item.label} style={[styles.progressStat, { backgroundColor: C.surfaceRaised, borderColor: C.border }]}>
+                      <Ionicons name={item.icon} size={18} color={item.tint} />
+                      <NativeText style={[styles.progressStatValue, { color: C.text }]}>{Number(item.value).toLocaleString('en-US')}</NativeText>
+                      <LocalizedText style={styles.progressStatLabel}>{item.label}</LocalizedText>
+                    </View>
+                  ))}
+                </View>
+                <View style={styles.row}>
+                  <View style={[styles.iconTile, { backgroundColor: rankInfo.color + '20' }]}>
+                    <Ionicons name="trophy-outline" size={21} color={rankInfo.color} />
+                  </View>
+                  <View style={styles.rowBody}>
+                    <LocalizedText style={styles.cardTitle}>{rankInfo.name} ligasi</LocalizedText>
+                    <LocalizedText style={styles.cardSubtitle}>{nextRank ? (nextRank.min - rankPoints) + ' RP keyingi ligagacha' : 'Eng yuqori liga'}</LocalizedText>
+                  </View>
+                  <NativeText style={[styles.rankPoints, { color: rankInfo.color }]}>{rankPoints} RP</NativeText>
+                </View>
+                <View style={[styles.progressTrack, { marginTop: 0, marginBottom: 0 }]}>
+                  <View style={[styles.progressFill, { width: rankProgress + '%', backgroundColor: rankInfo.color }]} />
+                </View>
+                <View style={styles.achievementSummary}>
+                  <View style={[styles.achievementSummaryIcon, { backgroundColor: C.purpleSoft }]}>
+                    <Ionicons name="ribbon-outline" size={18} color={C.purple} />
+                  </View>
+                  <View style={styles.rowBody}>
+                    <LocalizedText style={styles.cardTitle}>Yutuqlar</LocalizedText>
+                    <LocalizedText style={styles.cardSubtitle}>{unlockedAchievementCount}/{profileAchievements.length} ta yutuq ochilgan</LocalizedText>
+                  </View>
+                  <Ionicons name="checkmark-circle" size={19} color={unlockedAchievementCount === profileAchievements.length ? '#35C995' : C.muted} />
+                </View>
+              </View>,
+            )}
             {renderCard(
               <View style={styles.row}>
                 <View style={[styles.iconTile, { backgroundColor: 'rgba(232, 190, 92, 0.14)' }]}>
@@ -722,7 +770,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
             })}
             <View style={styles.sectionHeader}><LocalizedText style={styles.sectionTitle}>Erishilgan yutuqlar</LocalizedText></View>
             <View style={styles.achievementList}>
-              {getProfileAchievements(user.xp ?? 0, user.level ?? 1, rankPoints).map((achievement) => (
+              {profileAchievements.map((achievement) => (
                 <View key={achievement.id} style={[styles.achievement, !achievement.unlocked && styles.achievementLocked]}>
                   <Ionicons name={achievement.icon} size={21} color={achievement.unlocked ? C.purple : C.subtle} />
                   <View style={styles.rowBody}><LocalizedText style={styles.cardTitle}>{achievement.title}</LocalizedText><LocalizedText style={styles.cardSubtitle}>{achievement.description}</LocalizedText></View>
@@ -949,7 +997,12 @@ function makeStyles(C: { background: string; surface: string; surfaceRaised: str
     personMeta: { color: C.muted, fontSize: 9, marginTop: 4 },
     followButton: { marginTop: 9, paddingHorizontal: 13, paddingVertical: 7, borderRadius: 10, backgroundColor: C.purpleSoft },
     followButtonText: { color: C.purple, fontSize: 10, fontWeight: '800' },
-    statsRow: { flexDirection: 'row', gap: 8, marginBottom: 11 },
+    statsRow: { flexDirection: 'row', gap: 8, marginBottom: 0 },
+    progressStat: { flex: 1, minWidth: 0, minHeight: 88, borderRadius: 15, borderWidth: 1, paddingHorizontal: 8, paddingVertical: 11, alignItems: 'center', justifyContent: 'center', gap: 5 },
+    progressStatValue: { fontSize: 17, lineHeight: 21, fontWeight: '900', fontVariant: ['tabular-nums'] },
+    progressStatLabel: { color: C.muted, fontSize: 10, lineHeight: 14, fontWeight: '700', textAlign: 'center' },
+    achievementSummary: { flexDirection: 'row', alignItems: 'center', gap: 11, paddingTop: 11, borderTopWidth: 1, borderTopColor: C.border },
+    achievementSummaryIcon: { width: 38, height: 38, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
     statCard: { flex: 1, paddingHorizontal: 10, paddingVertical: 14, marginBottom: 0 },
     statContent: { alignItems: 'flex-start', gap: 7 },
     statNumber: { color: C.text, fontSize: 20, fontWeight: '800' },
