@@ -742,6 +742,72 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                     })}
                   </View>
                 </View>
+                {!!learningStats.subjectBreakdown?.length && (
+                  <View style={[styles.historyCard, { gap: 13 }]}>
+                    <View style={styles.row}>
+                      <View style={styles.rowBody}>
+                        <LocalizedText style={styles.cardTitle}>Fanlar bo‘yicha natijalar</LocalizedText>
+                        <LocalizedText style={styles.cardSubtitle}>Qaysi fanlarda kuchli ekaningiz</LocalizedText>
+                      </View>
+                      <Ionicons name="book-outline" size={19} color={C.purple} />
+                    </View>
+                    {learningStats.subjectBreakdown
+                      .slice()
+                      .sort((a, b) => (Number(b.accuracy) || 0) - (Number(a.accuracy) || 0))
+                      .slice(0, 5)
+                      .map((subject) => {
+                        const accuracy = Math.max(0, Math.min(100, Number(subject.accuracy) || 0));
+                        return (
+                          <View key={subject.subjectId} style={{ gap: 7 }}>
+                            <View style={styles.row}>
+                              <View style={styles.rowBody}>
+                                <LocalizedText style={styles.cardTitle}>{subject.subjectName}</LocalizedText>
+                                <LocalizedText style={styles.cardSubtitle}>{subject.attempts} ta test · {subject.correctAnswers}/{subject.totalQuestions} to‘g‘ri</LocalizedText>
+                              </View>
+                              <LocalizedText style={[styles.rankPoints, { color: accuracy >= 80 ? '#35C995' : C.purple }]}>{Math.round(accuracy)}%</LocalizedText>
+                            </View>
+                            <View style={styles.progressTrack}>
+                              <View style={[styles.progressFill, { width: accuracy + '%' }]} />
+                            </View>
+                          </View>
+                        );
+                      })}
+                  </View>
+                )}
+                {learningStats.topicTutorStats ? (
+                  <View style={[styles.historyCard, { gap: 10 }]}>
+                    <View style={styles.row}>
+                      <View style={styles.iconTile}><Ionicons name="school-outline" size={21} color={C.purple} /></View>
+                      <View style={styles.rowBody}>
+                        <LocalizedText style={styles.cardTitle}>AI Ustoz bilan o‘rganish</LocalizedText>
+                        <LocalizedText style={styles.cardSubtitle}>Mavzular bo‘yicha dars jarayoni</LocalizedText>
+                      </View>
+                    </View>
+                    <View style={styles.statsRow}>
+                      <View style={styles.rowBody}>
+                        <LocalizedText style={styles.statNumber}>{learningStats.topicTutorStats.completedTopics}</LocalizedText>
+                        <LocalizedText style={styles.cardSubtitle}>Tugatilgan mavzu</LocalizedText>
+                      </View>
+                      <View style={styles.rowBody}>
+                        <LocalizedText style={styles.statNumber}>{learningStats.topicTutorStats.startedTopics}</LocalizedText>
+                        <LocalizedText style={styles.cardSubtitle}>Boshlangan mavzu</LocalizedText>
+                      </View>
+                      <View style={styles.rowBody}>
+                        <LocalizedText style={styles.statNumber}>{learningStats.topicTutorStats.totalMessages}</LocalizedText>
+                        <LocalizedText style={styles.cardSubtitle}>AI bilan xabar</LocalizedText>
+                      </View>
+                    </View>
+                    {learningStats.topicTutorStats.topics.slice(0, 3).map((topic) => (
+                      <View key={topic.topicId} style={styles.row}>
+                        <View style={styles.rowBody}>
+                          <LocalizedText style={styles.cardTitle}>{topic.topicName}</LocalizedText>
+                          <LocalizedText style={styles.cardSubtitle}>{topic.subjectName} · {topic.tests} ta test</LocalizedText>
+                        </View>
+                        <LocalizedText style={[styles.cardSubtitle, { color: topic.status === 'completed' ? '#35C995' : C.muted }]}>{topic.status === 'completed' ? 'Tugallangan' : 'Davom etmoqda'}</LocalizedText>
+                      </View>
+                    ))}
+                  </View>
+                ) : null}
               </>
             ) : (
               <View style={styles.historyEmpty}>
