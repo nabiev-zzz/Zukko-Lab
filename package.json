@@ -45,7 +45,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "test:video-fit": "node --test tests/community-video-fit.test.mjs"
+    "test:video-fit": "node --test tests/community-video-fit.test.mjs",
+    "validate:expo": "npx expo-doctor"
   },
   "private": true,
   "expo": {
