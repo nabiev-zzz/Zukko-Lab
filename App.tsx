@@ -92,8 +92,8 @@ type GlassAlertButton = { text?: string; style?: 'default' | 'cancel' | 'destruc
 type GlassAlertState = { title: string; message?: string; buttons: GlassAlertButton[] };
 
 const navigation: LiquidDockItem[] = [
-  { id: 'home', icon: 'home-outline', activeIcon: 'home', label: 'Bosh' },
-  { id: 'learn', icon: 'book-outline', activeIcon: 'book', label: 'Darslar' },
+  { id: 'home', icon: 'home-outline', activeIcon: 'home', label: 'Bosh sahifa' },
+  { id: 'learn', icon: 'book-outline', activeIcon: 'book', label: 'O‘rganish' },
   { id: 'battle', icon: 'flash-outline', activeIcon: 'flash', label: 'Battle' },
   { id: 'ranking', icon: 'trophy-outline', activeIcon: 'trophy', label: 'Reyting' },
   { id: 'profile', icon: 'person-outline', activeIcon: 'person', label: 'Profil' },
@@ -761,20 +761,6 @@ function AppContent() {
               ))}
             </View>
 
-            <View style={styles.homeSectionHeader}><LocalizedText style={[styles.homeSectionTitle, { color: mutedColor }]}>BOSHQA IMKONIYATLAR</LocalizedText></View>
-            <View style={[styles.homeFeaturesPanel, { backgroundColor: homeCardSurface, borderColor }]}>
-              {features.filter((item) => ['tutor', 'friends', 'premium'].includes(item.key)).map((item, index) => (
-                <Pressable key={item.key} style={({ pressed }) => [styles.homeFeatureRow, index < 2 && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: borderColor }, pressed && styles.homeFeaturePressed]} onPress={() => openFeature(item.key)} accessibilityRole="button" accessibilityLabel={item.title + '. ' + item.detail}>
-                  <View style={[styles.homeFeatureIcon, { backgroundColor: tokens.colors.primarySoft }]}><Ionicons name={item.icon} size={19} color={tokens.colors.primary} /></View>
-                  <View style={styles.homeFeatureCopy}>
-                    <LocalizedText style={[styles.homeFeatureTitle, { color: textColor }]}>{item.title}</LocalizedText>
-                    <LocalizedText style={[styles.homeFeatureDescription, { color: mutedColor }]} numberOfLines={1}>{item.detail}</LocalizedText>
-                  </View>
-                  <Ionicons name="chevron-forward" size={17} color={mutedColor} />
-                </Pressable>
-              ))}
-            </View>
-
             <View style={styles.homeSocialSection}>
               <LocalizedText style={[styles.homeSectionTitle, { color: mutedColor }]}>BIZNI KUZATING</LocalizedText>
               <View style={styles.homeSocialLinks}>
@@ -1215,14 +1201,34 @@ function AppContent() {
               <LocalizedText style={[styles.drawerSectionLabel, { color: mutedColor }]}>ASOSIY BO‘LIMLAR</LocalizedText>
               {[
                 { key: 'home', title: 'Bosh sahifa', detail: 'Asosiy panel', icon: 'home-outline' as const },
+                { key: 'learn', title: 'O‘rganish', detail: 'Fanlar va mavzular', icon: 'book-outline' as const },
                 { key: 'battle', title: 'Battle', detail: 'Bilim bellashuvlari', icon: 'flash-outline' as const },
                 { key: 'ranking', title: 'Reyting', detail: 'Yetakchi bilimdonlar', icon: 'trophy-outline' as const },
-                { key: 'tutor', title: 'Asosiy AI Ustoz', detail: 'Erkin savol-javob va shaxsiy yordam', icon: 'sparkles-outline' as const },
                 { key: 'profile', title: 'Profil', detail: 'Hisob va yutuqlar', icon: 'person-outline' as const },
               ].map((item) => (
                 <Pressable key={item.key} style={[styles.drawerCompactItem, { borderBottomColor: borderColor }]} onPress={() => openTab(item.key as Tab)}>
                   <Ionicons name={item.icon} size={19} color={tokens.colors.primary} />
                   <LocalizedText style={[styles.drawerCompactTitle, { color: textColor }]}>{item.title}</LocalizedText>
+                  <Ionicons name="chevron-forward" size={16} color={mutedColor} />
+                </Pressable>
+              ))}
+              <LocalizedText style={[styles.drawerSectionLabel, { color: mutedColor }]}>QO‘SHIMCHA IMKONIYATLAR</LocalizedText>
+              {[
+                { key: 'tutor', title: 'AI Ustoz', detail: 'Shaxsiy yordam va savol-javob', icon: 'sparkles-outline' as const },
+                { key: 'friends', title: 'Hamjamiyat', detail: 'Do‘stlar va bilim almashish', icon: 'people-outline' as const },
+                { key: 'premium', title: 'Premium', detail: 'Qo‘shimcha imkoniyatlar', icon: 'diamond-outline' as const },
+              ].map((item) => (
+                <Pressable key={item.key} style={[styles.drawerCompactItem, { borderBottomColor: borderColor }]} onPress={() => {
+                  setShowNavigationDrawer(false);
+                  if (item.key === 'friends') openTab('profile', () => setSelectedPublicUsername('__community__'));
+                  else if (item.key === 'premium') requireAuth(() => openTab('profile', () => setShowPremium(true)));
+                  else openTab('tutor');
+                }}>
+                  <Ionicons name={item.icon} size={19} color={tokens.colors.primary} />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <LocalizedText style={[styles.drawerCompactTitle, { color: textColor }]}>{item.title}</LocalizedText>
+                    <LocalizedText style={[styles.drawerItemDetail, { color: mutedColor }]}>{item.detail}</LocalizedText>
+                  </View>
                   <Ionicons name="chevron-forward" size={16} color={mutedColor} />
                 </Pressable>
               ))}
