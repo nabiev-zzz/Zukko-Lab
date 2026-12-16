@@ -549,11 +549,6 @@ function AppContent() {
 
   const promptTopicMode = (subject: Subject, topic: Topic) => {
     requireAuth(() => {
-      setSelectedSubject(subject);
-      setSelectedTopic(topic);
-      setCompletedLessonDurationSeconds(0);
-      lessonStartedAt.current = null;
-
       const copy = language === 'ru'
         ? { title: 'Как продолжить?', message: 'Выберите, как хотите пройти эту тему.', learn: 'Изучить тему', test: 'Пройти тест', cancel: 'Отмена' }
         : language === 'en'
@@ -565,6 +560,9 @@ function AppContent() {
         {
           text: copy.learn,
           onPress: () => {
+            setSelectedSubject(subject);
+            setSelectedTopic(topic);
+            setCompletedLessonDurationSeconds(0);
             setLearningLessonMode(true);
             lessonStartedAt.current = Date.now();
             setTab('learn');
@@ -573,6 +571,9 @@ function AppContent() {
         {
           text: copy.test,
           onPress: () => {
+            setSelectedSubject(subject);
+            setSelectedTopic(topic);
+            setCompletedLessonDurationSeconds(0);
             setLearningLessonMode(false);
             lessonStartedAt.current = null;
             setTab('learn');
