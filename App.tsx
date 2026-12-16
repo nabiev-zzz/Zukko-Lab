@@ -639,47 +639,39 @@ function AppContent() {
 
         {normalizedQuery.length === 0 ? (
           <>
-            <View
-              pointerEvents="none"
-              style={{
-                minHeight: 112,
-                borderRadius: 18,
-                borderWidth: 1,
-                borderColor: 'rgba(226,190,112,0.34)',
-                backgroundColor: isDark ? '#172A2B' : '#EFF7F0',
-                marginBottom: 15,
-                paddingHorizontal: 15,
-                paddingTop: 16,
-                paddingBottom: 13,
-                overflow: 'hidden',
-                flexDirection: 'row',
-                alignItems: 'center',
-              }}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="O‘rganishni boshlash"
+              onPress={() => openTab('learn')}
+              style={({ pressed }) => [
+                styles.homeWelcomeCard,
+                {
+                  backgroundColor: isDark ? '#151B2D' : '#F0F0FF',
+                  borderColor: isDark ? 'rgba(145,126,255,0.28)' : 'rgba(112,91,218,0.18)',
+                },
+                pressed && styles.homeFeaturePressed,
+              ]}
             >
-              <View style={{ position: 'absolute', top: 8, left: 16, right: 16, height: 7, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                {['#F3CF76', '#D96D75', '#7CC5A0', '#F3CF76', '#D96D75', '#7CC5A0', '#F3CF76'].map((color, index) => (
-                  <View key={index} style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: color, opacity: 0.9, shadowColor: color, shadowOpacity: 0.8, shadowRadius: 5 }} />
-                ))}
-              </View>
-              <View style={{ flex: 1, paddingTop: 5 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 5 }}>
-                  <NativeText style={{ fontSize: 13 }}>🎅</NativeText>
-                  <NativeText style={{ color: '#D9B86F', fontSize: 9, fontWeight: '900', letterSpacing: 1.1 }}>ZUKKOLAB BAYRAMONA KAYFIYATDA</NativeText>
+              <View style={styles.homeWelcomeGlow} />
+              <View style={styles.homeWelcomeCopy}>
+                <View style={styles.homeWelcomeEyebrowRow}>
+                  <View style={styles.homeWelcomeEyebrowDot} />
+                  <NativeText style={styles.homeWelcomeEyebrow}>BUGUNGI QADAM</NativeText>
                 </View>
-                <NativeText style={{ color: isDark ? '#F4F1E8' : '#203B32', fontSize: 17, fontWeight: '900', letterSpacing: 0.1 }}>Yangi yil muborak!</NativeText>
-                <NativeText style={{ color: isDark ? '#C4D5CA' : '#587466', fontSize: 10, fontWeight: '600', marginTop: 4 }}>Yangi maqsadlar, yangi bilimlar ✨</NativeText>
-              </View>
-              <View style={{ width: 104, height: 76, alignItems: 'center', justifyContent: 'flex-end' }}>
-                <NativeText style={{ position: 'absolute', top: -1, right: 10, fontSize: 17 }}>⭐</NativeText>
-                <NativeText style={{ fontSize: 42, lineHeight: 48 }}>🎄</NativeText>
-                <View style={{ position: 'absolute', bottom: 0, right: 0, flexDirection: 'row', gap: 1 }}>
-                  <NativeText style={{ fontSize: 20 }}>🎁</NativeText>
-                  <NativeText style={{ fontSize: 17 }}>🎁</NativeText>
+                <NativeText style={[styles.homeWelcomeTitle, { color: textColor }]}>Bilimingizni yangi bosqichga olib chiqing</NativeText>
+                <NativeText style={[styles.homeWelcomeDescription, { color: mutedColor }]}>O‘zingizga mos fan va mavzuni tanlang.</NativeText>
+                <View style={styles.homeWelcomeAction}>
+                  <NativeText style={styles.homeWelcomeActionText}>O‘rganishni boshlash</NativeText>
+                  <Ionicons name="arrow-forward" size={14} color="#FFFFFF" />
                 </View>
               </View>
-              <View style={{ position: 'absolute', top: 20, right: 8, width: 4, height: 4, borderRadius: 2, backgroundColor: '#E5B95E' }} />
-              <View style={{ position: 'absolute', bottom: 15, left: 10, width: 4, height: 4, borderRadius: 2, backgroundColor: '#D96D75' }} />
-            </View>
+              <View style={styles.homeWelcomeArtwork}>
+                <View style={styles.homeWelcomeOrb}>
+                  <Ionicons name="sparkles" size={27} color="#C6B8FF" />
+                </View>
+                <View style={styles.homeWelcomeOrbit} />
+              </View>
+            </Pressable>
             <View style={[styles.homeOverviewCard, { backgroundColor: homeCardSurface, borderColor }]}>
               <View style={styles.homeOverviewTop}>
                 <View style={styles.homeLevelBadge}><Ionicons name="trophy" size={21} color="#F5C451" /></View>
@@ -1447,7 +1439,7 @@ const styles = StyleSheet.create({
 
   homeHeaderCaption: { color: '#A8B3CB', fontSize: 10, fontWeight: '600', marginTop: 2, letterSpacing: 0.2 },
   homeClearSearch: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  homeOverviewCard: { width: '100%', borderWidth: 1, borderRadius: 16, padding: 14, marginBottom: 14 },
+  homeOverviewCard: { width: '100%', borderWidth: 1, borderRadius: 21, padding: 16, marginBottom: 14 },
   homeOverviewTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   homeOverviewLevel: { flex: 1, minWidth: 0, gap: 3 },
   homeOverviewEyebrow: { fontSize: 9, fontWeight: '800', letterSpacing: 0.8 },
@@ -1525,10 +1517,23 @@ const styles = StyleSheet.create({
   homeBrandText: { flex: 1, minWidth: 0, justifyContent: 'center' },
   homeAppName: { fontSize: 22, fontWeight: '900', letterSpacing: 0.15 },
   homeProfileButton: { width: 48, height: 48, borderRadius: 15, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  homeSearchWrap: { marginTop: 2, marginBottom: 18 },
-  homeSearch: { minHeight: 48, borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 0 },
+  homeSearchWrap: { marginTop: 2, marginBottom: 16 },
+  homeSearch: { minHeight: 52, borderRadius: 17, borderWidth: 1, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 0 },
+  homeWelcomeCard: { minHeight: 174, borderRadius: 23, borderWidth: 1, padding: 17, marginBottom: 15, overflow: 'hidden', flexDirection: 'row', alignItems: 'center' },
+  homeWelcomeGlow: { position: 'absolute', width: 190, height: 190, borderRadius: 95, right: -66, top: -48, backgroundColor: 'rgba(126,101,239,0.11)' },
+  homeWelcomeCopy: { flex: 1, minWidth: 0, zIndex: 2, paddingRight: 2 },
+  homeWelcomeEyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginBottom: 9 },
+  homeWelcomeEyebrowDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: '#A88BFF' },
+  homeWelcomeEyebrow: { color: '#A88BFF', fontSize: 9, fontWeight: '900', letterSpacing: 1.15 },
+  homeWelcomeTitle: { maxWidth: 255, fontSize: 19, lineHeight: 24, fontWeight: '900', letterSpacing: -0.35 },
+  homeWelcomeDescription: { maxWidth: 235, fontSize: 11, lineHeight: 16, marginTop: 6 },
+  homeWelcomeAction: { alignSelf: 'flex-start', minHeight: 38, borderRadius: 12, backgroundColor: '#7058D8', paddingHorizontal: 12, marginTop: 13, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  homeWelcomeActionText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900' },
+  homeWelcomeArtwork: { width: 88, height: 112, alignItems: 'center', justifyContent: 'center', marginLeft: -3 },
+  homeWelcomeOrb: { width: 61, height: 61, borderRadius: 22, backgroundColor: 'rgba(126,101,239,0.18)', borderWidth: 1, borderColor: 'rgba(177,158,255,0.28)', alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-9deg' }] },
+  homeWelcomeOrbit: { position: 'absolute', width: 78, height: 78, borderRadius: 39, borderWidth: 1, borderColor: 'rgba(177,158,255,0.24)', transform: [{ rotate: '24deg' }] },
   homeSearchInput: { flex: 1, minWidth: 0, paddingVertical: 12, fontSize: 14 },
-  dailyHomeCard: { width: '100%', alignSelf: 'stretch', borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 13, marginBottom: 20, overflow: 'hidden' },
+  dailyHomeCard: { width: '100%', alignSelf: 'stretch', borderWidth: 1, borderRadius: 21, paddingHorizontal: 16, paddingVertical: 16, marginBottom: 22, overflow: 'hidden' },
   dailyHomeTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
   dailyHomeHeading: { flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 },
   dailyHomeIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: '#247DB8', alignItems: 'center', justifyContent: 'center' },
@@ -1571,12 +1576,12 @@ const styles = StyleSheet.create({
   homeStatCardLabel: { fontSize: 9, fontWeight: '900', letterSpacing: 0.8 },
   homeStatCardValue: { fontSize: 23, fontWeight: '900', letterSpacing: -0.5 },
   homeViewAll: { color: '#A98BFF', fontSize: 11, fontWeight: '800' },
-  homeSubjectGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10, marginBottom: 22 },
-  homeSubjectCard: { width: '48.5%', minHeight: 116, borderRadius: 16, borderWidth: 1, padding: 12, position: 'relative', overflow: 'hidden' },
-  homeSubjectIcon: { width: 37, height: 37, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
+  homeSubjectGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 12, marginBottom: 24 },
+  homeSubjectCard: { width: '48.5%', minHeight: 126, borderRadius: 20, borderWidth: 1, padding: 14, position: 'relative', overflow: 'hidden' },
+  homeSubjectIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 11 },
   homeSubjectGlyph: { fontSize: 20, fontWeight: '900' },
-  homeSubjectTitle: { fontSize: 12, fontWeight: '900' },
-  homeSubjectMeta: { fontSize: 9, marginTop: 4 },
+  homeSubjectTitle: { fontSize: 13, fontWeight: '900' },
+  homeSubjectMeta: { fontSize: 10, marginTop: 5 },
   homeSubjectArrow: { position: 'absolute', right: 10, top: 10, width: 25, height: 25, borderRadius: 9, backgroundColor: 'rgba(169,139,255,0.10)', alignItems: 'center', justifyContent: 'center' },
 
   homeStatCell: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 3 },
