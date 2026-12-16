@@ -774,6 +774,38 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                       })}
                   </View>
                 )}
+                <View style={[styles.historyCard, { gap: 12 }]}>
+                  <View style={styles.row}>
+                    <View style={styles.rowBody}>
+                      <LocalizedText style={styles.cardTitle}>So‘nggi test natijalari</LocalizedText>
+                      <LocalizedText style={styles.cardSubtitle}>Oxirgi bajarilgan testlaringiz</LocalizedText>
+                    </View>
+                    <Ionicons name="time-outline" size={19} color={C.purple} />
+                  </View>
+                  {learningStats.recentAttempts.length ? learningStats.recentAttempts.slice(0, 5).map((attempt) => {
+                    const accuracy = Math.max(0, Math.min(100, Number(attempt.accuracy) || 0));
+                    const completedDate = new Date(attempt.completedAt);
+                    const dateLabel = Number.isNaN(completedDate.getTime())
+                      ? ''
+                      : completedDate.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+                    return (
+                      <View key={attempt.id} style={{ gap: 7 }}>
+                        <View style={styles.row}>
+                          <View style={styles.rowBody}>
+                            <LocalizedText style={styles.cardTitle}>{attempt.topicName}</LocalizedText>
+                            <LocalizedText style={styles.cardSubtitle}>{attempt.subjectName} · {attempt.correctAnswers}/{attempt.totalQuestions} to‘g‘ri{dateLabel ? ' · ' + dateLabel : ''}</LocalizedText>
+                          </View>
+                          <LocalizedText style={[styles.rankPoints, { color: accuracy >= 80 ? '#35C995' : accuracy >= 50 ? C.purple : '#E08A65' }]}>{Math.round(accuracy)}%</LocalizedText>
+                        </View>
+                        <View style={styles.progressTrack}>
+                          <View style={[styles.progressFill, { width: accuracy + '%' }]} />
+                        </View>
+                      </View>
+                    );
+                  }) : (
+                    <LocalizedText style={styles.cardSubtitle}>Hozircha test natijalari yo‘q. Birinchi testingizni bajaring — natija shu yerda ko‘rinadi.</LocalizedText>
+                  )}
+                </View>
                 {learningStats.topicTutorStats ? (
                   <View style={[styles.historyCard, { gap: 10 }]}>
                     <View style={styles.row}>
