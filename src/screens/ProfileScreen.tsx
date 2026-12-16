@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Clipboard from 'expo-clipboard';
+import * as SecureStore from 'expo-secure-store';
 import BookWingsAvatar from '../components/BookWingsAvatar';
 import LaurelWreathAvatar from '../components/LaurelWreathAvatar';
 import ProfileAtmosphere from '../components/ProfileAtmosphere';
@@ -110,6 +111,8 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
   const [learningHistory, setLearningHistory] = useState<LearningHistorySummary[]>([]);
   const [learningStats, setLearningStats] = useState<LearningStats | null>(null);
   const [learningStatsLoading, setLearningStatsLoading] = useState(false);
+  const [weeklyTestGoal, setWeeklyTestGoal] = useState(10);
+  const [weeklyGoalLoaded, setWeeklyGoalLoaded] = useState(false);
   const [historyDetails, setHistoryDetails] = useState<Record<string, LearningHistoryItem>>({});
   const [historyLoading, setHistoryLoading] = useState(false);
   const [loadingHistoryDetailId, setLoadingHistoryDetailId] = useState<string | null>(null);
@@ -121,6 +124,34 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
   const [shopProductNames, setShopProductNames] = useState<Record<string, string>>({});
   const [shopInventoryLoading, setShopInventoryLoading] = useState(false);
   const [deletingShopItemId, setDeletingShopItemId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setWeeklyGoalLoaded(false);
+      return;
+    }
+    let active = true;
+    setWeeklyGoalLoaded(false);
+    SecureStore.getItemAsync(`zukkolab-weekly-test-goal:${user.id}`)
+      .then((saved) => {
+        if (!active || saved === null) return;
+        const parsed = Number(saved);
+        if (Number.isInteger(parsed) && parsed >= 5 && parsed <= 50) setWeeklyTestGoal(parsed);
+      })
+      .catch(() => undefined)
+      .finally(() => { if (active) setWeeklyGoalLoaded(true); });
+    return () => { active = false; };
+  }, [user?.id]);
+
+  const changeWeeklyTestGoal = (delta: number) => {
+    const next = Math.max(5, Math.min(50, weeklyTestGoal + delta));
+    setWeeklyTestGoal(next);
+    if (user?.id) {
+      SecureStore.setItemAsync(`zukkolab-weekly-test-goal:${user.id}`, String(next)).catch(() => {
+        showLocalizedAlert('Maqsadni saqlash', 'Maqsad ushbu qurilmada saqlanmadi. Qayta urinib ko‘ring.');
+      });
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -754,6 +785,54 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                           <View style={styles.rowBody}>
                             <LocalizedText style={styles.statNumber}>{activeDays}/7</LocalizedText>
                             <LocalizedText style={styles.cardSubtitle}>Faol kun</LocalizedText>
+                          </View>
+                        </View>
+                      </>
+                    );
+                  })()}
+                </View>
+                <View style={[styles.historyCard, { gap: 12 }]}>
+                  <View style={styles.row}>
+                    <View style={[styles.iconTile, { backgroundColor: C.purpleSoft }]}>
+                      <Ionicons name="flag-outline" size={20} color={C.purple} />
+                    </View>
+                    <View style={styles.rowBody}>
+                      <LocalizedText style={styles.cardTitle}>Haftalik o‘quv maqsadi</LocalizedText>
+                      <LocalizedText style={styles.cardSubtitle}>Maqsad faqat shu qurilmada saqlanadi</LocalizedText>
+                    </View>
+                  </View>
+                  {(() => {
+                    const completed = learningStats.weeklyActivity.reduce((sum, day) => sum + Math.max(0, Number(day.attempts) || 0), 0);
+                    const progress = Math.min(100, Math.round((completed / weeklyTestGoal) * 100));
+                    return (
+                      <>
+                        <View style={styles.row}>
+                          <View style={styles.rowBody}>
+                            <LocalizedText style={styles.statNumber}>{completed} / {weeklyTestGoal}</LocalizedText>
+                            <LocalizedText style={styles.cardSubtitle}>Bu haftadagi testlar</LocalizedText>
+                          </View>
+                          <LocalizedText style={[styles.rankPoints, { color: progress >= 100 ? '#35C995' : C.purple }]}>{progress}%</LocalizedText>
+                        </View>
+                        <View style={styles.progressTrack}>
+                          <View style={[styles.progressFill, { width: progress + '%' }]} />
+                        </View>
+                        <View style={[styles.row, { justifyContent: 'space-between', alignItems: 'center' }]}>
+                          <LocalizedText style={styles.cardSubtitle}>{progress >= 100 ? 'Ajoyib! Haftalik maqsad bajarildi.' : 'Maqsadni o‘zingizga moslang'}</LocalizedText>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel="Haftalik maqsadni 5 taga kamaytirish"
+                              disabled={!weeklyGoalLoaded || weeklyTestGoal <= 5}
+                              onPress={() => changeWeeklyTestGoal(-5)}
+                              style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: C.surfaceRaised, opacity: weeklyTestGoal <= 5 ? 0.4 : 1 }}
+                            ><Ionicons name="remove" size={20} color={C.text} /></Pressable>
+                            <Pressable
+                              accessibilityRole="button"
+                              accessibilityLabel="Haftalik maqsadni 5 taga oshirish"
+                              disabled={!weeklyGoalLoaded || weeklyTestGoal >= 50}
+                              onPress={() => changeWeeklyTestGoal(5)}
+                              style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: C.purpleSoft, opacity: weeklyTestGoal >= 50 ? 0.4 : 1 }}
+                            ><Ionicons name="add" size={20} color={C.purple} /></Pressable>
                           </View>
                         </View>
                       </>
