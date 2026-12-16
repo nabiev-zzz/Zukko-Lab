@@ -718,6 +718,48 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                     item.label,
                   ))}
                 </View>
+                <View style={[styles.historyCard, { gap: 10 }]}>
+                  <View style={styles.row}>
+                    <View style={[styles.iconTile, { backgroundColor: C.purpleSoft }]}>
+                      <Ionicons name="bulb-outline" size={20} color={C.purple} />
+                    </View>
+                    <View style={styles.rowBody}>
+                      <LocalizedText style={styles.cardTitle}>Shaxsiy rivojlanish tavsiyasi</LocalizedText>
+                      <LocalizedText style={styles.cardSubtitle}>Test natijalaringiz asosida</LocalizedText>
+                    </View>
+                  </View>
+                  {(() => {
+                    const reliableSubjects = learningStats.subjectBreakdown.filter((subject) => Number(subject.attempts) >= 2);
+                    const focusSubject = reliableSubjects.slice().sort((a, b) => {
+                      const accuracyDiff = (Number(a.accuracy) || 0) - (Number(b.accuracy) || 0);
+                      return accuracyDiff || (Number(b.attempts) || 0) - (Number(a.attempts) || 0);
+                    })[0];
+                    const activeDays = learningStats.weeklyActivity.filter((day) => Number(day.attempts) > 0).length;
+                    const weeklyAttempts = learningStats.weeklyActivity.reduce((sum, day) => sum + Math.max(0, Number(day.attempts) || 0), 0);
+                    return (
+                      <>
+                        {focusSubject ? (
+                          <>
+                            <LocalizedText style={styles.cardTitle}>Ko‘proq mashq qilish kerak: {focusSubject.subjectName}</LocalizedText>
+                            <LocalizedText style={styles.cardSubtitle}>{focusSubject.attempts} ta testdagi aniqlik {Math.round(Math.max(0, Math.min(100, Number(focusSubject.accuracy) || 0)))}%. Shu fan bo‘yicha mavzularni qayta ko‘rib, yana test ishlash tavsiya etiladi.</LocalizedText>
+                          </>
+                        ) : (
+                          <LocalizedText style={styles.cardSubtitle}>Hozircha fanlar bo‘yicha ishonchli taqqoslash uchun ma’lumot kam. Kamida ikki martadan test ishlaganingizdan keyin zaifroq faningizni aniqlaymiz.</LocalizedText>
+                        )}
+                        <View style={[styles.statsRow, { marginTop: 4 }]}>
+                          <View style={styles.rowBody}>
+                            <LocalizedText style={styles.statNumber}>{weeklyAttempts}</LocalizedText>
+                            <LocalizedText style={styles.cardSubtitle}>7 kundagi test</LocalizedText>
+                          </View>
+                          <View style={styles.rowBody}>
+                            <LocalizedText style={styles.statNumber}>{activeDays}/7</LocalizedText>
+                            <LocalizedText style={styles.cardSubtitle}>Faol kun</LocalizedText>
+                          </View>
+                        </View>
+                      </>
+                    );
+                  })()}
+                </View>
                 <View style={[styles.historyCard, { gap: 13 }]}>
                   <View style={styles.row}>
                     <View style={styles.rowBody}>
