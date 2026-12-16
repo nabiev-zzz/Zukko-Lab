@@ -949,7 +949,7 @@ export default function BattleScreen({
           </View>
           <View style={styles.heroArtwork}>
             <View style={styles.trophyHalo}>
-              <Ionicons name="trophy" size={62} color="#FFC85A" />
+              <Ionicons name="trophy" size={48} color="#FFC85A" />
             </View>
             <View style={styles.heroCrossedSwords}>
               <Ionicons name="flash" size={27} color="#C9B8FF" />
@@ -1770,25 +1770,25 @@ function makeStyles(colors: typeof COLORS, dark: boolean) {
     battleHero: {
       position: 'relative',
       overflow: 'hidden',
-      borderRadius: 30,
-      padding: 20,
-      minHeight: 350,
+      borderRadius: 24,
+      padding: 18,
+      minHeight: 0,
       backgroundColor: dark ? '#211052' : '#4B32A8',
       borderWidth: 1,
       borderColor: dark ? 'rgba(188,151,255,0.55)' : 'rgba(255,255,255,0.55)',
       shadowColor: '#7C35FF',
-      shadowOpacity: 0.35,
-      shadowRadius: 24,
+      shadowOpacity: 0.20,
+      shadowRadius: 16,
       shadowOffset: { width: 0, height: 10 },
       elevation: 8,
     },
     heroGlowTop: {
-      position: 'absolute', width: 240, height: 240, borderRadius: 120,
-      top: -115, right: -75, backgroundColor: 'rgba(160,82,255,0.30)',
+      position: 'absolute', width: 210, height: 210, borderRadius: 105,
+      top: -115, right: -85, backgroundColor: 'rgba(160,82,255,0.20)',
     },
     heroGlowBottom: {
-      position: 'absolute', width: 190, height: 190, borderRadius: 95,
-      bottom: -105, left: -70, backgroundColor: 'rgba(39,132,255,0.22)',
+      position: 'absolute', width: 165, height: 165, borderRadius: 83,
+      bottom: -105, left: -70, backgroundColor: 'rgba(39,132,255,0.15)',
     },
     heroTopLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
     heroBadge: {
@@ -1800,9 +1800,9 @@ function makeStyles(colors: typeof COLORS, dark: boolean) {
     heroLive: { flexDirection: 'row', alignItems: 'center', gap: 6 },
     liveDot: { width: 7, height: 7, borderRadius: 4 },
     heroLiveText: { color: '#E5DCFF', fontSize: 9, fontWeight: '800', letterSpacing: 1 },
-    heroArtwork: { height: 112, alignItems: 'center', justifyContent: 'center', marginTop: 7 },
+    heroArtwork: { height: 88, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
     trophyHalo: {
-      width: 104, height: 104, borderRadius: 52, alignItems: 'center', justifyContent: 'center',
+      width: 82, height: 82, borderRadius: 41, alignItems: 'center', justifyContent: 'center',
       backgroundColor: 'rgba(255,199,80,0.13)', borderWidth: 1,
       borderColor: 'rgba(255,211,111,0.32)',
       shadowColor: '#FFC85A', shadowOpacity: 0.55, shadowRadius: 24, elevation: 8,
@@ -1812,25 +1812,25 @@ function makeStyles(colors: typeof COLORS, dark: boolean) {
       borderRadius: 16, alignItems: 'center', justifyContent: 'center',
       backgroundColor: 'rgba(255,255,255,0.13)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)',
     },
-    heroTitle: { color: '#FFFFFF', fontSize: 27, fontWeight: '900', textAlign: 'center', marginTop: 7 },
-    heroSubtitle: { color: '#E2D9FF', fontSize: 13, lineHeight: 20, textAlign: 'center', marginTop: 7, marginBottom: 17 },
+    heroTitle: { color: '#FFFFFF', fontSize: 23, fontWeight: '900', textAlign: 'center', marginTop: 5 },
+    heroSubtitle: { color: '#E2D9FF', fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 6, marginBottom: 13 },
     heroPlayButton: {
-      minHeight: 55, borderRadius: 19, flexDirection: 'row', alignItems: 'center',
+      minHeight: 50, borderRadius: 15, flexDirection: 'row', alignItems: 'center',
       justifyContent: 'center', gap: 10, paddingHorizontal: 17,
-      backgroundColor: '#8B3DFF', borderWidth: 1, borderColor: 'rgba(255,255,255,0.68)',
-      shadowColor: '#B14CFF', shadowOpacity: 0.55, shadowRadius: 17,
+      backgroundColor: '#7657DE', borderWidth: 1, borderColor: 'rgba(255,255,255,0.42)',
+      shadowColor: '#7657DE', shadowOpacity: 0.28, shadowRadius: 10,
       shadowOffset: { width: 0, height: 5 }, elevation: 7,
     },
-    heroPlayText: { color: '#FFFFFF', fontSize: 17, fontWeight: '900', flex: 1, textAlign: 'center' },
+    heroPlayText: { color: '#FFFFFF', fontSize: 15, fontWeight: '900', flex: 1, textAlign: 'center' },
     sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 3 },
     sectionHeadingLeft: { flexDirection: 'row', alignItems: 'center', gap: 9 },
     sectionHeadingTitle: { color: colors.text, fontSize: 17, fontWeight: '900' },
     sectionHeadingHint: { color: colors.muted, fontSize: 12, fontWeight: '700' },
     modeGrid: { flexDirection: 'row', gap: 11 },
     modeCard: {
-      flex: 1, minHeight: 177, borderRadius: 24, padding: 14, overflow: 'hidden',
+      flex: 1, minHeight: 160, borderRadius: 20, padding: 13, overflow: 'hidden',
       borderWidth: 1, justifyContent: 'space-between',
-      shadowColor: '#7C35FF', shadowOpacity: dark ? 0.20 : 0.08, shadowRadius: 15, elevation: 4,
+      shadowColor: '#7C35FF', shadowOpacity: dark ? 0.12 : 0.04, shadowRadius: 9, elevation: 2,
     },
     casualMode: { backgroundColor: dark ? '#102653' : '#E7F0FF', borderColor: dark ? 'rgba(105,166,255,0.50)' : '#B9D4FF' },
     rankedMode: { backgroundColor: dark ? '#382039' : '#FFF0DF', borderColor: dark ? 'rgba(255,183,99,0.42)' : '#F2C99D' },
@@ -1840,7 +1840,7 @@ function makeStyles(colors: typeof COLORS, dark: boolean) {
     modeSubtitle: { color: colors.muted, fontSize: 11, marginTop: 3 },
     modeBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 13 },
     modeMeta: { color: colors.muted, fontSize: 10, fontWeight: '700' },
-    privateBattleCard: { padding: 16, borderRadius: 22, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, gap: 13 },
+    privateBattleCard: { padding: 15, borderRadius: 20, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.border, gap: 13 },
     privateBattleHeading: { flexDirection: 'row', alignItems: 'center', gap: 11 },
     privateBattleIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: '#7059D6' },
     privateBattleCopy: { flex: 1, gap: 4 },
@@ -1861,7 +1861,7 @@ function makeStyles(colors: typeof COLORS, dark: boolean) {
     privateCancelButton: { minHeight: 42, paddingHorizontal: 13, alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: dark ? 'rgba(220,76,100,0.13)' : '#FFF0F2' },
     privateCancelText: { color: colors.danger, fontSize: 11, fontWeight: '800' },
     quickStatsCard: {
-      padding: 16, borderRadius: 24, backgroundColor: dark ? 'rgba(27,24,59,0.88)' : 'rgba(255,255,255,0.9)',
+      padding: 15, borderRadius: 20, backgroundColor: dark ? 'rgba(27,24,59,0.88)' : 'rgba(255,255,255,0.9)',
       borderWidth: 1, borderColor: dark ? 'rgba(160,135,255,0.36)' : 'rgba(117,104,245,0.18)',
     },
     quickStatsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -1873,7 +1873,7 @@ function makeStyles(colors: typeof COLORS, dark: boolean) {
     quickStatLabel: { color: colors.muted, fontSize: 10, fontWeight: '600' },
     quickStatDivider: { width: 1, height: 38, backgroundColor: colors.border },
     latestMatchCard: {
-      padding: 16, borderRadius: 24, backgroundColor: dark ? 'rgba(24,28,53,0.86)' : 'rgba(255,255,255,0.9)',
+      padding: 15, borderRadius: 20, backgroundColor: dark ? 'rgba(24,28,53,0.86)' : 'rgba(255,255,255,0.9)',
       borderWidth: 1, borderColor: colors.border,
     },
     latestMatchRow: { flexDirection: 'row', alignItems: 'center', gap: 11, marginTop: 15 },
