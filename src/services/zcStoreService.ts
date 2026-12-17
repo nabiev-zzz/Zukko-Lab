@@ -2,7 +2,7 @@ import { API_BASE_URL, apiFetch, getToken } from './authService';
 export type CosmeticCategory='wings'|'frames'|'badges'|'auras'|'decorations';
 export type CosmeticRarity='rare'|'epic'|'legendary'|'premium';
 export interface ZcStoreProduct {
- id:string;name:string;description:string;category:CosmeticCategory;rarity:CosmeticRarity;value:string;price:number;
+ id:string;name:string;description:string;category:CosmeticCategory;kind:'frame'|'decoration'|'badge'|'wings'|'aura';rarity:CosmeticRarity;value:string;price:number;
  assetFormat?:string;previewAssetKey?:string|null;animationAssetKey?:string|null;previewUrl?:string|null;animationUrl?:string|null;
  owned:boolean;equipped?:boolean;isActive?:boolean;
 }
