@@ -9,6 +9,7 @@ on:
       - 'src/screens/ProfileScreen.tsx'
       - 'package.json'
       - 'package-lock.json'
+      - 'app.json'
       - '.github/workflows/zelqen-core-ota-update.yml'
       - 'src/**/*.ts'
       - 'src/**/*.tsx'
