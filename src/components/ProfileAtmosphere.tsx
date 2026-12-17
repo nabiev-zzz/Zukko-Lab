@@ -7,6 +7,8 @@ const COLORS: Record<string, { a: string; b: string; c: string }> = {
   inferno3d: { a: '#FB923C', b: '#FB365D', c: '#FDE047' },
   frost3d: { a: '#38BDF8', b: '#CFFAFE', c: '#2563EB' },
   galaxy3d: { a: '#A78BFA', b: '#F472B6', c: '#6366F1' },
+  aurora: { a: '#5EEAD4', b: '#A78BFA', c: '#22D3EE' },
+  shadow: { a: '#6D28D9', b: '#111827', c: '#A78BFA' },
 };
 
 export default function ProfileAtmosphere({ value, active = true, reducedMotion = false }: { value?: string | null; active?: boolean; reducedMotion?: boolean }) {

@@ -34,6 +34,7 @@ export interface AuthUser {
   avatarUrl: string | null;
   bio: string | null;
   profileFrame: string | null;
+  equippedCosmetics?: Record<string, { itemId: string; value?: string; previewAssetKey?: string | null; animationAssetKey?: string | null; assetFormat?: string }>;
   profileBackground: string | null;
   avatarDecoration: string | null;
   profileBadge?: string | null;

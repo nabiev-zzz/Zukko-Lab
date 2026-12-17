@@ -1,141 +1,76 @@
 import { LocalizedText, showLocalizedAlert } from '../i18n/LocalizedText';
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
-import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../theme/ThemeContext';
-import SnowOrbitAvatar from '../components/SnowOrbitAvatar';
-import { getZcStoreCatalog, purchaseZcStoreItem, type ZcStoreProduct } from '../services/zcStoreService';
-
-interface Props { onBack: () => void; }
-
-export default function ShopScreen({ onBack }: Props) {
-  const { user, refreshUser } = useAuth();
-  const { tokens, isDark } = useTheme();
-  const c = tokens.colors;
-  const styles = makeStyles(c);
-  const [product, setProduct] = useState<ZcStoreProduct | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [buying, setBuying] = useState(false);
-
-  useEffect(() => {
-    let active = true;
-    getZcStoreCatalog()
-      .then((catalog) => { if (active) setProduct(catalog.items.find((item) => item.id === 'badge_snow_orbit') ?? null); })
-      .catch((error) => { if (active) showLocalizedAlert('Shop xatosi', error instanceof Error ? error.message : 'Mahsulot yuklanmadi'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, []);
-
-  const buy = async () => {
-    if (!product || product.owned || buying) return;
-    if (Number(user?.zcBalance ?? 0) < product.price) {
-      showLocalizedAlert('ZC yetarli emas', 'Bu bezakni olish uchun ZC balansingizni to‘ldiring.');
-      return;
-    }
-    setBuying(true);
-    try {
-      const result = await purchaseZcStoreItem(product.id);
-      await refreshUser();
-      setProduct((current) => current ? { ...current, owned: true } : current);
-      showLocalizedAlert(result.purchased ? 'Bezak olindi!' : 'Bezak sizda mavjud', 'Qorli Afsona avatar ramkangizga o‘rnatildi. U profil, reyting va Battle’da ko‘rinadi.');
-    } catch (error) {
-      showLocalizedAlert('Xarid amalga oshmadi', error instanceof Error ? error.message : 'Qayta urinib ko‘ring.');
-    } finally {
-      setBuying(false);
-    }
-  };
-
-  return (
-    <View style={styles.screen}>
-      <View style={styles.header}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Orqaga" style={styles.backButton} onPress={onBack}>
-          <Ionicons name="arrow-back" size={22} color={c.text} />
-        </Pressable>
-        <View style={styles.headerTitleWrap}>
-          <LocalizedText style={styles.eyebrow}>ZukkoLab</LocalizedText>
-          <LocalizedText style={styles.title}>ZC SHOP</LocalizedText>
-        </View>
-        <View style={styles.balance}>
-          <LocalizedText style={styles.balanceValue}>{Number(user?.zcBalance ?? 0).toLocaleString('en-US')}</LocalizedText>
-          <LocalizedText style={styles.balanceLabel}>ZC</LocalizedText>
-        </View>
-      </View>
-      {loading ? <View style={styles.loading}><ActivityIndicator size="large" color={c.primary} /></View> : product ? (
-        <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-          <View style={styles.sectionHeading}>
-            <LocalizedText style={styles.sectionEyebrow}>MAXSUS QISHKI BEZAK</LocalizedText>
-            <LocalizedText style={styles.sectionTitle}>Qorli Afsona — jonli ramka</LocalizedText>
-          </View>
-          <LinearGradient colors={isDark ? ['#17283B', '#172039', '#241C39'] : ['#EFF8FF', '#F5F0FF', '#FFF8E8']} style={styles.productCard}>
-            <View style={styles.previewStage}>
-              <SnowOrbitAvatar active size={92}>
-                <View style={styles.previewAvatar}><LocalizedText style={styles.previewInitial}>{(user?.displayName || 'Z')[0].toLocaleUpperCase()}</LocalizedText></View>
-              </SnowOrbitAvatar>
-            </View>
-            <View style={styles.productCopy}>
-              <View style={styles.productTitleRow}>
-                <LocalizedText style={styles.productTitle}>{product.name}</LocalizedText>
-                <View style={styles.limitedPill}><LocalizedText style={styles.limitedText}>MAXSUS</LocalizedText></View>
-              </View>
-              <LocalizedText style={styles.productDescription}>{product.description}</LocalizedText>
-            </View>
-            <View style={styles.features}>
-              <View style={styles.feature}><Ionicons name="eye-outline" size={16} color={c.primary} /><LocalizedText style={styles.featureText}>Avatarni yopmaydi</LocalizedText></View>
-              <View style={styles.feature}><Ionicons name="sync-outline" size={16} color={c.primary} /><LocalizedText style={styles.featureText}>Chetida sekin aylanadi</LocalizedText></View>
-              <View style={styles.feature}><Ionicons name="people-outline" size={16} color={c.primary} /><LocalizedText style={styles.featureText}>Boshqalarga ham ko‘rinadi</LocalizedText></View>
-            </View>
-            <View style={styles.purchaseRow}>
-              <View><LocalizedText style={styles.price}>{product.price.toLocaleString('uz-UZ')} ZC</LocalizedText><LocalizedText style={styles.ownership}>Bir marta xarid — doimiy</LocalizedText></View>
-              <Pressable style={[styles.buyButton, product.owned && styles.ownedButton]} onPress={() => void buy()} disabled={product.owned || buying}>
-                {buying ? <ActivityIndicator size="small" color="#FFFFFF" /> : <LocalizedText style={styles.buyText}>{product.owned ? 'SOTIB OLINGAN' : 'SOTIB OLISH'}</LocalizedText>}
-              </Pressable>
-            </View>
-          </LinearGradient>
-        </ScrollView>
-      ) : (
-        <View style={styles.loading}><LocalizedText style={styles.emptyTitle}>Mahsulot hozircha mavjud emas</LocalizedText></View>
-      )}
+import React,{useCallback,useEffect,useMemo,useState} from 'react';
+import {ActivityIndicator,Image,Modal,Pressable,ScrollView,StyleSheet,TextInput,View} from 'react-native';
+import {Ionicons} from '@expo/vector-icons';
+import {LinearGradient} from 'expo-linear-gradient';
+import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import {useAuth} from '../context/AuthContext';
+import {useTheme} from '../theme/ThemeContext';
+import {createZcCosmeticProduct,equipZcStoreItem,getZcStoreAdminCatalog,getZcStoreCatalog,getZcStoreInventory,presignZcCosmeticAsset,purchaseZcStoreItem,unequipZcStoreItem,updateZcCosmeticProduct,type CosmeticCategory,type CosmeticRarity,type ZcStoreProduct,type ZcStoreInventoryItem} from '../services/zcStoreService';
+interface Props{onBack:()=>void}
+const CATEGORIES:{id:CosmeticCategory;label:string;icon:keyof typeof Ionicons.glyphMap}[]=[
+ {id:'wings',label:'Qanotlar',icon:'airplane-outline'},{id:'frames',label:'Ramkalar',icon:'scan-outline'},
+ {id:'badges',label:'Nishonlar',icon:'ribbon-outline'},{id:'auras',label:'Auralar',icon:'sunny-outline'},
+ {id:'decorations',label:'Bezaklar',icon:'sparkles-outline'}];
+const RARITIES:CosmeticRarity[]=['rare','epic','legendary','premium'];
+const RARITY_LABEL:Record<CosmeticRarity,string>={rare:'Rare',epic:'Epic',legendary:'Legendary',premium:'Premium'};
+export default function ShopScreen({onBack}:Props){
+ const {user,refreshUser}=useAuth();const {tokens,isDark}=useTheme();const c=tokens.colors;const styles=useMemo(()=>makeStyles(c),[c]);
+ const [items,setItems]=useState<ZcStoreProduct[]>([]);const [inventory,setInventory]=useState<ZcStoreInventoryItem[]>([]);const [editingId,setEditingId]=useState<string|null>(null);
+ const [category,setCategory]=useState<CosmeticCategory>('wings');const [tab,setTab]=useState<'shop'|'inventory'>('shop');
+ const [loading,setLoading]=useState(true);const [busyId,setBusyId]=useState<string|null>(null);
+ const [adminOpen,setAdminOpen]=useState(false);const [saving,setSaving]=useState(false);
+ const [name,setName]=useState('');const [description,setDescription]=useState('');const [price,setPrice]=useState('900');
+ const [rarity,setRarity]=useState<CosmeticRarity>('epic');const [previewUrl,setPreviewUrl]=useState('');const [animationUrl,setAnimationUrl]=useState('');
+ const [previewKey,setPreviewKey]=useState<string|null>(null);const [animationKey,setAnimationKey]=useState<string|null>(null);const [animationFormat,setAnimationFormat]=useState<'lottie'|'dotlottie'|'rive'>('lottie');const [uploading,setUploading]=useState(false);
+ const reload=useCallback(async()=>{const [catalog,owned,adminItems]=await Promise.all([getZcStoreCatalog(),getZcStoreInventory(),user?.role==='admin'?getZcStoreAdminCatalog():Promise.resolve(null)]);const equipped=new Set(owned.filter(x=>x.equipped).map(x=>x.itemId));setInventory(owned);setItems((adminItems??catalog.items).map(x=>({...x,equipped:equipped.has(x.id)})));},[user?.role]);
+ useEffect(()=>{let alive=true;setLoading(true);reload().catch(e=>showLocalizedAlert('Shop xatosi',e instanceof Error?e.message:'Mahsulotlarni yuklab bo‘lmadi')).finally(()=>{if(alive)setLoading(false)});return()=>{alive=false}},[reload]);
+ const visible=items.filter(x=>x.category===category&&(tab==='shop'?(user?.role==='admin'||x.isActive!==false):x.owned));
+ const buy=async(p:ZcStoreProduct)=>{if(busyId)return;if(p.owned){await equip(p);return}if(Number(user?.zcBalance??0)<p.price){showLocalizedAlert('ZC yetarli emas','Bu kosmetikani olish uchun balansingiz yetmaydi.');return}setBusyId(p.id);try{const result=await purchaseZcStoreItem(p.id);await refreshUser();await reload();showLocalizedAlert(result.purchased?'Xarid muvaffaqiyatli':'Bu buyum sizda mavjud',`${p.name} inventaringizga qo‘shildi. Uni istalgan vaqtda taqishingiz mumkin.`)}catch(e){showLocalizedAlert('Xarid amalga oshmadi',e instanceof Error?e.message:'Qayta urinib ko‘ring.')}finally{setBusyId(null)}};
+ const equip=async(p:ZcStoreProduct)=>{setBusyId(p.id);try{if(p.equipped)await unequipZcStoreItem(p.id);else await equipZcStoreItem(p.id);await refreshUser();await reload()}catch(e){showLocalizedAlert('Profil bezagi',e instanceof Error?e.message:'Holatni yangilab bo‘lmadi')}finally{setBusyId(null)}};
+ const editProduct=(p:ZcStoreProduct)=>{setEditingId(p.id);setName(p.name);setDescription(p.description);setPrice(String(p.price));setCategory(p.category);setRarity(p.rarity);setPreviewKey(p.previewAssetKey??null);setPreviewUrl(p.previewUrl??'');setAnimationKey(p.animationAssetKey??null);setAnimationFormat((p.assetFormat==='rive'||p.assetFormat==='dotlottie'?p.assetFormat:'lottie'));setAnimationUrl(p.animationUrl??'');setAdminOpen(true)};
+ const toggleSale=async(p:ZcStoreProduct)=>{setBusyId(p.id);try{await updateZcCosmeticProduct(p.id,{isActive:p.isActive===false});await reload()}catch(e){showLocalizedAlert('Shop boshqaruvi',e instanceof Error?e.message:'Holatni yangilab bo‘lmadi')}finally{setBusyId(null)}};
+ const uploadAnimation=async()=>{try{const result=await DocumentPicker.getDocumentAsync({type:['application/json','application/octet-stream'],copyToCacheDirectory:true});if(result.canceled||!result.assets[0])return;const asset=result.assets[0];const lower=asset.name.toLowerCase();const format=lower.endsWith('.riv')?'rive':lower.endsWith('.lottie')?'dotlottie':'lottie';const mime=asset.mimeType||'application/octet-stream';setUploading(true);const signed=await presignZcCosmeticAsset(asset.name,mime);const file=await fetch(asset.uri);const blob=await file.blob();const put=await fetch(signed.uploadUrl,{method:'PUT',headers:{'Content-Type':mime},body:blob});if(!put.ok)throw new Error('Animatsiya faylini saqlash joyiga yuklab bo‘lmadi');setAnimationKey(signed.key);setAnimationFormat(format);setAnimationUrl('');showLocalizedAlert('Animatsiya yuklandi','Animatsiya fayli saqlandi.')}catch(e){showLocalizedAlert('Yuklash xatosi',e instanceof Error?e.message:'Animatsiya yuklanmadi')}finally{setUploading(false)}};
+ const uploadPreview=async()=>{try{const result=await ImagePicker.launchImageLibraryAsync({mediaTypes:['images'],quality:0.9});if(result.canceled||!result.assets[0])return;const asset=result.assets[0];const mime=asset.mimeType||'image/png';if(!['image/png','image/webp'].includes(mime)){showLocalizedAlert('Format mos emas','PNG yoki WebP tanlang.');return}setUploading(true);const signed=await presignZcCosmeticAsset(asset.fileName||'cosmetic-preview',mime);const file=await fetch(asset.uri);const blob=await file.blob();const put=await fetch(signed.uploadUrl,{method:'PUT',headers:{'Content-Type':mime},body:blob});if(!put.ok)throw new Error('Faylni saqlash joyiga yuklab bo‘lmadi');setPreviewKey(signed.key);setPreviewUrl(asset.uri);showLocalizedAlert('Yuklandi','Preview rasmi saqlandi.')}catch(e){showLocalizedAlert('Yuklash xatosi',e instanceof Error?e.message:'Rasm yuklanmadi')}finally{setUploading(false)}};
+ const saveProduct=async()=>{const amount=Number(price);if(!name.trim()||!Number.isSafeInteger(amount)||amount<=0){showLocalizedAlert('Ma’lumot noto‘g‘ri','Nom va musbat butun narx kiriting.');return}setSaving(true);try{const payload={name:name.trim(),description:description.trim(),category,rarity,price:amount,assetFormat:animationKey?animationFormat:animationUrl.trim().toLowerCase().endsWith('.riv')?'rive':animationUrl.trim().toLowerCase().endsWith('.lottie')?'dotlottie':animationUrl.trim()?'lottie':'png',previewAssetKey:previewKey,previewUrl:previewKey?null:(previewUrl.startsWith('https://')?previewUrl:null),animationAssetKey:animationKey,animationUrl:animationKey?null:(animationUrl.trim()||null),isActive:editingId?(items.find(x=>x.id===editingId)?.isActive??true):true};if(editingId)await updateZcCosmeticProduct(editingId,payload);else await createZcCosmeticProduct(payload);setAdminOpen(false);setEditingId(null);setName('');setDescription('');setPrice('900');setPreviewUrl('');setAnimationUrl('');setPreviewKey(null);await reload();showLocalizedAlert('Kosmetika qo‘shildi','Mahsulot katalogga saqlandi.')}catch(e){showLocalizedAlert('Saqlash xatosi',e instanceof Error?e.message:'Mahsulot saqlanmadi')}finally{setSaving(false)}};
+ return <View style={styles.screen}>
+  <View style={styles.header}><Pressable onPress={onBack} style={styles.back}><Ionicons name="arrow-back" size={21} color={c.text}/></Pressable><View style={{flex:1}}><LocalizedText style={styles.eyebrow}>ZUKKOLAB COLLECTION</LocalizedText><LocalizedText style={styles.title}>PROFILE COSMETICS</LocalizedText></View><View style={styles.balance}><LocalizedText style={styles.balanceValue}>{Number(user?.zcBalance??0).toLocaleString('en-US')}</LocalizedText><LocalizedText style={styles.balanceLabel}>ZC</LocalizedText></View></View>
+  <View style={styles.tabs}><Pressable onPress={()=>setTab('shop')} style={[styles.tab,tab==='shop'&&styles.tabActive]}><LocalizedText style={[styles.tabText,tab==='shop'&&styles.tabTextActive]}>Do‘kon</LocalizedText></Pressable><Pressable onPress={()=>setTab('inventory')} style={[styles.tab,tab==='inventory'&&styles.tabActive]}><LocalizedText style={[styles.tabText,tab==='inventory'&&styles.tabTextActive]}>Inventar ({inventory.length})</LocalizedText></Pressable>{user?.role==='admin'?<Pressable onPress={()=>{setEditingId(null);setName('');setDescription('');setPrice('900');setPreviewKey(null);setPreviewUrl('');setAnimationKey(null);setAnimationFormat('lottie');setAnimationUrl('');setAdminOpen(true)}} style={styles.adminButton}><Ionicons name="add" size={18} color="#fff"/><LocalizedText style={styles.adminText}>Yangi</LocalizedText></Pressable>:null}</View>
+  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>{CATEGORIES.map(x=><Pressable key={x.id} onPress={()=>setCategory(x.id)} style={[styles.category,category===x.id&&styles.categoryActive]}><Ionicons name={x.icon} size={15} color={category===x.id?'#fff':c.textMuted}/><LocalizedText style={[styles.categoryText,category===x.id&&styles.categoryTextActive]}>{x.label}</LocalizedText></Pressable>)}</ScrollView>
+  {loading?<View style={styles.center}><ActivityIndicator size="large" color={c.primary}/></View>:<ScrollView contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false}>
+   {visible.length===0?<View style={styles.center}><Ionicons name="sparkles-outline" size={34} color={c.textMuted}/><LocalizedText style={styles.empty}>{tab==='inventory'?'Bu kategoriyada buyum yo‘q':'Hozircha mahsulot yo‘q'}</LocalizedText></View>:visible.map(p=><View key={p.id} style={styles.card}>
+    <LinearGradient colors={isDark?['#171C2B','#1D1A32']:['#F4F5FF','#EAF1FF']} style={styles.preview}>
+     {p.previewUrl?<Image source={{uri:p.previewUrl}} resizeMode="contain" style={styles.previewImage}/>:<Ionicons name={p.category==='wings'?'airplane-outline':p.category==='badges'?'ribbon':p.category==='frames'?'scan-outline':p.category==='auras'?'sunny-outline':'sparkles'} size={48} color={p.rarity==='legendary'||p.rarity==='premium'?'#D8B45D':'#8E72E8'}/>}
+     <View style={[styles.rarity, p.rarity==='premium'&&styles.premium]}><LocalizedText style={styles.rarityText}>{RARITY_LABEL[p.rarity]}</LocalizedText></View>
+    </LinearGradient>
+    <LocalizedText style={styles.itemName} numberOfLines={1}>{p.name}</LocalizedText><LocalizedText style={styles.desc} numberOfLines={2}>{p.description}</LocalizedText>
+    {user?.role==='admin'?<View style={styles.adminActions}><Pressable onPress={()=>editProduct(p)} style={styles.adminMini}><LocalizedText style={styles.adminMiniText}>Tahrirlash</LocalizedText></Pressable><Pressable onPress={()=>void toggleSale(p)} style={styles.adminMini}><LocalizedText style={styles.adminMiniText}>{p.isActive===false?'Sotuvga chiqarish':'Yashirish'}</LocalizedText></Pressable></View>:null}
+    <View style={styles.cardBottom}><View><LocalizedText style={styles.price}>{p.price.toLocaleString('en-US')} ZC</LocalizedText><LocalizedText style={styles.owned}>{p.owned?'Sizda mavjud':'Bir martalik xarid'}</LocalizedText></View>
+     <Pressable disabled={busyId===p.id} onPress={()=>void buy(p)} style={[styles.action,p.owned&&p.equipped&&styles.equipped]}>{busyId===p.id?<ActivityIndicator color="#fff" size="small"/>:<LocalizedText style={styles.actionText}>{p.owned?(p.equipped?'YECHISH':'TAQISH'):'OLISH'}</LocalizedText>}</Pressable>
     </View>
-  );
+   </View>)}
+  </ScrollView>}
+  <Modal visible={adminOpen} animationType="slide" transparent onRequestClose={()=>setAdminOpen(false)}><View style={styles.modalBackdrop}><View style={styles.modal}>
+   <View style={styles.modalHead}><LocalizedText style={styles.modalTitle}>{editingId?'Kosmetikani tahrirlash':'Yangi kosmetika'}</LocalizedText><Pressable onPress={()=>setAdminOpen(false)}><Ionicons name="close" size={22} color={c.text}/></Pressable></View>
+   <ScrollView keyboardShouldPersistTaps="handled">
+    <LocalizedText style={styles.fieldLabel}>Kategoriya</LocalizedText><View style={styles.wrap}>{CATEGORIES.map(x=><Pressable key={x.id} onPress={()=>setCategory(x.id)} style={[styles.choice,category===x.id&&styles.choiceActive]}><LocalizedText style={[styles.choiceText,category===x.id&&styles.choiceTextActive]}>{x.label}</LocalizedText></Pressable>)}</View>
+    <LocalizedText style={styles.fieldLabel}>Nomi</LocalizedText><TextInput value={name} onChangeText={setName} placeholder="Masalan: Celestial Wings" placeholderTextColor={c.textMuted} style={styles.input}/>
+    <LocalizedText style={styles.fieldLabel}>Tavsif</LocalizedText><TextInput value={description} onChangeText={setDescription} placeholder="Mahsulot tavsifi" placeholderTextColor={c.textMuted} style={[styles.input,{minHeight:70}]} multiline/>
+    <LocalizedText style={styles.fieldLabel}>Narx (ZC)</LocalizedText><TextInput value={price} onChangeText={setPrice} keyboardType="number-pad" style={styles.input}/>
+    <LocalizedText style={styles.fieldLabel}>Daraja</LocalizedText><View style={styles.wrap}>{RARITIES.map(x=><Pressable key={x} onPress={()=>setRarity(x)} style={[styles.choice,rarity===x&&styles.choiceActive]}><LocalizedText style={[styles.choiceText,rarity===x&&styles.choiceTextActive]}>{RARITY_LABEL[x]}</LocalizedText></Pressable>)}</View>
+    <LocalizedText style={styles.fieldLabel}>Preview rasmi</LocalizedText><Pressable onPress={()=>void uploadPreview()} disabled={uploading} style={styles.upload}>{uploading?<ActivityIndicator color={c.primary}/>:<><Ionicons name="cloud-upload-outline" size={19} color={c.primary}/><LocalizedText style={styles.uploadText}>{previewKey?'Rasm yuklandi — almashtirish':'PNG / WebP yuklash'}</LocalizedText></>}</Pressable>
+    <LocalizedText style={styles.fieldLabel}>Animatsiya fayli (Lottie / dotLottie / Rive)</LocalizedText><Pressable onPress={()=>void uploadAnimation()} disabled={uploading} style={styles.upload}>{uploading?<ActivityIndicator color={c.primary}/>:<><Ionicons name="film-outline" size={19} color={c.primary}/><LocalizedText style={styles.uploadText}>{animationKey?'Animatsiya yuklandi — almashtirish':'JSON / .lottie / .riv yuklash'}</LocalizedText></>}</Pressable><LocalizedText style={styles.fieldLabel}>Yoki animatsiya HTTPS URL</LocalizedText><TextInput value={animationUrl} onChangeText={setAnimationUrl} autoCapitalize="none" placeholder="https://..." placeholderTextColor={c.textMuted} style={styles.input}/>
+    <Pressable onPress={()=>void saveProduct()} disabled={saving} style={styles.save}>{saving?<ActivityIndicator color="#fff"/>:<LocalizedText style={styles.saveText}>KATALOGGA QO‘SHISH</LocalizedText>}</Pressable>
+   </ScrollView>
+  </View></View></Modal>
+ </View>
 }
-
-function makeStyles(c: ReturnType<typeof useTheme>['tokens']['colors']) {
-  return StyleSheet.create({
-    screen: { flex: 1, backgroundColor: 'transparent' },
-    header: { minHeight: 68, paddingHorizontal: 18, flexDirection: 'row', alignItems: 'center', gap: 12, borderBottomWidth: 1, borderBottomColor: c.border },
-    backButton: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface },
-    headerTitleWrap: { flex: 1 },
-    eyebrow: { color: c.textMuted, fontSize: 9, fontWeight: '800', letterSpacing: 2 },
-    title: { color: c.text, fontSize: 17, fontWeight: '900', letterSpacing: 1 },
-    balance: { alignItems: 'flex-end' },
-    balanceValue: { color: '#D9B65B', fontSize: 18, fontWeight: '900' },
-    balanceLabel: { color: c.textMuted, fontSize: 10, fontWeight: '800' },
-    loading: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-    content: { padding: 18, paddingBottom: 40 },
-    sectionHeading: { marginBottom: 15, gap: 5 },
-    sectionEyebrow: { color: c.primary, fontSize: 9, fontWeight: '900', letterSpacing: 1.8 },
-    sectionTitle: { color: c.text, fontSize: 19, fontWeight: '900' },
-    productCard: { borderRadius: 26, borderWidth: 1, borderColor: c.glassBorder, padding: 18, overflow: 'visible' },
-    previewStage: { height: 150, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
-    previewAvatar: { width: 92, height: 92, borderRadius: 46, backgroundColor: '#4C3B7A', borderWidth: 2, borderColor: '#D7C4FF', alignItems: 'center', justifyContent: 'center' },
-    previewInitial: { color: '#FFFFFF', fontSize: 36, fontWeight: '900' },
-    productCopy: { gap: 8 },
-    productTitleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-    productTitle: { color: c.text, fontSize: 20, fontWeight: '900', flexShrink: 1 },
-    limitedPill: { backgroundColor: 'rgba(217,182,91,0.16)', borderWidth: 1, borderColor: 'rgba(217,182,91,0.45)', borderRadius: 20, paddingHorizontal: 9, paddingVertical: 4 },
-    limitedText: { color: '#C59B42', fontSize: 8, fontWeight: '900', letterSpacing: 1 },
-    productDescription: { color: c.textMuted, fontSize: 13, lineHeight: 19 },
-    features: { borderTopWidth: 1, borderTopColor: c.border, borderBottomWidth: 1, borderBottomColor: c.border, paddingVertical: 13, marginTop: 15, gap: 10 },
-    feature: { flexDirection: 'row', alignItems: 'center', gap: 9 },
-    featureText: { color: c.text, fontSize: 12, fontWeight: '700' },
-    purchaseRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, paddingTop: 16 },
-    price: { color: '#D6AE52', fontSize: 20, fontWeight: '900' },
-    ownership: { color: c.textMuted, fontSize: 10, marginTop: 3 },
-    buyButton: { minWidth: 132, minHeight: 44, borderRadius: 14, paddingHorizontal: 15, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' },
-    ownedButton: { backgroundColor: '#238B68' },
-    buyText: { color: '#FFFFFF', fontSize: 10, fontWeight: '900', letterSpacing: 0.6 },
-    emptyTitle: { color: c.text, fontSize: 15, fontWeight: '800', textAlign: 'center' },
-  });
-}
+function makeStyles(c:ReturnType<typeof useTheme>['tokens']['colors']){return StyleSheet.create({
+ screen:{flex:1,backgroundColor:'transparent'},header:{minHeight:68,paddingHorizontal:16,flexDirection:'row',alignItems:'center',gap:11,borderBottomWidth:1,borderBottomColor:c.border},
+ back:{width:42,height:42,borderRadius:14,backgroundColor:c.surface,alignItems:'center',justifyContent:'center'},eyebrow:{color:c.textMuted,fontSize:9,fontWeight:'800',letterSpacing:1.7},title:{color:c.text,fontSize:15,fontWeight:'900',letterSpacing:.5},balance:{alignItems:'flex-end'},balanceValue:{color:'#D9B65B',fontSize:18,fontWeight:'900'},balanceLabel:{color:c.textMuted,fontSize:10,fontWeight:'800'},
+ tabs:{flexDirection:'row',alignItems:'center',gap:8,paddingHorizontal:14,paddingVertical:12},tab:{paddingHorizontal:15,paddingVertical:9,borderRadius:12,backgroundColor:c.surface},tabActive:{backgroundColor:c.primary},tabText:{color:c.textMuted,fontSize:12,fontWeight:'800'},tabTextActive:{color:'#fff'},adminButton:{marginLeft:'auto',flexDirection:'row',alignItems:'center',gap:4,backgroundColor:'#7452C8',paddingHorizontal:12,paddingVertical:9,borderRadius:12},adminText:{color:'#fff',fontSize:11,fontWeight:'800'},
+ categoryRow:{paddingHorizontal:14,paddingBottom:12,gap:8},category:{flexDirection:'row',alignItems:'center',gap:6,paddingHorizontal:12,paddingVertical:10,borderRadius:18,borderWidth:1,borderColor:c.border,backgroundColor:c.surface},categoryActive:{backgroundColor:c.primary,borderColor:c.primary},categoryText:{color:c.textMuted,fontSize:11,fontWeight:'800'},categoryTextActive:{color:'#fff'},
+ grid:{paddingHorizontal:14,paddingBottom:40,flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:12},card:{width:'48.5%',padding:10,borderRadius:19,borderWidth:1,borderColor:c.border,backgroundColor:c.surface},preview:{height:130,borderRadius:14,alignItems:'center',justifyContent:'center',overflow:'hidden',marginBottom:10},previewImage:{width:'100%',height:'100%'},rarity:{position:'absolute',top:7,left:7,paddingHorizontal:7,paddingVertical:4,borderRadius:7,backgroundColor:'rgba(112,91,183,.9)'},premium:{backgroundColor:'#A77A24'},rarityText:{color:'#fff',fontSize:8,fontWeight:'900',textTransform:'uppercase'},itemName:{color:c.text,fontSize:13,fontWeight:'900'},desc:{color:c.textMuted,fontSize:10,lineHeight:14,minHeight:29,marginTop:4},cardBottom:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:4,marginTop:10},price:{color:'#D5AE58',fontSize:12,fontWeight:'900'},owned:{color:c.textMuted,fontSize:9,marginTop:2},action:{minWidth:66,minHeight:36,paddingHorizontal:9,borderRadius:10,backgroundColor:c.primary,alignItems:'center',justifyContent:'center'},equipped:{backgroundColor:'#218765'},actionText:{color:'#fff',fontSize:9,fontWeight:'900'},center:{flex:1,minHeight:140,alignItems:'center',justifyContent:'center',gap:10},empty:{color:c.textMuted,fontSize:13,fontWeight:'700'},
+ modalBackdrop:{flex:1,backgroundColor:'rgba(0,0,0,.65)',justifyContent:'flex-end'},modal:{maxHeight:'90%',padding:18,paddingBottom:28,borderTopLeftRadius:25,borderTopRightRadius:25,backgroundColor:c.background},modalHead:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:14},modalTitle:{color:c.text,fontSize:18,fontWeight:'900'},fieldLabel:{color:c.text,fontSize:12,fontWeight:'800',marginTop:13,marginBottom:7},input:{minHeight:46,paddingHorizontal:12,paddingVertical:10,borderRadius:12,borderWidth:1,borderColor:c.border,color:c.text,backgroundColor:c.surface,fontSize:13},adminActions:{flexDirection:'row',gap:5,marginTop:8},adminMini:{flex:1,minHeight:30,alignItems:'center',justifyContent:'center',borderRadius:8,backgroundColor:c.surfaceRaised,borderWidth:1,borderColor:c.border},adminMiniText:{color:c.primary,fontSize:9,fontWeight:'800'},wrap:{flexDirection:'row',flexWrap:'wrap',gap:7},choice:{paddingHorizontal:10,paddingVertical:8,borderRadius:10,borderWidth:1,borderColor:c.border},choiceActive:{backgroundColor:c.primary,borderColor:c.primary},choiceText:{color:c.textMuted,fontSize:10,fontWeight:'700'},choiceTextActive:{color:'#fff'},upload:{minHeight:46,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,borderRadius:12,borderWidth:1,borderStyle:'dashed',borderColor:c.primary},uploadText:{color:c.primary,fontSize:12,fontWeight:'800'},save:{minHeight:48,marginTop:18,borderRadius:14,backgroundColor:c.primary,alignItems:'center',justifyContent:'center'},saveText:{color:'#fff',fontSize:12,fontWeight:'900',letterSpacing:.5}
+})}

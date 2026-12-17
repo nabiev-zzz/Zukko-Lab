@@ -28,6 +28,7 @@ export class UsersService {
       profileBackground: user.profileBackground,
       avatarDecoration: user.avatarDecoration,
       profileBadge: user.profileBadge,
+      equippedCosmetics: user.equippedCosmetics ?? {},
       createdAt: user.createdAt,
     };
   }
