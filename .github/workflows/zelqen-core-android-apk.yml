@@ -56,6 +56,26 @@ jobs:
       - name: Generate Android native project
         run: npx expo prebuild --platform android --non-interactive
 
+      - name: Install Android NDK reliably
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+        run: |
+          set -euo pipefail
+          NDK_VERSION="27.1.12297006"
+          NDK_DIR="$ANDROID_HOME/ndk/$NDK_VERSION"
+          rm -rf "$NDK_DIR"
+          for attempt in 1 2 3; do
+            if yes | sdkmanager --install "ndk;$NDK_VERSION" && test -s "$NDK_DIR/source.properties"; then
+              break
+            fi
+            rm -rf "$NDK_DIR"
+            if [ "$attempt" -eq 3 ]; then
+              echo "::error::Android NDK $NDK_VERSION could not be installed after 3 attempts."
+              exit 1
+            fi
+            sleep 10
+          done
+
       - name: Restore upload keystore from GitHub Secrets
         env:
           ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
