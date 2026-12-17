@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LocalizedText } from '../i18n/LocalizedText';
 import AvatarFrame from '../components/AvatarFrame';
 import ProfileWings from '../components/ProfileWings';
+import ProfileBadge from '../components/ProfileBadge';
 import ProfileAtmosphere from '../components/ProfileAtmosphere';
 import { useTheme } from '../theme/ThemeContext';
 import { getCommunityTokens } from '../theme/communityTokens';
@@ -172,6 +173,7 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
           <View style={styles.avatarEffect}>
             {profile.equippedCosmetics?.auras?.value ? <ProfileAtmosphere value={profile.equippedCosmetics.auras.value} /> : null}
             {profile.equippedCosmetics?.wings?.value ? <ProfileWings value={profile.equippedCosmetics.wings.value} /> : null}
+            {profile.equippedCosmetics?.badges?.value || profile.profileBadge ? <ProfileBadge value={profile.equippedCosmetics?.badges?.value ?? profile.profileBadge ?? 'legend'} /> : null}
             <AvatarFrame frame={profile.profileFrame ?? (profile.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={palette.size.avatar} animated>
             <LinearGradient colors={palette.colors.avatarRingGradient} style={styles.avatarRing}>
               <View style={styles.avatarInner}>

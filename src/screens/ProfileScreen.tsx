@@ -13,6 +13,7 @@ import LaurelWreathAvatar from '../components/LaurelWreathAvatar';
 import ProfileAtmosphere from '../components/ProfileAtmosphere';
 import AvatarFrame from '../components/AvatarFrame';
 import ProfileWings from '../components/ProfileWings';
+import ProfileBadge from '../components/ProfileBadge';
 import { getProfileAchievements } from '../utils/profileAchievements';
 
 import { useAuth } from '../context/AuthContext';
@@ -432,6 +433,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
           <View style={styles.avatarColumn}>
             <View style={styles.avatarStage}>
               {user.equippedCosmetics?.wings?.value ? <ProfileWings value={user.equippedCosmetics.wings.value} active={effectsVisible && !reduceMotion} /> : null}
+              {user.equippedCosmetics?.badges?.value || user.profileBadge ? <ProfileBadge value={user.equippedCosmetics?.badges?.value ?? user.profileBadge ?? 'legend'} /> : null}
               <View style={styles.avatarEffectStage}>
                 <AvatarFrame frame={user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={96} animated={effectsVisible && !reduceMotion}>
                 <View style={[styles.avatarWrap, user.avatarDecoration === 'laurel_wreath' && styles.avatarWrapLaurel]}>
