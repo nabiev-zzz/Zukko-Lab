@@ -5,6 +5,7 @@ import { User } from './entities/user.entity';
 import { UserFollow } from './entities/user-follow.entity';
 import { ZcTransaction } from './entities/zc-transaction.entity';
 import { ZcStoreItem } from './entities/zc-store-item.entity';
+import { ZcCosmeticProduct } from './entities/zc-cosmetic-product.entity';
 import { UsersController } from './users.controller';
 import { CommunityController } from './community.controller';
 import { CommunityPlaybackController } from './community-playback.controller';
@@ -39,7 +40,7 @@ import { InternalReleaseNotificationsController } from './internal-release-notif
 import { TelegramChannelModule } from '../telegram-channel/telegram-channel.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([User, UserFollow, ZcTransaction, ZcStoreItem, DailyTaskProgress, UserNotification, PushDevice, CommunityPost, CommunityPostLike, CommunityPostComment, CommunityPostSave, CommunityStory, CommunityStoryView, DirectConversation, DirectMessage]), AuthModule, TelegramChannelModule, NotificationsModule],
+  imports: [TypeOrmModule.forFeature([User, UserFollow, ZcTransaction, ZcStoreItem, ZcCosmeticProduct, DailyTaskProgress, UserNotification, PushDevice, CommunityPost, CommunityPostLike, CommunityPostComment, CommunityPostSave, CommunityStory, CommunityStoryView, DirectConversation, DirectMessage]), AuthModule, TelegramChannelModule, NotificationsModule],
   controllers: [DirectMessagesController, CommunityLearningController, CommunityController, CommunityPlaybackController, UsersController, ZcWalletController, ZcStoreController, DailyTasksController, NotificationsController, InternalReleaseNotificationsController],
   providers: [CommunityStorageService, CommunityLearningService, CommunityService, UsersService, ZcWalletService, ZcStoreService, DailyTasksService, DirectMessagesService, DirectMessagesGateway],
   exports: [UsersService, ZcWalletService, ZcStoreService, DailyTasksService],

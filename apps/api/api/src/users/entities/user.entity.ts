@@ -86,6 +86,9 @@ export class User {
   @Column({ type: 'varchar', length: 60, nullable: true })
   profileBadge: string | null;
 
+  @Column({ type: 'jsonb', default: () => "'{}'::jsonb" })
+  equippedCosmetics: Record<string, { itemId: string; value?: string; previewAssetKey?: string | null; animationAssetKey?: string | null; assetFormat?: string }> = {};
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 

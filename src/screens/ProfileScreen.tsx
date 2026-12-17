@@ -12,6 +12,7 @@ import BookWingsAvatar from '../components/BookWingsAvatar';
 import LaurelWreathAvatar from '../components/LaurelWreathAvatar';
 import ProfileAtmosphere from '../components/ProfileAtmosphere';
 import AvatarFrame from '../components/AvatarFrame';
+import ProfileWings from '../components/ProfileWings';
 import { getProfileAchievements } from '../utils/profileAchievements';
 
 import { useAuth } from '../context/AuthContext';
@@ -20,7 +21,7 @@ import { followUser, getPublicUserProfile, getUserSuggestions, type PublicUser, 
 import { getLearningHistory, getLearningHistoryItem, getLearningStats, type LearningHistoryItem, type LearningHistorySummary, type LearningStats } from '../services/learningService';
 import { getDailyTasks, claimDailyTask, type DailyTask } from '../services/dailyTasksService';
 import { getCommunityUserPosts, type CommunityPost } from '../services/communityService';
-import { deleteZcStoreInventoryItem, getZcStoreCatalog, getZcStoreInventory, type ZcStoreInventoryItem } from '../services/zcStoreService';
+import { equipZcStoreItem, getZcStoreCatalog, getZcStoreInventory, unequipZcStoreItem, type ZcStoreInventoryItem } from '../services/zcStoreService';
 
 interface ProfileScreenProps {
   onClosePress?: () => void;
@@ -189,25 +190,21 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
     return () => { active = false; };
   }, [activeTab]);
 
-  const confirmDeleteShopItem = (item: ZcStoreInventoryItem) => {
-    Alert.alert(
-      'Mahsulotni o‘chirish',
-      'Bu mahsulot inventaringizdan butunlay o‘chadi. ZC qaytarilmaydi. Davom etasizmi?',
-      [
-        { text: 'Bekor qilish', style: 'cancel' },
-        { text: 'O‘chirish', style: 'destructive', onPress: () => {
-          setDeletingShopItemId(item.itemId);
-          deleteZcStoreInventoryItem(item.itemId)
-            .then(() => {
-              setShopInventory((current) => current.filter((entry) => entry.itemId !== item.itemId));
-              showLocalizedAlert('O‘chirildi', 'Mahsulot inventardan olib tashlandi.');
-              void refreshUser();
-            })
-            .catch((error) => showLocalizedAlert('Xatolik', error instanceof Error ? error.message : 'Mahsulotni o‘chirib bo‘lmadi'))
-            .finally(() => setDeletingShopItemId(null));
-        } },
-      ],
-    );
+  const toggleShopCosmetic = async (item: ZcStoreInventoryItem) => {
+    if (deletingShopItemId) return;
+    setDeletingShopItemId(item.itemId);
+    try {
+      if (item.equipped) await unequipZcStoreItem(item.itemId);
+      else await equipZcStoreItem(item.itemId);
+      const [inventory, catalog] = await Promise.all([getZcStoreInventory(), getZcStoreCatalog()]);
+      setShopInventory(inventory);
+      setShopProductNames(Object.fromEntries(catalog.items.map((product) => [product.id, product.name])));
+      await refreshUser();
+    } catch (error) {
+      showLocalizedAlert('Profil bezagi', error instanceof Error ? error.message : 'Holatni yangilab bo‘lmadi');
+    } finally {
+      setDeletingShopItemId(null);
+    }
   };
 
   useEffect(() => {
@@ -409,7 +406,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
         style={StyleSheet.absoluteFill}
       />
       <View pointerEvents="none" style={styles.atmosphereClip}>
-        <ProfileAtmosphere value={user.profileFrame} active={effectsVisible} reducedMotion={reduceMotion} />
+        <ProfileAtmosphere value={user.equippedCosmetics?.auras?.value ?? user.profileFrame} active={effectsVisible} reducedMotion={reduceMotion} />
       </View>
       <Animated.ScrollView
         onScroll={dockScrollHandler}
@@ -434,6 +431,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
         <View style={styles.identity}>
           <View style={styles.avatarColumn}>
             <View style={styles.avatarStage}>
+              {user.equippedCosmetics?.wings?.value ? <ProfileWings value={user.equippedCosmetics.wings.value} active={effectsVisible && !reduceMotion} /> : null}
               <View style={styles.avatarEffectStage}>
                 <AvatarFrame frame={user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={96} animated={effectsVisible && !reduceMotion}>
                 <View style={[styles.avatarWrap, user.avatarDecoration === 'laurel_wreath' && styles.avatarWrapLaurel]}>
@@ -714,12 +712,12 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
                   </View>
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="Mahsulotni inventardan o‘chirish"
+                    accessibilityLabel={item.equipped ? 'Bezakni yechish' : 'Bezakni taqish'}
                     disabled={deletingShopItemId === item.itemId}
-                    onPress={() => confirmDeleteShopItem(item)}
+                    onPress={() => void toggleShopCosmetic(item)}
                     style={{ padding: 9, borderRadius: 11, backgroundColor: 'rgba(224, 75, 91, 0.12)' }}
                   >
-                    {deletingShopItemId === item.itemId ? <ActivityIndicator size="small" color="#E45D6D" /> : <Ionicons name="trash-outline" size={18} color="#E45D6D" />}
+                    {deletingShopItemId === item.itemId ? <ActivityIndicator size="small" color={C.purple} /> : <Ionicons name={item.equipped ? 'checkmark-circle' : 'shirt-outline'} size={18} color={item.equipped ? '#218765' : C.purple} />}
                   </Pressable>
                 </View>
               ))}

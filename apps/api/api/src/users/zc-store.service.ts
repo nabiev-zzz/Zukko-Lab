@@ -1,137 +1,30 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { User } from './entities/user.entity';
 import { ZcTransaction } from './entities/zc-transaction.entity';
 import { ZcStoreItem } from './entities/zc-store-item.entity';
-
-type StoreKind = 'frame' | 'decoration' | 'badge';
-type StoreProduct = { id: string; name: string; description: string; kind: StoreKind; value: string; price: number };
-
-const PRODUCTS: StoreProduct[] = [
-  { id: 'frame_aurora', name: 'Aurora ramkasi', description: 'Profil uchun yorqin aurora ramkasi', kind: 'frame', value: 'aurora', price: 150 },
-  { id: 'frame_royal', name: 'Royal ramkasi', description: 'Oltin tusli qirollik ramkasi', kind: 'frame', value: 'royal', price: 250 },
-  { id: 'frame_ocean', name: 'Ocean ramkasi', description: 'Moviy okean uslubidagi ramka', kind: 'frame', value: 'ocean', price: 200 },
-  { id: 'effect_neon3d', name: 'Neon 3D', description: 'Binafsha neon yaltirashli 3D profil effekti', kind: 'frame', value: 'neon3d', price: 450 },
-  { id: 'effect_inferno3d', name: 'Inferno 3D', description: 'Olovrang hajmli 3D effekt', kind: 'frame', value: 'inferno3d', price: 500 },
-  { id: 'effect_frost3d', name: 'Frost 3D', description: 'Muzdek moviy 3D nur effekti', kind: 'frame', value: 'frost3d', price: 450 },
-  { id: 'effect_galaxy3d', name: 'Galaxy 3D', description: 'Kosmik binafsha-ko‘k 3D effekt', kind: 'frame', value: 'galaxy3d', price: 600 },
-  { id: 'decoration_crown', name: 'Toj bezagi', description: 'Avatar uchun toj belgisi', kind: 'decoration', value: 'crown', price: 350 },
-  { id: 'decoration_laurel', name: 'Laurel bezagi', description: 'Avatar uchun dafna yaprog‘i', kind: 'decoration', value: 'laurel', price: 180 },
-  { id: 'decoration_star', name: 'Yulduz bezagi', description: 'Avatar uchun yulduz belgisi', kind: 'decoration', value: 'star', price: 120 },
-  { id: 'decoration_book_wings', name: 'Kitob qanotlari', description: 'Profil avataringizni harakatlanuvchi kitob qanotlari, bitiruv qalpog‘i va yaltiraydigan yulduzlar bilan bezaydi', kind: 'decoration', value: 'book_wings', price: 850 },
-  { id: 'decoration_laurel_wreath', name: 'Dafna toji', description: 'Profil avataringizni o‘sib ochiladigan yashil dafna shoxlari va mayin zumrad nuri bilan bezaydi', kind: 'decoration', value: 'laurel_wreath', price: 650 },
-  { id: 'badge_snow_orbit', name: 'Qorli Afsona', description: 'Avatar atrofida haqiqiy muz kristallari va mayin qor zarralari aylanadigan jonli ramka', kind: 'frame', value: 'snow_orbit', price: 1500 },
-  { id: 'badge_legend', name: 'Legend nishoni', description: 'Profilingizda afsonaviy bilimdon nishoni', kind: 'badge', value: 'legend', price: 700 },
-  { id: 'badge_champion', name: 'Champion nishoni', description: 'G‘oliblar uchun oltin chempion belgisi', kind: 'badge', value: 'champion', price: 550 },
-  { id: 'badge_scholar', name: 'Scholar nishoni', description: 'Bilim va izlanish ramzi', kind: 'badge', value: 'scholar', price: 350 },
-  { id: 'badge_streak', name: 'Streak nishoni', description: 'Doimiy faollik uchun olov belgisi', kind: 'badge', value: 'streak', price: 300 },
-  { id: 'badge_mythic', name: 'Mythic kristall nishoni', description: 'Binafsha ametist, hajmli kristall va sirli nur animatsiyasi', kind: 'badge', value: 'mythic', price: 950 },
-  { id: 'badge_phoenix', name: 'Phoenix nishoni', description: 'Olovli feniks kuchi va jonli alangali metall medal', kind: 'badge', value: 'phoenix', price: 1100 },
-  { id: 'badge_cyber', name: 'Cyber core nishoni', description: 'Neon moviy texno medal va aylanuvchi energiya halqasi', kind: 'badge', value: 'cyber', price: 1050 },
-  { id: 'badge_celestial', name: 'Celestial nishoni', description: 'Yulduzli kosmik medal, mayin pushti nur va yaltirash', kind: 'badge', value: 'celestial', price: 1250 },
-];
-
+import { ZcCosmeticProduct, CosmeticCategory, CosmeticRarity, CosmeticAssetFormat } from './entities/zc-cosmetic-product.entity';
+import { CommunityStorageService } from './community-storage.service';
+type ProductInput={id?:string;name:string;description?:string;category:CosmeticCategory;rarity:CosmeticRarity;value?:string;price:number;assetFormat?:CosmeticAssetFormat;previewAssetKey?:string|null;animationAssetKey?:string|null;previewUrl?:string|null;animationUrl?:string|null;isActive?:boolean};
 @Injectable()
 export class ZcStoreService {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
-
-  async catalog(userId: string) {
-    const owned = await this.dataSource.getRepository(ZcStoreItem).find({ where: { userId } });
-    const ownedIds = new Set(owned.map((item) => item.itemId));
-    return {
-      currency: 'ZC',
-      items: PRODUCTS.map((product) => ({ ...product, owned: ownedIds.has(product.id) })),
-    };
-  }
-
-  async inventory(userId: string) {
-    return this.dataSource.getRepository(ZcStoreItem).find({
-      where: { userId },
-      order: { purchasedAt: 'DESC' },
-    });
-  }
-
-  async deleteInventoryItem(userId: string, itemId: string) {
-    const itemRepo = this.dataSource.getRepository(ZcStoreItem);
-    const ownedItem = await itemRepo.findOne({ where: { userId, itemId } });
-    if (!ownedItem) throw new NotFoundException('Sotib olingan mahsulot topilmadi');
-
-    await this.dataSource.transaction(async (manager) => {
-      const user = await manager.findOne(User, { where: { id: userId }, lock: { mode: 'pessimistic_write' } });
-      if (!user) throw new NotFoundException('Foydalanuvchi topilmadi');
-
-      const product = PRODUCTS.find((entry) => entry.id === ownedItem.itemId);
-      if (product?.kind === 'frame' && user.profileFrame === product.value) user.profileFrame = null;
-      if (ownedItem.itemId === 'badge_snow_orbit' && user.profileBadge === 'snow_orbit') user.profileBadge = null;
-      if (product?.kind === 'decoration' && user.avatarDecoration === product.value) user.avatarDecoration = null;
-      if (product?.kind === 'badge' && user.profileBadge === product.value) user.profileBadge = null;
-
-      await manager.save(User, user);
-      await manager.remove(ZcStoreItem, ownedItem);
-    });
-
-    return { deleted: true, itemId };
-  }
-
-  async purchase(userId: string, itemId: string) {
-    const product = PRODUCTS.find((item) => item.id === itemId);
-    if (!product) throw new NotFoundException('Do‘kon mahsuloti topilmadi');
-
-    return this.dataSource.transaction(async (manager) => {
-      const user = await manager.findOne(User, {
-        where: { id: userId },
-        lock: { mode: 'pessimistic_write' },
-      });
-      if (!user) throw new NotFoundException('Foydalanuvchi topilmadi');
-
-      const itemRepo = manager.getRepository(ZcStoreItem);
-      const alreadyOwned = await itemRepo.findOne({ where: { userId, itemId } });
-      if (alreadyOwned) {
-        return { purchased: false, alreadyOwned: true, item: product, balance: user.zcBalance };
-      }
-
-      const balance = Number(user.zcBalance ?? 0);
-      if (!Number.isSafeInteger(balance) || balance < product.price) {
-        throw new BadRequestException('ZC balansi xarid uchun yetarli emas');
-      }
-
-      user.zcBalance = balance - product.price;
-
-      // Every successful Shop purchase clears the currently equipped 3D effect
-      // and profile badge. Purchased cosmetics remain in inventory and can be
-      // equipped later from the collection screen.
-      if (user.profileFrame?.endsWith('3d')) user.profileFrame = null;
-      user.profileBadge = null;
-
-      // Standard frames and avatar decorations may still be equipped on purchase.
-      // 3D effects and badges are deliberately not auto-equipped.
-      if (product.kind === 'frame' && !product.value.endsWith('3d')) user.profileFrame = product.value;
-      else if (product.kind === 'decoration') user.avatarDecoration = product.value;
-
-      await manager.save(User, user);
-      await manager.save(ZcTransaction, manager.create(ZcTransaction, {
-        userId,
-        type: 'debit',
-        amount: product.price,
-        balanceAfter: user.zcBalance,
-        reason: `Do‘kon: ${product.name}`,
-        idempotencyKey: `store:${userId}:${itemId}`,
-      }));
-      await itemRepo.save(itemRepo.create({
-        userId,
-        itemId: product.id,
-        kind: product.kind,
-        price: product.price,
-      }));
-
-      return {
-        purchased: true,
-        alreadyOwned: false,
-        item: product,
-        balance: user.zcBalance,
-        equipped: true,
-      };
-    });
-  }
+ constructor(@InjectDataSource() private readonly db:DataSource,private readonly storage:CommunityStorageService){}
+ private async signed(key?:string|null){if(!key)return null;try{return this.storage.sign('GET',key,604800)}catch{return null}}
+ private async view(p:ZcCosmeticProduct,owned:Set<string>){const kind=p.category==='wings'?'wings':p.category==='auras'?'aura':p.category==='badges'?'badge':p.category==='frames'?'frame':'decoration';return {...p,kind,previewUrl:p.previewUrl||await this.signed(p.previewAssetKey),animationUrl:p.animationUrl||await this.signed(p.animationAssetKey),owned:owned.has(p.id)}}
+ async catalog(uid:string){const [products,owned]=await Promise.all([this.db.getRepository(ZcCosmeticProduct).find({where:{isActive:true},order:{createdAt:'DESC'}}),this.db.getRepository(ZcStoreItem).find({where:{userId:uid}})]);const ids=new Set(owned.map(x=>x.itemId));return {currency:'ZC',categories:['wings','frames','badges','auras','decorations'],items:await Promise.all(products.map(p=>this.view(p,ids)))}}
+ async inventory(uid:string){const [items,products,user]=await Promise.all([this.db.getRepository(ZcStoreItem).find({where:{userId:uid},order:{purchasedAt:'DESC'}}),this.db.getRepository(ZcCosmeticProduct).find(),this.db.getRepository(User).findOne({where:{id:uid}})]);const byId=new Map(products.map(p=>[p.id,p]));const equipped=(user?.equippedCosmetics??{}) as Record<string,{itemId?:string}>;return Promise.all(items.map(async i=>{const p=byId.get(i.itemId);const legacyEquipped=Boolean(p&&((p.category==='frames'&&user?.profileFrame===p.value)||(p.category==='badges'&&user?.profileBadge===p.value)||(p.category==='decorations'&&user?.avatarDecoration===p.value)||(p.category==='auras'&&user?.profileFrame===p.value)));return {...i,product:p?await this.view(p,new Set([i.itemId])):null,equipped:Boolean(p&&(equipped[p.category]?.itemId===p.id||legacyEquipped))}}))}
+ async purchase(uid:string,itemId:string){return this.db.transaction(async m=>{const user=await m.findOne(User,{where:{id:uid},lock:{mode:'pessimistic_write'}});if(!user)throw new NotFoundException('Foydalanuvchi topilmadi');const p=await m.findOne(ZcCosmeticProduct,{where:{id:itemId,isActive:true}});if(!p)throw new NotFoundException('Mahsulot topilmadi yoki sotuvda emas');const repo=m.getRepository(ZcStoreItem);if(await repo.findOne({where:{userId:uid,itemId}}))return {purchased:false,alreadyOwned:true,item:p,balance:user.zcBalance};const balance=Number(user.zcBalance??0);if(!Number.isSafeInteger(balance)||balance<p.price)throw new BadRequestException('ZC balansi xarid uchun yetarli emas');user.zcBalance=balance-p.price;const kind=p.category==='wings'?'wings':p.category==='auras'?'aura':p.category==='badges'?'badge':p.category==='frames'?'frame':'decoration';await m.save(User,user);await m.save(ZcTransaction,m.create(ZcTransaction,{userId:uid,type:'debit',amount:p.price,balanceAfter:user.zcBalance,reason:`Kosmetika: ${p.name}`,idempotencyKey:`cosmetic:${uid}:${itemId}:${randomUUID()}`}));await repo.save(repo.create({userId:uid,itemId:p.id,kind,price:p.price}));return {purchased:true,alreadyOwned:false,item:p,balance:user.zcBalance,equipped:false}})}
+ async equip(uid:string,itemId:string){return this.db.transaction(async m=>{const u=await m.findOne(User,{where:{id:uid},lock:{mode:'pessimistic_write'}});if(!u)throw new NotFoundException('Foydalanuvchi topilmadi');if(!await m.findOne(ZcStoreItem,{where:{userId:uid,itemId}}))throw new BadRequestException('Buyum inventaringizda mavjud emas');const p=await m.findOne(ZcCosmeticProduct,{where:{id:itemId}});if(!p)throw new NotFoundException('Kosmetika topilmadi');const slots=(u.equippedCosmetics??{}) as Record<string,any>;slots[p.category]={itemId:p.id,value:p.value,previewAssetKey:p.previewAssetKey,animationAssetKey:p.animationAssetKey,assetFormat:p.assetFormat};u.equippedCosmetics=slots;if(p.category==='frames')u.profileFrame=p.value;if(p.category==='badges')u.profileBadge=p.value;if(p.category==='decorations')u.avatarDecoration=p.value;await m.save(User,u);return {equipped:true,category:p.category,itemId,equippedCosmetics:u.equippedCosmetics}})}
+ async unequip(uid:string,itemId:string){return this.db.transaction(async m=>{const u=await m.findOne(User,{where:{id:uid},lock:{mode:'pessimistic_write'}});if(!u)throw new NotFoundException('Foydalanuvchi topilmadi');if(!await m.findOne(ZcStoreItem,{where:{userId:uid,itemId}}))throw new BadRequestException('Buyum inventaringizda mavjud emas');const p=await m.findOne(ZcCosmeticProduct,{where:{id:itemId}});if(!p)throw new NotFoundException('Kosmetika topilmadi');const slots=(u.equippedCosmetics??{}) as Record<string,any>;if(slots[p.category]?.itemId===itemId)delete slots[p.category];u.equippedCosmetics=slots;if(p.category==='frames'&&u.profileFrame===p.value)u.profileFrame=null;if(p.category==='badges'&&u.profileBadge===p.value)u.profileBadge=null;if(p.category==='decorations'&&u.avatarDecoration===p.value)u.avatarDecoration=null;await m.save(User,u);return {equipped:false,category:p.category,itemId,equippedCosmetics:u.equippedCosmetics}})}
+ async deleteInventoryItem(uid:string,itemId:string){return this.unequip(uid,itemId)}
+ private async verifyAsset(uid:string,key?:string|null){if(!key)return;if(!key.startsWith('community/'+uid+'/'))throw new BadRequestException('Asset fayl administratorga tegishli emas');const response=await fetch(this.storage.sign('HEAD',key,300),{method:'HEAD'});if(!response.ok)throw new BadRequestException('Yuklangan asset serverda topilmadi');}
+ private async admin(uid:string){const u=await this.db.getRepository(User).findOne({where:{id:uid}});if(!u||u.role!=='admin'||u.status!=='active')throw new ForbiddenException('Faqat administrator bu amalni bajarishi mumkin');return u}
+ async presignAsset(uid:string,fileName:string,contentType:string){await this.admin(uid);const map:Record<string,string>={'image/png':'png','image/webp':'webp','image/svg+xml':'svg','application/json':'json','application/octet-stream':'lottie'};const ext=map[contentType];if(!ext||!/^[a-zA-Z0-9._-]{1,100}$/.test(fileName))throw new BadRequestException('Fayl formati yoki nomi noto‘g‘ri');const key=this.storage.createKey(uid,ext);return {key,uploadUrl:this.storage.sign('PUT',key,900),expiresIn:900}}
+ async adminCatalog(uid:string){await this.admin(uid);const rows=await this.db.getRepository(ZcCosmeticProduct).find({order:{createdAt:'DESC'}});return Promise.all(rows.map(async p=>({...p,kind:p.category==='wings'?'wings':p.category==='auras'?'aura':p.category==='badges'?'badge':p.category==='frames'?'frame':'decoration',previewUrl:p.previewUrl||await this.signed(p.previewAssetKey),animationUrl:p.animationUrl||await this.signed(p.animationAssetKey)})))}
+ async createProduct(uid:string,input:ProductInput){await this.admin(uid);this.validate(input);await this.verifyAsset(uid,input.previewAssetKey);await this.verifyAsset(uid,input.animationAssetKey);const id=input.id?.trim()||`cosmetic_${input.category}_${input.name.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,32)}_${randomUUID().slice(0,8)}`;const r=this.db.getRepository(ZcCosmeticProduct);if(await r.exists({where:{id}}))throw new BadRequestException('Bu kosmetika ID mavjud');return r.save(r.create({...input,id,description:input.description??'',value:input.value??id,isActive:input.isActive??true}))}
+ async updateProduct(uid:string,id:string,input:Partial<ProductInput>){await this.admin(uid);await this.verifyAsset(uid,input.previewAssetKey);await this.verifyAsset(uid,input.animationAssetKey);const r=this.db.getRepository(ZcCosmeticProduct);const p=await r.findOne({where:{id}});if(!p)throw new NotFoundException('Kosmetika topilmadi');Object.assign(p,input);this.validate({name:p.name,price:p.price,category:p.category,rarity:p.rarity,...input});return r.save(p)}
+ private validate(p:ProductInput){if(!p.name?.trim()||p.name.trim().length>120)throw new BadRequestException('Nomi 1–120 belgi bo‘lsin');if(!['wings','frames','badges','auras','decorations'].includes(p.category)||!['rare','epic','legendary','premium'].includes(p.rarity))throw new BadRequestException('Kategoriya yoki daraja noto‘g‘ri');if(!Number.isSafeInteger(p.price)||p.price<=0)throw new BadRequestException('Narx musbat butun ZC bo‘lsin');if(p.previewUrl&&!/^https:\/\//i.test(p.previewUrl))throw new BadRequestException('Preview URL HTTPS bo‘lishi kerak');if(p.animationUrl&&!/^https:\/\//i.test(p.animationUrl))throw new BadRequestException('Animatsiya URL HTTPS bo‘lishi kerak')}
+ async getAssetRedirect(key:string){if(!key||!/^community\/[A-Za-z0-9_-]{1,128}\/[A-Za-z0-9._-]{1,120}$/.test(key))throw new NotFoundException('Asset topilmadi');if(!await this.db.getRepository(ZcCosmeticProduct).exists({where:[{previewAssetKey:key},{animationAssetKey:key}]}))throw new NotFoundException('Asset topilmadi');return this.storage.sign('GET',key,900)}
 }

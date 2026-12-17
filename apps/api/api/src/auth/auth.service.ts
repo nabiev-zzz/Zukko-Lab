@@ -85,6 +85,7 @@ export class AuthService {
       profileBackground: user.profileBackground,
       avatarDecoration: user.avatarDecoration,
       profileBadge: user.profileBadge === 'snow_orbit' ? null : user.profileBadge,
+      equippedCosmetics: user.equippedCosmetics ?? {},
       createdAt: user.createdAt,
     };
   }

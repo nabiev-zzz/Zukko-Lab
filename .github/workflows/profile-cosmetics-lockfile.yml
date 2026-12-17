@@ -1,0 +1,45 @@
+name: Regenerate cosmetics feature lockfile
+on:
+  push:
+    branches:
+      - feature/profile-cosmetics-system
+    paths:
+      - package.json
+      - package-lock.json
+      - .github/workflows/profile-cosmetics-lockfile.yml
+permissions:
+  contents: write
+concurrency:
+  group: zukkolab-profile-cosmetics-lockfile
+  cancel-in-progress: false
+jobs:
+  lock-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/profile-cosmetics-system
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Regenerate lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify clean installation
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already current."
+            exit 0
+          fi
+          git commit -m "chore: align Expo SDK 58 lockfile for profile cosmetics"
+          git push origin HEAD:feature/profile-cosmetics-system

@@ -39,6 +39,7 @@ import { AddDirectMessageVoice20261128100000 } from './database/migrations/AddDi
 import { AddDirectMessageIdempotency20261128130000 } from './database/migrations/AddDirectMessageIdempotency';
 import { AddDirectMessageModeration20261128150000 } from './database/migrations/AddDirectMessageModeration';
 import { CreateZcStoreItems20261126020000 } from './database/migrations/CreateZcStoreItems';
+import { CreateProfileCosmetics20261218030000 } from './database/migrations/CreateProfileCosmetics20261218030000';
 import { CreateDailyTaskProgress20261126030000 } from './database/migrations/CreateDailyTaskProgress';
 import { AddZcProfileBadges20261126040000 } from './database/migrations/AddZcProfileBadges';
 import { AddBattleMatchRankChanges20261124040000 } from './database/migrations/AddBattleMatchRankChanges';
@@ -103,6 +104,7 @@ import { CreateBattleQuestions20261122220000 } from './battle/database/CreateBat
         CreateZcStoreItems20261126020000,
         CreateDailyTaskProgress20261126030000,
         AddZcProfileBadges20261126040000,
+        CreateProfileCosmetics20261218030000,
         CreateBattleMatches20261122210000,
         CreateBattleQuestions20261122220000,
         AddBattleMatchRankChanges20261124040000,
