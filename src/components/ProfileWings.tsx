@@ -21,4 +21,4 @@ export default function ProfileWings({value,active=true,assetKey}:{value:string;
   <View style={[styles.glow,{backgroundColor:colors.glow}]}/>
  </View>
 }
-const styles=StyleSheet.create({root:{position:'absolute',width:186,height:112,left:-29,top:8,alignItems:'center',justifyContent:'center',zIndex:0,overflow:'visible'},wing:{position:'absolute',top:9,width:78,height:91,borderRadius:50,overflow:'visible'},assetStage:{position:'absolute',width:186,height:112,left:-29,top:0},assetImage:{width:'100%',height:'100%'},left:{left:0},right:{right:0},glow:{position:'absolute',width:65,height:65,borderRadius:50,opacity:.09,zIndex:-1}});
+const styles=StyleSheet.create({root:{position:'absolute',width:186,height:112,left:-29,top:8,alignItems:'center',justifyContent:'center',zIndex:0,overflow:'visible'},wing:{position:'absolute',top:9,width:78,height:91,borderRadius:50,overflow:'visible'},assetStage:{position:'absolute',width:186,height:112,left:0,top:0},assetImage:{width:'100%',height:'100%'},left:{left:0},right:{right:0},glow:{position:'absolute',width:65,height:65,borderRadius:50,opacity:.09,zIndex:-1}});
