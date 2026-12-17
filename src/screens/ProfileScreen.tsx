@@ -432,7 +432,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
         <View style={styles.identity}>
           <View style={styles.avatarColumn}>
             <View style={styles.avatarStage}>
-              {user.equippedCosmetics?.wings?.value ? <ProfileWings value={user.equippedCosmetics.wings.value} active={effectsVisible && !reduceMotion} /> : null}
+              {user.equippedCosmetics?.wings?.value ? <ProfileWings value={user.equippedCosmetics.wings.value} assetKey={user.equippedCosmetics.wings.previewAssetKey} active={effectsVisible && !reduceMotion} /> : null}
               {user.equippedCosmetics?.badges?.value || user.profileBadge ? <ProfileBadge value={user.equippedCosmetics?.badges?.value ?? user.profileBadge ?? 'legend'} /> : null}
               <View style={styles.avatarEffectStage}>
                 <AvatarFrame frame={user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={96} animated={effectsVisible && !reduceMotion}>
