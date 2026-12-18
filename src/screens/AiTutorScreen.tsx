@@ -337,7 +337,7 @@ export default function AiTutorScreen({
       'Yo‘l xaritasi va joriy bosqichni eslab qol. Har bosqich yakunida bilimni tekshir va “Keyingi bosqichga o‘tamizmi?” deb so‘ra. Faqat o‘quvchi rozilik bildirganda keyingisiga o‘t. “Osonroq”, “qiyinroq”, “misol”, “ishora”, “test”, “davom et” va “to‘xtat” buyruqlariga moslash.',
       'Barcha bosqichlar tugagach, qisqa takrorlash va yakuniy mashq bilan bilimni tekshir. Chat ichida alohida 5–10 savollik test tuzma, chunki ilova test ekranini ochadi. Faqat barcha bosqichlar va yakuniy mashq tugagach, javobning oxirgi qatoriga aynan [ZUKKOLAB_LESSON_COMPLETE] markerini qo‘sh. Dars tugamaguncha marker qo‘shma.',
       'Birinchi javobni darajani aniqlash savoli bilangina tugatma. Tanlangan mavzu doirasida qol. O‘quvchi savol yoki mashq javobi bersa, avtomatik keyingi bosqichga o‘tma.',
-    ].join('\\n');
+    ].join('\n');
     const temporaryId = `lesson-intro-${Date.now()}`;
     setMessages([{ id: temporaryId, userId: '', role: 'user', content: `Darsni boshlaymiz: ${lessonContext.topicName}`, createdAt: new Date().toISOString() }]);
     void submitMessage(prompt, temporaryId, `Darsni boshlaymiz: ${lessonContext.topicName}`);
