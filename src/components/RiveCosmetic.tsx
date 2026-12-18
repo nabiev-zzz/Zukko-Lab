@@ -6,6 +6,7 @@ type Props = {
   source: string;
   style?: StyleProp<ViewStyle>;
   paused?: boolean;
+  fallback?: React.ReactNode;
 };
 
 /**
@@ -13,11 +14,11 @@ type Props = {
  * The .riv file owns the artwork and state-machine motion; this component
  * deliberately does not fake missing animation with drawn placeholders.
  */
-export default function RiveCosmetic({ source, style, paused = false }: Props) {
+export default function RiveCosmetic({ source, style, paused = false, fallback = null }: Props) {
   const { riveFile } = useRiveFile({ url: source });
 
   if (!riveFile) {
-    return <View pointerEvents="none" style={[styles.loading, style]} />;
+    return <View pointerEvents="none" style={[styles.loading, style]}>{fallback}</View>;
   }
 
   return (
