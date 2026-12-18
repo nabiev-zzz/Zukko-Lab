@@ -1339,6 +1339,9 @@ function AppContent() {
           dockStretch={dockStretch}
           onMatchActiveChange={setBattleMatchActive}
         />
+      ) : showShop ? (
+        // The cosmetics shop owns the full viewport so its catalogue scrolls above the system safe area.
+        renderOtherTab()
       ) : tab === 'profile' && selectedPublicUsername === null ? (
         // The signed-in profile owns the full viewport; nesting it in the
         // home ScrollView adds an unwanted inset frame and constrains its width.
@@ -1375,7 +1378,7 @@ function AppContent() {
       </Animated.ScrollView>
       )}
       {/* Full-screen AI Tutor route owns the viewport; the dock returns on back navigation. */}
-      {!battleMatchActive && !showNotificationCenter && !isTutorRoute && !(tab === 'profile' && selectedPublicUsername !== null) && !(selectedTopic && selectedSubject && learningLessonMode) && (
+      {!battleMatchActive && !showNotificationCenter && !isTutorRoute && !showShop && !(tab === 'profile' && selectedPublicUsername !== null) && !(selectedTopic && selectedSubject && learningLessonMode) && (
         <Animated.View
           pointerEvents="box-none"
           entering={FadeInUp.duration(200)}
