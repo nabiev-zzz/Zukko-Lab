@@ -1137,6 +1137,15 @@ export default function AiTutorScreen({
             returnKeyType="default"
           />
           <Pressable
+            onPress={showTutorMenu}
+            disabled={sending || voiceBusy}
+            style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: voiceConversationEnabled ? colors.primarySoft : colors.surfaceElevated, borderWidth: 1, borderColor: voiceConversationEnabled ? colors.primary : colors.border }}
+            accessibilityRole="button"
+            accessibilityLabel="Ovozli suhbat sozlamalari"
+          >
+            <Ionicons name="chatbubbles-outline" size={17} color={voiceConversationEnabled ? colors.primary : colors.textMuted} />
+          </Pressable>
+          <Pressable
             onPress={() => input.trim() ? void handleSend() : void toggleVoiceInput()}
             disabled={sending || voiceBusy}
             style={({ pressed }) => [styles.sendButton, pressed && styles.pressed, !input.trim() && styles.micButton]}
