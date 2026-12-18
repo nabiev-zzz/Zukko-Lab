@@ -41,7 +41,9 @@ export default function ProfileAtmosphere({ value, active = true, reducedMotion 
   const orbitStyle = useAnimatedStyle(() => ({ opacity: active ? (reducedMotion ? 0.12 : 0.1 + pulse.value * 0.2) : 0, transform: [{ rotate: rotation.value + 'deg' }, { translateY: drift.value * 5 }] }));
   const glowStyle = useAnimatedStyle(() => ({ opacity: active ? (reducedMotion ? 0.1 : 0.08 + pulse.value * 0.16) : 0, transform: [{ scale: 0.94 + pulse.value * 0.06 }] }));
 
-  const riveSource = animationUrl || (animationAssetKey ? `${API_BASE_URL}/api/store/zc/assets?key=${encodeURIComponent(animationAssetKey)}` : null);\n  if (assetFormat === 'rive' && riveSource) return <RiveCosmetic source={riveSource} paused={!active || reducedMotion} style={styles.overlay} />;\n  if (!colors) return null;
+  const riveSource = animationUrl || (animationAssetKey ? `${API_BASE_URL}/api/store/zc/assets?key=${encodeURIComponent(animationAssetKey)}` : null);
+  if (assetFormat === 'rive' && riveSource) return <RiveCosmetic source={riveSource} paused={!active || reducedMotion} style={styles.overlay} />;
+  if (!colors) return null;
   return (
     <View pointerEvents="none" style={styles.overlay}>
       <Animated.View style={[styles.orbit, orbitStyle]}>
