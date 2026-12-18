@@ -140,6 +140,96 @@ function HolidayOverlay() {
   );
 }
 
+function StartupIntro({ backgroundColor, isDark }: { backgroundColor: string; isDark: boolean }) {
+  const rotation = useSharedValue(0);
+  const pulse = useSharedValue(0);
+
+  useEffect(() => {
+    rotation.value = withRepeat(withTiming(1, { duration: 2200 }), -1, false);
+    pulse.value = withRepeat(withTiming(1, { duration: 1050 }), -1, true);
+  }, [rotation, pulse]);
+
+  const orbitStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rotation.value * 360}deg` }],
+  }));
+  const logoStyle = useAnimatedStyle(() => ({
+    opacity: 0.92 + pulse.value * 0.08,
+    transform: [{ scale: 0.96 + pulse.value * 0.06 }],
+  }));
+
+  return (
+    <SafeAreaView
+      style={{ flex: 1, backgroundColor: '#080D1D' }}
+      edges={['top', 'bottom']}
+    >
+      <StatusBar style="light" />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 168, height: 168, alignItems: 'center', justifyContent: 'center' }}>
+          <Animated.View
+            style={[
+              {
+                position: 'absolute',
+                width: 150,
+                height: 150,
+                borderRadius: 75,
+                borderWidth: 2,
+                borderColor: 'rgba(125, 140, 255, 0.18)',
+                borderTopColor: '#FFC233',
+                borderRightColor: '#7D8CFF',
+              },
+              orbitStyle,
+            ]}
+          />
+          <Animated.View
+            style={[
+              {
+                width: 112,
+                height: 112,
+                borderRadius: 28,
+                overflow: 'hidden',
+                shadowColor: '#3346D9',
+                shadowOpacity: 0.38,
+                shadowRadius: 24,
+                elevation: 12,
+              },
+              logoStyle,
+            ]}
+          >
+            <Image
+              source={require('./assets/icon.png')}
+              style={{ width: '100%', height: '100%' }}
+              resizeMode="cover"
+              accessibilityLabel="ZukkoLab"
+            />
+          </Animated.View>
+        </View>
+        <NativeText
+          style={{
+            marginTop: 24,
+            color: '#FFFFFF',
+            fontSize: 25,
+            fontWeight: '800',
+            letterSpacing: 0.4,
+          }}
+        >
+          ZukkoLab
+        </NativeText>
+        <NativeText
+          style={{
+            marginTop: 8,
+            color: '#A9B4D8',
+            fontSize: 11,
+            fontWeight: '700',
+            letterSpacing: 2.2,
+          }}
+        >
+          BILIM SARI BIRGA
+        </NativeText>
+      </View>
+    </SafeAreaView>
+  );
+}
+
 function AppContent() {
   const {
     user,
@@ -947,18 +1037,7 @@ function AppContent() {
   };
 
   if (!ready || loading) {
-    return (
-      <SafeAreaView
-        style={[styles.loadingScreen, { backgroundColor }]}
-        edges={['top', 'bottom']}
-      >
-        <StatusBar style={isDark ? 'light' : 'dark'} />
-        <ActivityIndicator size="large" color="#A88FFF" />
-        <LocalizedText style={[styles.loadingText, { color: mutedColor }]}>
-          ZukkoLab yuklanmoqda...
-        </LocalizedText>
-      </SafeAreaView>
-    );
+    return <StartupIntro backgroundColor={backgroundColor} isDark={isDark} />;
   }
 
   const bottomInset = Math.max(insets.bottom, 8);
