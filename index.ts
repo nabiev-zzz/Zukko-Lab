@@ -13,9 +13,6 @@ function Root() {
   useEffect(() => {
     let active = true;
 
-    // Hide the native splash before loading the application bundle. If an
-    // application module fails during startup, the user sees an error screen
-    // instead of being trapped on the native logo indefinitely.
     void SplashScreen.hideAsync()
       .catch(() => undefined)
       .then(() => {
@@ -37,28 +34,28 @@ function Root() {
   }, []);
 
   if (startupError) {
-    return (
-      <View style={styles.screen}>
-        <Text style={styles.title}>ZukkoLab ishga tushmadi</Text>
-        <Text style={styles.message}>{startupError}</Text>
-      </View>
+    return React.createElement(
+      View,
+      { style: styles.screen },
+      React.createElement(Text, { style: styles.title }, 'ZukkoLab ishga tushmadi'),
+      React.createElement(Text, { style: styles.message }, startupError),
     );
   }
 
   if (!App) {
-    return (
-      <View style={styles.screen}>
-        <ActivityIndicator size="large" color="#FFC233" />
-        <Text style={styles.message}>ZukkoLab yuklanmoqda...</Text>
-      </View>
+    return React.createElement(
+      View,
+      { style: styles.screen },
+      React.createElement(ActivityIndicator, { size: 'large', color: '#FFC233' }),
+      React.createElement(Text, { style: styles.message }, 'ZukkoLab yuklanmoqda...'),
     );
   }
 
-  return (
-    <>
-      <App />
-      {UpdateGate ? <UpdateGate /> : null}
-    </>
+  return React.createElement(
+    React.Fragment,
+    null,
+    React.createElement(App),
+    UpdateGate ? React.createElement(UpdateGate) : null,
   );
 }
 
