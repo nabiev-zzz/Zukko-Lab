@@ -1,0 +1,44 @@
+name: Regenerate Rive runtime lockfile
+on:
+  push:
+    branches:
+      - feature/rive-premium-cosmetics
+    paths:
+      - package.json
+      - package-lock.json
+      - .github/workflows/rive-runtime-lockfile.yml
+permissions:
+  contents: write
+concurrency:
+  group: zukkolab-rive-runtime-lockfile
+  cancel-in-progress: false
+jobs:
+  lock-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout Rive feature branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/rive-premium-cosmetics
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Regenerate lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Verify clean install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "Lockfile already current."
+            exit 0
+          fi
+          git commit -m "chore: lock Rive runtime dependencies"
+          git push origin HEAD:feature/rive-premium-cosmetics
