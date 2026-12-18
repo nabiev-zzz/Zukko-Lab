@@ -1,6 +1,19 @@
 name: Rive Android native build check
 
 on:
+  push:
+    branches:
+      - feat/discord-grade-rive-cosmetics
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'app.json'
+      - 'src/components/RiveCosmetic.tsx'
+      - 'src/components/ProfileWings.tsx'
+      - 'src/components/AvatarFrame.tsx'
+      - 'src/components/ProfileBadge.tsx'
+      - 'src/components/ProfileAtmosphere.tsx'
+      - '.github/workflows/rive-android-native-check.yml'
   pull_request:
     branches:
       - main
