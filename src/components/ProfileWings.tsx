@@ -1,6 +1,7 @@
 import React,{useEffect} from 'react';
 import {Image,StyleSheet,View} from 'react-native';
 import {API_BASE_URL} from '../services/authService';
+import RiveCosmetic from './RiveCosmetic';
 import Animated,{Easing,useAnimatedStyle,useSharedValue,withRepeat,withSequence,withTiming} from 'react-native-reanimated';
 const PALETTES:Record<string,{main:string;light:string;shade:string;glow:string}>={
  white_angel:{main:'#F7F7FF',light:'#FFFFFF',shade:'#C8D4E8',glow:'#DCEBFF'},
@@ -10,7 +11,7 @@ const PALETTES:Record<string,{main:string;light:string;shade:string;glow:string}
  celestial_premium:{main:'#D9D2FF',light:'#FFFFFF',shade:'#8A75D7',glow:'#BCA9FF'},
 };
 const FEATHERS=[0,1,2,3,4,5,6];
-export default function ProfileWings({value,active=true,assetKey}:{value:string;active?:boolean;assetKey?:string|null}){
+export default function ProfileWings({value,active=true,assetKey,animationAssetKey,animationUrl,assetFormat}:{value:string;active?:boolean;assetKey?:string|null;animationAssetKey?:string|null;animationUrl?:string|null;assetFormat?:string}){
  const colors=PALETTES[value]??PALETTES.white_angel;const flap=useSharedValue(0);
  useEffect(()=>{if(!active){flap.value=0;return}flap.value=withRepeat(withSequence(withTiming(1,{duration:1900,easing:Easing.inOut(Easing.sin)}),withTiming(0,{duration:1900,easing:Easing.inOut(Easing.sin)})),-1,false);return()=>{flap.value=0}},[active,flap]);
  const left=useAnimatedStyle(()=>({transform:[{rotate:(-12-flap.value*5)+'deg'},{scaleY:1+flap.value*.025}]}));
@@ -21,4 +22,4 @@ export default function ProfileWings({value,active=true,assetKey}:{value:string;
   <View style={[styles.glow,{backgroundColor:colors.glow}]}/>
  </View>
 }
-const styles=StyleSheet.create({root:{position:'absolute',width:186,height:112,left:-29,top:8,alignItems:'center',justifyContent:'center',zIndex:0,overflow:'visible'},wing:{position:'absolute',top:9,width:78,height:91,borderRadius:50,overflow:'visible'},assetStage:{position:'absolute',width:186,height:112,left:0,top:0},assetImage:{width:'100%',height:'100%'},left:{left:0},right:{right:0},glow:{position:'absolute',width:65,height:65,borderRadius:50,opacity:.09,zIndex:-1}});
+const styles=StyleSheet.create({root:{position:'absolute',width:186,height:112,left:-29,top:8,alignItems:'center',justifyContent:'center',zIndex:0,overflow:'visible'},wing:{position:'absolute',top:9,width:78,height:91,borderRadius:50,overflow:'visible'},assetStage:{position:'absolute',width:186,height:112,left:0,top:0},assetImage:{width:'100%',height:'100%'},riveStage:{position:'absolute',width:186,height:112,left:0,top:0},left:{left:0},right:{right:0},glow:{position:'absolute',width:65,height:65,borderRadius:50,opacity:.09,zIndex:-1}});
