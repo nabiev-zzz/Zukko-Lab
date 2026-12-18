@@ -140,7 +140,7 @@ function HolidayOverlay() {
   );
 }
 
-function StartupIntro({ backgroundColor, isDark }: { backgroundColor: string; isDark: boolean }) {
+function StartupIntro() {
   const rotation = useSharedValue(0);
   const pulse = useSharedValue(0);
 
@@ -1037,7 +1037,7 @@ function AppContent() {
   };
 
   if (!ready || loading) {
-    return <StartupIntro backgroundColor={backgroundColor} isDark={isDark} />;
+    return <StartupIntro />;
   }
 
   const bottomInset = Math.max(insets.bottom, 8);
