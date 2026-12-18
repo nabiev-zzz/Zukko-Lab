@@ -50,7 +50,11 @@ export default function AppAtmosphereBackground() {
 
 const styles = StyleSheet.create({
   layer: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     overflow: 'hidden',
     backgroundColor: '#0A0E1F',
   },
@@ -76,7 +80,11 @@ const styles = StyleSheet.create({
   glowBottomLeft: { bottom: -112, left: -62 },
   glowBottomRight: { bottom: -94, right: -66 },
   dotGrid: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     flexDirection: 'row',
     flexWrap: 'wrap',
     alignContent: 'space-around',
@@ -94,7 +102,11 @@ const styles = StyleSheet.create({
     opacity: 0.16,
   },
   vignette: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     backgroundColor: 'rgba(3,7,19,0.08)',
   },
 });
