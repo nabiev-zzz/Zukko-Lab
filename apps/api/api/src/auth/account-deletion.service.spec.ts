@@ -34,6 +34,9 @@ describe('AccountDeletionService', () => {
         if (sql.includes('SELECT id, status, role, "zcBalance" FROM users')) {
           return [{ id: 'user-1', status: 'active', role: 'user', zcBalance: 0 }];
         }
+        if (sql.includes('SELECT ns.nspname AS schema_name')) {
+          return [{ schema_name: 'public', table_name: 'example_user_links', columns: ['userId'] }];
+        }
         if (sql.includes('COUNT(*)::int AS count')) return [{ count: 0 }];
         if (sql.includes('SELECT "mediaKey" AS key')) return [{ key: 'community/user-1/123e4567-e89b-12d3-a456-426614174000.jpg' }];
         return [];
@@ -179,6 +182,7 @@ describe('AccountDeletionService', () => {
     expect(sql).toContain('UPDATE user_subscriptions SET');
     expect(sql).toContain('DELETE FROM auth_refresh_tokens WHERE "userId" = $1');
     expect(sql).toContain('DELETE FROM auth_email_codes WHERE email = $1 OR email = $2');
+    expect(sql).toContain('to_json(array_agg(att.attname ORDER BY key_column.ordinality)) AS columns');
     expect(sql).toContain('DELETE FROM users WHERE id = $1');
     expect(sql).toContain('account_deletion_media_cleanup');
   });
