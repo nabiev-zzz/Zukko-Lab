@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import RiveCosmetic from './RiveCosmetic';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
@@ -8,10 +9,10 @@ const FRAME_COLORS: Record<string, string> = {
   aurora: '#C4B5FD', royal: '#F6D77A', ocean: '#60C5FF', neon3d: '#D8B4FE',
   inferno3d: '#FDBA74', frost3d: '#BAE6FD', galaxy3d: '#C4B5FD',
 };
-interface Props { frame?: string | null; size: number; animated?: boolean; children: React.ReactNode; style?: StyleProp<ViewStyle>; }
+interface Props { frame?: string | null; size: number; animated?: boolean; children: React.ReactNode; style?: StyleProp<ViewStyle>; animationAssetKey?: string | null; assetFormat?: string; }
 
 /** Always reserves a 1.2x frame slot so framed and unframed avatars stay aligned. */
-export default function AvatarFrame({ frame, size, animated = false, children, style }: Props) {
+export default function AvatarFrame({ frame, size, animated = false, children, style, animationAssetKey, assetFormat }: Props) {
   const frameSize = Math.round(size * 1.2);
   const color = frame ? (FRAME_COLORS[frame] ?? '#BDEBFF') : '#BDEBFF';
   const rotation = useSharedValue(0);
@@ -23,7 +24,9 @@ export default function AvatarFrame({ frame, size, animated = false, children, s
   const orbitStyle = useAnimatedStyle(() => ({ transform: [{ rotate: rotation.value + 'deg' }] }));
   return (
     <View style={[styles.root, { width: frameSize, height: frameSize }, style]}>
-      {frame === 'snow_orbit' ? (
+      {assetFormat === 'rive' && animationAssetKey ? (
+        <RiveCosmetic assetKey={animationAssetKey} width={frameSize} height={frameSize} paused={!animated} />
+      ) : frame === 'snow_orbit' ? (
         <Animated.View pointerEvents="none" style={[styles.frameImage, { width: frameSize, height: frameSize }, orbitStyle]}>
           <ExpoImage source={{ uri: SNOW_ORBIT_WEBP }} style={{ width: '100%', height: '100%' }}
             contentFit="contain" autoplay={animated} cachePolicy="memory-disk" transition={0} />
