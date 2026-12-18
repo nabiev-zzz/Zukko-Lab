@@ -138,4 +138,45 @@ describe('AiTutorService tier-aware progress context', () => {
     }));
     expect(result.messages.map((item) => item.id)).toEqual(['older', 'newest']);
   });
+
+  it('keeps the course roadmap and recent turns without sending the full history to providers', () => {
+    const history = Array.from({ length: 30 }, (_, index) => ({
+      id: `message-${index}`,
+      role: index % 2 === 0 ? 'user' as const : 'assistant' as const,
+      content: `${index < 2 ? 'COURSE_OPENING' : index >= 26 ? 'RECENT_TURN' : 'MIDDLE_TURN'}_${index} `.repeat(100),
+    }));
+    const progress = {
+      level: 3,
+      learningStats: {
+        accuracy: 70,
+        adaptiveLearning: { level: 'intermediate', difficulty: 'standard', confidence: 'medium', guidance: 'Use worked examples.' },
+        weakTopics: [],
+        recentMistakes: [],
+      },
+    };
+    const builder = service as unknown as {
+      createPrompt: (
+        message: string,
+        language: 'uz',
+        history: typeof history,
+        progress: never,
+        topicContext: { subjectName: string; topicName: string; topicDescription: string },
+      ) => string;
+    };
+
+    const prompt = builder.createPrompt(
+      'Davom eting',
+      'uz',
+      history,
+      progress as never,
+      { subjectName: 'Matematika', topicName: 'Kasrlar', topicDescription: 'Kasrlarni o‘rganish' },
+    );
+
+    expect(prompt).toContain('COURSE_OPENING_0');
+    expect(prompt).toContain('COURSE_OPENING_1');
+    expect(prompt).toContain('RECENT_TURN_26');
+    expect(prompt).toContain('RECENT_TURN_29');
+    expect(prompt).not.toContain('MIDDLE_TURN_10');
+  });
+
 });
