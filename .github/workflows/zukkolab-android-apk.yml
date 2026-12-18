@@ -66,6 +66,14 @@ jobs:
       - name: Generate Android native project
         run: npx expo prebuild --platform android --non-interactive
 
+      - name: Use the preinstalled JDK for React Native toolchains
+        run: |
+          sed -i '/foojay-resolver-convention/d' node_modules/@react-native/gradle-plugin/settings.gradle.kts
+          {
+            echo "org.gradle.java.installations.auto-download=false"
+            echo "org.gradle.java.installations.paths=$JAVA_HOME"
+          } >> android/gradle.properties
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
