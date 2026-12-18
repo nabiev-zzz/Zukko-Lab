@@ -11,7 +11,7 @@ const PALETTES:Record<string,{main:string;light:string;shade:string;glow:string}
  celestial_premium:{main:'#D9D2FF',light:'#FFFFFF',shade:'#8A75D7',glow:'#BCA9FF'},
 };
 const FEATHERS=[0,1,2,3,4,5,6];
-export default function ProfileWings({value,active=true,assetKey,animationAssetKey,assetFormat}:{value,active=true,assetKey,animationAssetKey,assetFormat}:{value:string;active?:boolean;assetKey?:string|null;animationAssetKey?:string|null;assetFormat?:string}){
+export default function ProfileWings({value,active=true,assetKey,animationAssetKey,assetFormat}:{value:string;active?:boolean;assetKey?:string|null;animationAssetKey?:string|null;assetFormat?:string}){
  const colors=PALETTES[value]??PALETTES.white_angel;const flap=useSharedValue(0);
  useEffect(()=>{if(!active){flap.value=0;return}flap.value=withRepeat(withSequence(withTiming(1,{duration:1900,easing:Easing.inOut(Easing.sin)}),withTiming(0,{duration:1900,easing:Easing.inOut(Easing.sin)})),-1,false);return()=>{flap.value=0}},[active,flap]);
  const left=useAnimatedStyle(()=>({transform:[{rotate:(-12-flap.value*5)+'deg'},{scaleY:1+flap.value*.025}]}));
