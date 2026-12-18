@@ -17,8 +17,9 @@ export default function ProfileWings({value,active=true,assetKey,animationAssetK
  const left=useAnimatedStyle(()=>({transform:[{rotate:(-12-flap.value*5)+'deg'},{scaleY:1+flap.value*.025}]}));
  const right=useAnimatedStyle(()=>({transform:[{scaleX:-1},{rotate:(-12-flap.value*5)+'deg'},{scaleY:1+flap.value*.025}]}));
  const feather=(i:number)=>({position:'absolute' as const,left:3+i*8,top:8+i*9,width:21-i*.9,height:48-i*4,borderRadius:20,backgroundColor:i%2?colors.main:colors.light,borderWidth:1,borderColor:colors.shade,transform:[{rotate:(-48+i*10)+'deg'}]});
+ const riveSource=animationUrl||(animationAssetKey?`${API_BASE_URL}/api/store/zc/assets?key=${encodeURIComponent(animationAssetKey)}`:null);
  return <View pointerEvents="none" style={styles.root}>
-  {assetKey?<Animated.View style={[styles.assetStage,left]}><Image source={{uri:`${API_BASE_URL}/api/store/zc/assets?key=${encodeURIComponent(assetKey)}`}} resizeMode="contain" style={styles.assetImage}/></Animated.View>:<><Animated.View style={[styles.wing,styles.left,left]}>{FEATHERS.map(i=><View key={i} style={feather(i)}/>)}</Animated.View><Animated.View style={[styles.wing,styles.right,right]}>{FEATHERS.map(i=><View key={i} style={feather(i)}/>)}</Animated.View></>}
+  {assetFormat==='rive'&&riveSource?<RiveCosmetic source={riveSource} paused={!active} style={styles.riveStage}/>:assetKey?<Animated.View style={[styles.assetStage,left]}><Image source={{uri:`${API_BASE_URL}/api/store/zc/assets?key=${encodeURIComponent(assetKey)}`}} resizeMode="contain" style={styles.assetImage}/></Animated.View>:<><Animated.View style={[styles.wing,styles.left,left]}>{FEATHERS.map(i=><View key={i} style={feather(i)}/>)}</Animated.View><Animated.View style={[styles.wing,styles.right,right]}>{FEATHERS.map(i=><View key={i} style={feather(i)}/>)}</Animated.View></>}
   <View style={[styles.glow,{backgroundColor:colors.glow}]}/>
  </View>
 }
