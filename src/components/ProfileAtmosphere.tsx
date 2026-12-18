@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import RiveCosmetic from './RiveCosmetic';
 import { StyleSheet, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 
@@ -11,7 +12,7 @@ const COLORS: Record<string, { a: string; b: string; c: string }> = {
   shadow: { a: '#6D28D9', b: '#111827', c: '#A78BFA' },
 };
 
-export default function ProfileAtmosphere({ value, active = true, reducedMotion = false }: { value?: string | null; active?: boolean; reducedMotion?: boolean }) {
+export default function ProfileAtmosphere({ value, active = true, reducedMotion = false, animationAssetKey, assetFormat }: { value?: string | null; active?: boolean; reducedMotion?: boolean; animationAssetKey?: string | null; assetFormat?: string }) {
   const colors = value ? COLORS[value] : undefined;
   const pulse = useSharedValue(0);
   const rotation = useSharedValue(0);
@@ -39,6 +40,7 @@ export default function ProfileAtmosphere({ value, active = true, reducedMotion 
   const orbitStyle = useAnimatedStyle(() => ({ opacity: active ? (reducedMotion ? 0.12 : 0.1 + pulse.value * 0.2) : 0, transform: [{ rotate: rotation.value + 'deg' }, { translateY: drift.value * 5 }] }));
   const glowStyle = useAnimatedStyle(() => ({ opacity: active ? (reducedMotion ? 0.1 : 0.08 + pulse.value * 0.16) : 0, transform: [{ scale: 0.94 + pulse.value * 0.06 }] }));
 
+  if (assetFormat === 'rive' && animationAssetKey) return <RiveCosmetic assetKey={animationAssetKey} width={390} height={300} paused={!active || reducedMotion} style={StyleSheet.absoluteFill} />;
   if (!colors) return null;
   return (
     <View pointerEvents="none" style={styles.overlay}>
