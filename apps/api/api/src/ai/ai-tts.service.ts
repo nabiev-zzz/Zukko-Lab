@@ -27,7 +27,11 @@ export class AiTtsService {
     if (!text) throw new BadRequestException('Ovozga aylantirish uchun matn bo‘sh.');
     if (text.length > 60_000) throw new BadRequestException('Ovoz matni 60 000 belgidan oshmasligi kerak.');
 
-    const primary: TtsProvider = input.provider ?? 'edge';
+    const configuredProvider = this.config.get<string>('TTS_PROVIDER');
+    const configuredPrimary: TtsProvider = configuredProvider === 'grok' || configuredProvider === 'gemini'
+      ? configuredProvider
+      : 'edge';
+    const primary: TtsProvider = input.provider ?? configuredPrimary;
     const order: TtsProvider[] = primary === 'edge'
       ? ['edge', 'gemini', 'grok']
       : primary === 'grok' ? ['grok', 'gemini', 'edge'] : ['gemini', 'grok', 'edge'];

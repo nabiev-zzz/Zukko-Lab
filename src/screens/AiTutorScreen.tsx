@@ -220,6 +220,7 @@ export default function AiTutorScreen({
   const speechAbortController = useRef<AbortController | null>(null);
   const [speechEnabled, setSpeechEnabled] = useState(true);
   const [speechPreferenceLoaded, setSpeechPreferenceLoaded] = useState(false);
+  const [voiceConversationEnabled, setVoiceConversationEnabled] = useState(false);
   const [notesBusy, setNotesBusy] = useState(false);
   const [completingLesson, setCompletingLesson] = useState(false);
   const [lessonStage, setLessonStage] = useState(1);
@@ -283,6 +284,9 @@ export default function AiTutorScreen({
     }).catch((failure) => console.warn('AI Tutor voice preference load failed:', failure)).finally(() => {
       if (active) setSpeechPreferenceLoaded(true);
     });
+    void SecureStore.getItemAsync('zukkolab_tutor_voice_conversation').then((value) => {
+      if (active) setVoiceConversationEnabled(value === '1');
+    }).catch((failure) => console.warn('AI Tutor voice conversation preference load failed:', failure));
     return () => { active = false; };
   }, []);
 
@@ -442,9 +446,13 @@ export default function AiTutorScreen({
     setVoiceError('');
     try {
       const transcript = await transcribeTutorAudio(uri, language);
-      setInput((current) => current ? `${current} ${transcript}` : transcript);
       setPendingVoiceUri(null);
       setRecordingPanelVisible(false);
+      if (voiceConversationEnabled) {
+        await sendSuggestedPrompt(transcript);
+      } else {
+        setInput((current) => current ? `${current} ${transcript}` : transcript);
+      }
     } catch (failure) {
       setVoiceError(failure instanceof Error ? failure.message : 'Ovoz matnga aylantirilmadi.');
       setPendingVoiceUri(uri);
@@ -579,6 +587,12 @@ export default function AiTutorScreen({
 
   const showTutorMenu = () => {
     Alert.alert('AI Ustoz', 'Suhbat boshqaruvi', [
+      { text: `Ovozli suhbat: ${voiceConversationEnabled ? 'yoqilgan' : 'o‘chirilgan'}`, onPress: () => {
+        const next = !voiceConversationEnabled;
+        setVoiceConversationEnabled(next);
+        void SecureStore.setItemAsync('zukkolab_tutor_voice_conversation', next ? '1' : '0').catch((failure) => console.warn('AI Tutor voice conversation preference save failed:', failure));
+        if (next) setSpeechEnabled(true);
+      } },
       { text: 'Tarixni yangilash', onPress: () => void loadHistory() },
       { text: 'Bekor qilish', style: 'cancel' },
     ]);
@@ -681,7 +695,7 @@ export default function AiTutorScreen({
   // Mavzuli darsda AI ustoz javobini avtomatik ovoz chiqarib o‘qiydi; matn ekranda subtitr sifatida qoladi.
   const lastAutoSpokenMessage = useRef<string | null>(null);
   useEffect(() => {
-    if (!lessonContext || sending || loadingHistory || !speechPreferenceLoaded) return;
+    if ((!lessonContext && !voiceConversationEnabled) || sending || loadingHistory || !speechPreferenceLoaded || !speechEnabled) return;
     const latest = [...messages].reverse().find((item) => item.role === 'assistant');
     if (!latest || lastAutoSpokenMessage.current === latest.id) return;
     lastAutoSpokenMessage.current = latest.id;
@@ -690,7 +704,7 @@ export default function AiTutorScreen({
       return;
     }
     void playTutorSpeech(latest.id, latest.content);
-  }, [lessonContext?.topicId, messages, sending, loadingHistory, speechEnabled, speechPreferenceLoaded]);
+  }, [lessonContext?.topicId, voiceConversationEnabled, messages, sending, loadingHistory, speechEnabled, speechPreferenceLoaded]);
 
   const latestAssistantMessage = [...messages].reverse().find((item) => item.role === 'assistant');
   const boardLines = latestAssistantMessage ? tutorDisplayLines(latestAssistantMessage.content) : [];
@@ -1122,6 +1136,15 @@ export default function AiTutorScreen({
             blurOnSubmit={false}
             returnKeyType="default"
           />
+          <Pressable
+            onPress={showTutorMenu}
+            disabled={sending || voiceBusy}
+            style={{ width: 38, height: 38, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: voiceConversationEnabled ? colors.primarySoft : colors.surfaceElevated, borderWidth: 1, borderColor: voiceConversationEnabled ? colors.primary : colors.border }}
+            accessibilityRole="button"
+            accessibilityLabel="Ovozli suhbat sozlamalari"
+          >
+            <Ionicons name="chatbubbles-outline" size={17} color={voiceConversationEnabled ? colors.primary : colors.textMuted} />
+          </Pressable>
           <Pressable
             onPress={() => input.trim() ? void handleSend() : void toggleVoiceInput()}
             disabled={sending || voiceBusy}
