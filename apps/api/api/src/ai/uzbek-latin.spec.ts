@@ -1,15 +1,17 @@
 import { normalizeUzbekLatin } from './uzbek-latin';
 
 describe('normalizeUzbekLatin', () => {
-  it('converts Uzbek digraphs and apostrophe letters', () => {
-    expect(normalizeUzbekLatin('Shahar, chiroyli, g‘alaba, o‘quvchi')).toBe('Şahar, çiroyli, ğalaba, öquvçi');
+  it('preserves standard Uzbek Latin spelling and normalizes apostrophes', () => {
+    expect(normalizeUzbekLatin('Shahar, chiroyli, g‘alaba, o‘quvchi')).toBe('Shahar, chiroyli, g‘alaba, o‘quvchi');
+    expect(normalizeUzbekLatin("G'oya, Oʻzbekiston, SH va CH")).toBe('G‘oya, O‘zbekiston, SH va CH');
   });
 
-  it('supports straight and alternate apostrophes and uppercase letters', () => {
-    expect(normalizeUzbekLatin("G'oya, Oʻzbekiston, SH va CH")).toBe('Ğoya, Özbekiston, Ş va Ç');
+  it('does not change standalone g or ordinary sh/ch digraphs', () => {
+    expect(normalizeUzbekLatin('gap va gilos, shahar va chiroq')).toBe('gap va gilos, shahar va chiroq');
   });
 
-  it('does not change standalone g', () => {
-    expect(normalizeUzbekLatin('gap va gilos')).toBe('gap va gilos');
+  it('preserves code examples exactly', () => {
+    expect(normalizeUzbekLatin("Matn o'quvchi. ```cpp\nstring s = \"sh\";\n```"))
+      .toBe("Matn o‘quvchi. ```cpp\nstring s = \"sh\";\n```");
   });
 });
