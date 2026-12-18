@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image as ExpoImage } from 'expo-image';
+import RiveCosmetic from './RiveCosmetic';
+import { API_BASE_URL } from '../services/authService';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
 const SNOW_ORBIT_WEBP = 'data:image/webp;base64,UklGRkADAABXRUJQVlA4WAoAAAASAAAALwAALwAAQU5JTQYAAAAAAAAAAABBTk1GfAIAAAAAAAAAAC8AAC8AALQAAAJBTFBIrAAAAAFgI0lqHN7Od4mJVz5A0viII4KB20aKCrvHfNN9g61SBlOpVyOUmYoIaMlFnb6TmWpm9ifKZbm7/GK5lC3fltid5RpO7U3ZjGVi3bbCu9bNqXhHi97TkkFFXN5UxNyAeMyM6P3oTUogVGoEBqV4XM4UhNu+r5/Bd+Pf++98t6//T/G6wdclvO7hdZWv23gu4LlD5xqRm642N4lcLr8klORt8INDBWVe+uJAxwBWUDggsAEAAHAMAJ0BKjAAMAA+vUqfSqckIqG40kwA4BeJbACuT5zBCLD+tARtl+f/89H1AP8r1Eu8V/4rBIv6fRMXCW4w2B/3Jtc0mZagpBo6nHNK2mAVvLTA3lbO6+Sbsx+K+oymuy5qndyPYqhDdSljgAD+oq++YzujG8okQfwmsEAGyp/QXZOceiKVtUyXh26GU49LSAsVNsILlvFNOtBTGkiPCqPgQuJmBB7zXnzF/vb5GRKEqzn8lgcimrr6gUhU/EqS2dnL0YIcHcEWruYn9MVbP9k4vge8J+F2EdP/rxR6O5mdqUL0PmtoQ7ZZgti+PsfwalxPpA//fd9JvwbsT4ob5sGqErBVFr3uuGUiEpVqvMA/zppfU+G0DXItos/z0/ZT/iXldrs9E9FdA3izndnOZA0W6+skFdHrJY7b0XXLBmdIQo3RTCHXZ9zz/jEsmSh67rwgJuKRXL3P1keWiPTyYOdP70tOsF87WtqzzDw/7X+PLL+yFoM0pMEs/d5zTrHD9QNHpO/7GL3WPqvU37P4Sxr1DUZ8CCCXV00QLPP5HYltrmdwQLEfMp9OUkUJ5EgAAEFOTUaQAAAAFQAACgAABQAABwAAHAIAAkFMUEgbAAAAATDatk1u77vFxUHTXoiIOQgVgvNym0+oEFoAAFZQOCBUAAAAsAEAnQEqBgAIAALASCWwAnQA8nw8AAD+6KWH4f+XiZoQsa9FGKqRD6E0UPyQYgCbSpb7kNcc95P+OmBA3Uyszf/sm3iJ+O/nr1pw9zPw7lZwAAAA';
@@ -8,11 +10,12 @@ const FRAME_COLORS: Record<string, string> = {
   aurora: '#C4B5FD', royal: '#F6D77A', ocean: '#60C5FF', neon3d: '#D8B4FE',
   inferno3d: '#FDBA74', frost3d: '#BAE6FD', galaxy3d: '#C4B5FD',
 };
-interface Props { frame?: string | null; size: number; animated?: boolean; children: React.ReactNode; style?: StyleProp<ViewStyle>; }
+interface Props { frame?: string | null; size: number; animated?: boolean; children: React.ReactNode; style?: StyleProp<ViewStyle>; animationAssetKey?: string | null; animationUrl?: string | null; assetFormat?: string; }
 
 /** Always reserves a 1.2x frame slot so framed and unframed avatars stay aligned. */
-export default function AvatarFrame({ frame, size, animated = false, children, style }: Props) {
+export default function AvatarFrame({ frame, size, animated = false, children, style, animationAssetKey, animationUrl, assetFormat }: Props) {
   const frameSize = Math.round(size * 1.2);
+  const riveSource = animationUrl || (animationAssetKey ? `${API_BASE_URL}/api/store/zc/assets?key=${encodeURIComponent(animationAssetKey)}` : null);
   const color = frame ? (FRAME_COLORS[frame] ?? '#BDEBFF') : '#BDEBFF';
   const rotation = useSharedValue(0);
   useEffect(() => {
@@ -23,7 +26,9 @@ export default function AvatarFrame({ frame, size, animated = false, children, s
   const orbitStyle = useAnimatedStyle(() => ({ transform: [{ rotate: rotation.value + 'deg' }] }));
   return (
     <View style={[styles.root, { width: frameSize, height: frameSize }, style]}>
-      {frame === 'snow_orbit' ? (
+      {assetFormat === 'rive' && riveSource ? (
+        <RiveCosmetic source={riveSource} paused={!animated} style={{ width: frameSize, height: frameSize, position: 'absolute', zIndex: 1 }} />
+      ) : frame === 'snow_orbit' ? (
         <Animated.View pointerEvents="none" style={[styles.frameImage, { width: frameSize, height: frameSize }, orbitStyle]}>
           <ExpoImage source={{ uri: SNOW_ORBIT_WEBP }} style={{ width: '100%', height: '100%' }}
             contentFit="contain" autoplay={animated} cachePolicy="memory-disk" transition={0} />

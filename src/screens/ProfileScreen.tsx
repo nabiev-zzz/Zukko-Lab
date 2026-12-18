@@ -407,7 +407,7 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
         style={StyleSheet.absoluteFill}
       />
       <View pointerEvents="none" style={styles.atmosphereClip}>
-        <ProfileAtmosphere value={user.equippedCosmetics?.auras?.value ?? user.profileFrame} active={effectsVisible} reducedMotion={reduceMotion} />
+        <ProfileAtmosphere value={user.equippedCosmetics?.auras?.value ?? user.profileFrame} active={effectsVisible} reducedMotion={reduceMotion} animationAssetKey={user.equippedCosmetics?.auras?.animationAssetKey} assetFormat={user.equippedCosmetics?.auras?.assetFormat} />
       </View>
       <Animated.ScrollView
         onScroll={dockScrollHandler}
@@ -432,10 +432,10 @@ export default function ProfileScreen({ onClosePress, onSettingsPress, onEditPre
         <View style={styles.identity}>
           <View style={styles.avatarColumn}>
             <View style={styles.avatarStage}>
-              {user.equippedCosmetics?.wings?.value ? <ProfileWings value={user.equippedCosmetics.wings.value} assetKey={user.equippedCosmetics.wings.previewAssetKey} active={effectsVisible && !reduceMotion} /> : null}
-              {user.equippedCosmetics?.badges?.value || user.profileBadge ? <ProfileBadge value={user.equippedCosmetics?.badges?.value ?? user.profileBadge ?? 'legend'} /> : null}
+              {user.equippedCosmetics?.wings?.value ? <ProfileWings value={user.equippedCosmetics.wings.value} assetKey={user.equippedCosmetics.wings.previewAssetKey} animationAssetKey={user.equippedCosmetics.wings.animationAssetKey} assetFormat={user.equippedCosmetics.wings.assetFormat} active={effectsVisible && !reduceMotion} /> : null}
+              {user.equippedCosmetics?.badges?.value || user.profileBadge ? <ProfileBadge value={user.equippedCosmetics?.badges?.value ?? user.profileBadge ?? 'legend'} animationAssetKey={user.equippedCosmetics?.badges?.animationAssetKey} assetFormat={user.equippedCosmetics?.badges?.assetFormat} /> : null}
               <View style={styles.avatarEffectStage}>
-                <AvatarFrame frame={user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={96} animated={effectsVisible && !reduceMotion}>
+                <AvatarFrame frame={user.equippedCosmetics?.frames?.value ?? user.profileFrame ?? (user.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} animationAssetKey={user.equippedCosmetics?.frames?.animationAssetKey} assetFormat={user.equippedCosmetics?.frames?.assetFormat} size={96} animated={effectsVisible && !reduceMotion}>
                 <View style={[styles.avatarWrap, user.avatarDecoration === 'laurel_wreath' && styles.avatarWrapLaurel]}>
                   {user.avatarDecoration === 'laurel_wreath' ? (
                     <LaurelWreathAvatar size={96} imageUri={avatarUri} initials={initials || 'U'} frameColor={rankInfo.color} />

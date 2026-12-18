@@ -171,10 +171,10 @@ export default function PublicProfileScreen({ username, onBack, onMessagePress }
       >
         <Reveal order={0} motion={palette.motion}><Animated.View style={[styles.hero, heroStyle]}>
           <View style={styles.avatarEffect}>
-            {profile.equippedCosmetics?.auras?.value ? <ProfileAtmosphere value={profile.equippedCosmetics.auras.value} /> : null}
-            {profile.equippedCosmetics?.wings?.value ? <ProfileWings value={profile.equippedCosmetics.wings.value} assetKey={profile.equippedCosmetics.wings.previewAssetKey} /> : null}
-            {profile.equippedCosmetics?.badges?.value || profile.profileBadge ? <ProfileBadge value={profile.equippedCosmetics?.badges?.value ?? profile.profileBadge ?? 'legend'} /> : null}
-            <AvatarFrame frame={profile.profileFrame ?? (profile.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} size={palette.size.avatar} animated>
+            {profile.equippedCosmetics?.auras?.value ? <ProfileAtmosphere value={profile.equippedCosmetics.auras.value} animationAssetKey={profile.equippedCosmetics.auras.animationAssetKey} assetFormat={profile.equippedCosmetics.auras.assetFormat} /> : null}
+            {profile.equippedCosmetics?.wings?.value ? <ProfileWings value={profile.equippedCosmetics.wings.value} assetKey={profile.equippedCosmetics.wings.previewAssetKey} animationAssetKey={profile.equippedCosmetics.wings.animationAssetKey} assetFormat={profile.equippedCosmetics.wings.assetFormat} /> : null}
+            {profile.equippedCosmetics?.badges?.value || profile.profileBadge ? <ProfileBadge value={profile.equippedCosmetics?.badges?.value ?? profile.profileBadge ?? 'legend'} animationAssetKey={profile.equippedCosmetics?.badges?.animationAssetKey} assetFormat={profile.equippedCosmetics?.badges?.assetFormat} /> : null}
+            <AvatarFrame frame={profile.equippedCosmetics?.frames?.value ?? profile.profileFrame ?? (profile.profileBadge === 'snow_orbit' ? 'snow_orbit' : null)} animationAssetKey={profile.equippedCosmetics?.frames?.animationAssetKey} assetFormat={profile.equippedCosmetics?.frames?.assetFormat} size={palette.size.avatar} animated>
             <LinearGradient colors={palette.colors.avatarRingGradient} style={styles.avatarRing}>
               <View style={styles.avatarInner}>
                 {profile.avatarUrl ? <Image source={{ uri: profile.avatarUrl }} style={styles.avatarImage} resizeMode="cover" /> :
