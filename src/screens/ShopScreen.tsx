@@ -6,6 +6,8 @@ import {LinearGradient} from 'expo-linear-gradient';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
 import ProfileWings from '../components/ProfileWings';
+import RiveCosmetic from '../components/RiveCosmetic';
+import {API_BASE_URL} from '../services/authService';
 import {useAuth} from '../context/AuthContext';
 import {useTheme} from '../theme/ThemeContext';
 import {createZcCosmeticProduct,equipZcStoreItem,getZcStoreAdminCatalog,getZcStoreCatalog,getZcStoreInventory,presignZcCosmeticAsset,purchaseZcStoreItem,unequipZcStoreItem,updateZcCosmeticProduct,type CosmeticCategory,type CosmeticRarity,type ZcStoreProduct,type ZcStoreInventoryItem} from '../services/zcStoreService';
@@ -42,7 +44,7 @@ export default function ShopScreen({onBack}:Props){
   {loading?<View style={styles.center}><ActivityIndicator size="large" color={c.primary}/></View>:<ScrollView style={styles.catalogScroll} contentContainerStyle={styles.grid} showsVerticalScrollIndicator={false} nestedScrollEnabled>
    {visible.length===0?<View style={styles.center}><Ionicons name="sparkles-outline" size={34} color={c.textMuted}/><LocalizedText style={styles.empty}>{tab==='inventory'?'Bu kategoriyada buyum yo‘q':'Hozircha mahsulot yo‘q'}</LocalizedText></View>:visible.map(p=><View key={p.id} style={styles.card}>
     <LinearGradient colors={isDark?['#171C2B','#1D1A32']:['#F4F5FF','#EAF1FF']} style={styles.preview}>
-     {p.previewUrl?<Image source={{uri:p.previewUrl}} resizeMode="contain" style={styles.previewImage}/>:p.category==='wings'?<View style={styles.wingStage}><ProfileWings value={p.value}/><View style={styles.wingAvatar}/></View>:<Ionicons name={p.category==='badges'?'ribbon':p.category==='frames'?'scan-outline':p.category==='auras'?'sunny-outline':'sparkles'} size={48} color={p.rarity==='legendary'||p.rarity==='premium'?'#D8B45D':'#8E72E8'}/>}
+     {p.assetFormat==='rive'&&(p.animationUrl||p.animationAssetKey)?<RiveCosmetic source={p.animationUrl||(p.animationAssetKey?API_BASE_URL+'/api/store/zc/assets?key='+encodeURIComponent(p.animationAssetKey):'')} style={{width:'100%',height:'100%'}}/>:p.previewUrl?<Image source={{uri:p.previewUrl}} resizeMode="contain" style={styles.previewImage}/>:p.category==='wings'?<View style={styles.wingStage}><ProfileWings value={p.value}/><View style={styles.wingAvatar}/></View>:<Ionicons name={p.category==='badges'?'ribbon':p.category==='frames'?'scan-outline':p.category==='auras'?'sunny-outline':'sparkles'} size={48} color={p.rarity==='legendary'||p.rarity==='premium'?'#D8B45D':'#8E72E8'}/>}
      <View style={[styles.rarity, p.rarity==='premium'&&styles.premium]}><LocalizedText style={styles.rarityText}>{RARITY_LABEL[p.rarity]}</LocalizedText></View>
     </LinearGradient>
     <LocalizedText style={styles.itemName} numberOfLines={1}>{p.name}</LocalizedText><LocalizedText style={styles.desc} numberOfLines={2}>{p.description}</LocalizedText>
