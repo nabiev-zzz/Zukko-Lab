@@ -3,7 +3,7 @@
     "name": "ZukkoLab",
     "slug": "QUIZ-ARENA",
     "scheme": "quizarena",
-    "version": "1.1.16",
+    "version": "1.1.17",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -20,7 +20,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "uz.zukkolab.app",
-      "versionCode": 22
+      "versionCode": 23
     },
     "web": {
       "favicon": "./assets/favicon.png",
