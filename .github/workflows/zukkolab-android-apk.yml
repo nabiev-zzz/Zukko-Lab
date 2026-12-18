@@ -1,0 +1,86 @@
+name: ZukkoLab Android APK
+
+on:
+  push:
+    branches:
+      - fix/zukkolab-royal-blue-branding-1.1.17
+    paths:
+      - 'app.json'
+      - 'assets/*.svg'
+      - '.github/workflows/zukkolab-android-apk.yml'
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'app.json'
+      - 'assets/*.svg'
+      - '.github/workflows/zukkolab-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zukkolab-android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android-debug:
+    name: Build ZukkoLab Android APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout latest source
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install SVG renderer
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin
+
+      - name: Render the new ZukkoLab artwork
+        run: |
+          rsvg-convert -w 1024 -h 1024 -o assets/icon.png assets/zukkolab-icon.svg
+          rsvg-convert -w 1024 -h 1024 -o assets/android-icon-foreground.png assets/zukkolab-icon-foreground.svg
+          rsvg-convert -w 1024 -h 1024 -o assets/android-icon-background.png assets/zukkolab-icon-background.svg
+          rsvg-convert -w 1024 -h 1024 -o assets/android-icon-monochrome.png assets/zukkolab-icon-monochrome.svg
+          rsvg-convert -w 1024 -h 1024 -o assets/splash-icon.png assets/zukkolab-icon-foreground.svg
+          rsvg-convert -w 256 -h 256 -o assets/favicon.png assets/zukkolab-icon.svg
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Android native project
+        run: npx expo prebuild --platform android --non-interactive
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0 ndk;27.1.12297006'
+
+      - name: Compile debug APK
+        working-directory: android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZukkoLab-1.1.17-Android-debug-${{ github.run_number }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
