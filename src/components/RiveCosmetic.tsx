@@ -15,7 +15,7 @@ type Props = {
  * deliberately does not fake missing animation with drawn placeholders.
  */
 export default function RiveCosmetic({ source, style, paused = false, fallback = null }: Props) {
-  const { riveFile } = useRiveFile({ url: source });
+  const { riveFile } = useRiveFile({ uri: source });
 
   if (!riveFile) {
     return <View pointerEvents="none" style={[styles.loading, style]}>{fallback}</View>;
