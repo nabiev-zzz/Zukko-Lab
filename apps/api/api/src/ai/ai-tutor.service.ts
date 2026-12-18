@@ -122,7 +122,7 @@ export class AiTutorService {
     const where = context.tutorMode === 'topic'
       ? { userId, tutorMode: 'topic' as const, subjectId: context.subjectId, topicId: context.topicId }
       : { userId, tutorMode: 'general' as const };
-    const messages = await this.messageRepository.find({ where, order: { createdAt: 'DESC' }, take: 12 });
+    const messages = await this.messageRepository.find({ where, order: { createdAt: 'DESC' }, take: 100 });
     return messages.reverse();
   }
 
@@ -139,9 +139,14 @@ export class AiTutorService {
       en: 'English',
     };
 
-    const conversation = history.slice(-6).map((item) => ({
+    // Keep the original course roadmap and opening explanation available even
+    // after many turns, while limiting the rest of the context to recent messages.
+    const relevantHistory = topicContext && history.length > 12
+      ? [...history.slice(0, 2), ...history.slice(-10)]
+      : history.slice(-12);
+    const conversation = relevantHistory.map((item, index) => ({
       role: item.role,
-      content: item.content.slice(0, 900),
+      content: item.content.slice(0, topicContext && index < 2 ? 3000 : 1200),
     }));
     const compactProgress = {
       level: progress.level,
