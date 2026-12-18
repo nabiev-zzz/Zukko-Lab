@@ -555,7 +555,7 @@ export class AccountDeletionService implements OnModuleInit, OnModuleDestroy {
       // row remains, abort the whole transaction rather than leave partial data.
       const references = await manager.query(`
         SELECT ns.nspname AS schema_name, rel.relname AS table_name,
-               array_agg(att.attname ORDER BY key_column.ordinality) AS columns
+               to_json(array_agg(att.attname ORDER BY key_column.ordinality)) AS columns
         FROM pg_constraint fk
         JOIN pg_class rel ON rel.oid = fk.conrelid
         JOIN pg_namespace ns ON ns.oid = rel.relnamespace
