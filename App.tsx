@@ -79,7 +79,7 @@ import {
 
 import { ThemeProvider, useTheme } from './src/theme/ThemeContext';
 import LiquidDock, { type LiquidDockItem } from './src/components/LiquidDock';
-import CarbonFiberBackground from './src/components/CarbonFiberBackground';
+import AppAtmosphereBackground from './src/components/AppAtmosphereBackground';
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -538,6 +538,8 @@ function AppContent() {
   const homeCardSurface = isLiquidGlass ? tokens.colors.surfaceGlass : tokens.colors.surface;
   const profileTopBackgroundColor = isDark ? '#080D1A' : '#F0F6FF';
   const isOwnProfileTab = tab === 'profile' && selectedPublicUsername === null;
+  const isPublicProfileRoute = tab === 'profile' && selectedPublicUsername !== null && !selectedPublicUsername.startsWith('__');
+  const isProfileRoute = isOwnProfileTab || isPublicProfileRoute;
   const textColor = tokens.colors.text;
   const mutedColor = tokens.colors.textMuted;
   const borderColor = tokens.colors.glassBorder;
@@ -1048,7 +1050,7 @@ function AppContent() {
       edges={['top', 'left', 'right']}
     >
       <StatusBar style={isDark ? 'light' : 'dark'} />
-      {isDark ? <CarbonFiberBackground /> : null}
+      {isDark && !isProfileRoute ? <AppAtmosphereBackground /> : null}
       {tab !== 'battle' && tab !== 'ranking' && tab !== 'profile' ? (
         <>
         </>
@@ -1086,7 +1088,7 @@ function AppContent() {
       >
         <SafeAreaView style={[styles.safe, { backgroundColor }]} edges={['top', 'bottom']}>
           <StatusBar style={isDark ? 'light' : 'dark'} />
-          {isDark ? <CarbonFiberBackground /> : null}
+          {isDark && !isProfileRoute ? <AppAtmosphereBackground /> : null}
           <Pressable
             onPress={() => { pendingProtectedAction.current = null; setShowAuthGate(false); }}
             style={{ alignSelf: 'flex-end', marginHorizontal: 18, marginTop: 8, width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.surfaceElevated }}
