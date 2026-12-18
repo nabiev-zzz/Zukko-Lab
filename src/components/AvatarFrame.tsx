@@ -15,7 +15,8 @@ interface Props { frame?: string | null; size: number; animated?: boolean; child
 /** Always reserves a 1.2x frame slot so framed and unframed avatars stay aligned. */
 export default function AvatarFrame({ frame, size, animated = false, children, style, animationAssetKey, animationUrl, assetFormat }: Props) {
   const frameSize = Math.round(size * 1.2);
-  const riveSource = animationUrl || (animationAssetKey ? `${API_BASE_URL}/api/store/zc/assets?key=${encodeURIComponent(animationAssetKey)}` : null);\n  const color = frame ? (FRAME_COLORS[frame] ?? '#BDEBFF') : '#BDEBFF';
+  const riveSource = animationUrl || (animationAssetKey ? `${API_BASE_URL}/api/store/zc/assets?key=${encodeURIComponent(animationAssetKey)}` : null);
+  const color = frame ? (FRAME_COLORS[frame] ?? '#BDEBFF') : '#BDEBFF';
   const rotation = useSharedValue(0);
   useEffect(() => {
     if (!frame || !animated) { rotation.value = 0; return; }
@@ -25,7 +26,9 @@ export default function AvatarFrame({ frame, size, animated = false, children, s
   const orbitStyle = useAnimatedStyle(() => ({ transform: [{ rotate: rotation.value + 'deg' }] }));
   return (
     <View style={[styles.root, { width: frameSize, height: frameSize }, style]}>
-      {assetFormat === 'rive' && riveSource ? (\n        <RiveCosmetic source={riveSource} paused={!animated} style={{ width: frameSize, height: frameSize, position: 'absolute', zIndex: 1 }} />\n      ) : frame === 'snow_orbit' ? (
+      {assetFormat === 'rive' && riveSource ? (
+        <RiveCosmetic source={riveSource} paused={!animated} style={{ width: frameSize, height: frameSize, position: 'absolute', zIndex: 1 }} />
+      ) : frame === 'snow_orbit' ? (
         <Animated.View pointerEvents="none" style={[styles.frameImage, { width: frameSize, height: frameSize }, orbitStyle]}>
           <ExpoImage source={{ uri: SNOW_ORBIT_WEBP }} style={{ width: '100%', height: '100%' }}
             contentFit="contain" autoplay={animated} cachePolicy="memory-disk" transition={0} />
